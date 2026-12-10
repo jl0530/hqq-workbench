@@ -12,7 +12,9 @@
 .tools :global(.btn) { height: 34px; }
 
 /* ---------- 信息栏 ---------- */
-.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@container (min-width: 520px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container (min-width: 960px) { .kpis { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 .kpi {
   background: var(--card); border: 1px solid var(--line); border-radius: var(--r-inner); padding: 8px 12px;
   display: flex; flex-direction: column; gap: 3px; min-height: 92px; transition: border-color .15s, transform .15s;
@@ -38,7 +40,9 @@
 .heat i { height: 7px; border-radius: 2px; }
 
 /* ---------- 主区域 ---------- */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 10px; align-items: stretch; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: stretch; }
+@container (min-width: 520px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 960px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .grid > :global(.card) { padding: 10px 14px 12px; gap: 6px; border-radius: 16px; min-height: 0; }
 .grid :global(.card-title) { font-size: 14px; }
 .grid :global(.card-link) { font-size: 12.5px; }
