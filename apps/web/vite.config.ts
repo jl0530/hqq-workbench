@@ -1,10 +1,35 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+
+// 开发和正式预览共用 127.0.0.1:5777。正式版会在这个地址装上离线缓存（service worker），
+// 之后再跑开发服务器，浏览器仍会从缓存里拿旧的正式版页面。所以开发服务器在 /sw.js 上回一个
+// 「自我注销」的脚本：浏览器检查更新时拿到它，旧缓存被清掉并自动刷新成开发版。
+// 只清离线缓存（Cache Storage），不碰 IndexedDB 里的数据。
+const DEV_SW = `self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+  await self.registration.unregister();
+  for (const k of await caches.keys()) await caches.delete(k);
+  for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url);
+})()));
+`;
+function devClearsOfflineCache(): Plugin {
+  return {
+    name: 'hqq-dev-clears-offline-cache',
+    configureServer(server) {
+      server.middlewares.use('/sw.js', (_req, res) => {
+        res.setHeader('Content-Type', 'text/javascript');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(DEV_SW);
+      });
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [
     react(),
+    devClearsOfflineCache(),
     VitePWA({
       // 有新版本时先提示，由用户点「刷新」，避免正在填写的表单被打断
       registerType: 'prompt',
@@ -39,6 +64,7 @@ export default defineConfig({
       },
     }),
   ],
-  server: { port: 5173, host: '127.0.0.1' },
-  preview: { port: 4173, host: '127.0.0.1' },
+  // 开发和正式预览固定同一个地址；端口被占用时直接报错而不是换端口（数据是按地址存的）
+  server: { port: 5777, strictPort: true, host: '127.0.0.1' },
+  preview: { port: 5777, strictPort: true, host: '127.0.0.1' },
 });
