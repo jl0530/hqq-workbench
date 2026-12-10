@@ -6,6 +6,7 @@ import {
   grantPermission, nextDueAt, pickFolder, requestPersistentStorage, runBackup, setEnabled, setIntervalDays,
   supportsFolderBackup, useBackup,
 } from '../store/autoBackup';
+import { setTheme, THEMES, useTheme } from '../lib/theme';
 import { useStore } from '../store/useStore';
 import css from './Settings.module.css';
 
@@ -24,6 +25,7 @@ export default function Settings() {
       <div className={css.cols}>
         <AutoBackupCard />
         <div className={css.side}>
+          <ThemeCard />
           <ManualBackupCard />
           <DemoDataCard />
           <StorageCard />
@@ -230,6 +232,27 @@ function StorageCard() {
           <button type="button" className="btn" onClick={() => void requestPersistentStorage().then((v) => setPersisted(Boolean(v)))}>开启防清理保护</button>
         </div>
       )}
+    </section>
+  );
+}
+
+/* ---------- 界面风格 ---------- */
+function ThemeCard() {
+  const theme = useTheme();
+  return (
+    <section className="card">
+      <div className="card-head"><span className="card-title">界面风格</span></div>
+      <div className={css.themes} role="radiogroup" aria-label="界面风格">
+        {THEMES.map((t) => (
+          <button key={t.key} type="button" role="radio" aria-checked={theme === t.key}
+            className={`${css.themeOpt} ${theme === t.key ? css.themeOn : ''}`} onClick={() => setTheme(t.key)}>
+            <span className={`${css.swatch} ${t.key === 'sketch' ? css.swSketch : css.swDefault}`} aria-hidden="true"><i /><i /><i /></span>
+            <b>{t.name}</b>
+            <small>{t.desc}</small>
+          </button>
+        ))}
+      </div>
+      <p className={css.small}>只改变外观，数据不受影响；侧栏底部也有快捷开关。</p>
     </section>
   );
 }

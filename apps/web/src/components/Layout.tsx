@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useBackup } from '../store/autoBackup';
 import { PwaToast } from './PwaToast';
 import { Icon, type IconName } from './Icon';
+import { setTheme, useTheme } from '../lib/theme';
 import css from './Layout.module.css';
 
 export const NAV: { to: string; name: string; icon: IconName; gap?: boolean }[] = [
@@ -37,6 +38,7 @@ export function Layout() {
           ))}
         </nav>
         <div className={css.foot}>
+          <ThemeSwitch />
           <InstallButton />
           <p>数据只保存在本机浏览器</p>
         </div>
@@ -48,6 +50,13 @@ export function Layout() {
         </div>
       </main>
       <PwaToast />
+      {/* 手绘风用：给边框加一点抖动，像铅笔画的线 */}
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
+        <filter id="hqq-rough" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
     </div>
   );
 }
@@ -90,5 +99,18 @@ function BackupNotice() {
       <Link to="/settings" className="btn primary">{folder === 'none' ? '去选择文件夹' : '去允许访问'}</Link>
       <button type="button" className={css.noticeClose} aria-label="暂时关闭提示" onClick={() => setHidden(true)}><Icon name="close" size={16} /></button>
     </div>
+  );
+}
+
+/** 侧栏底部的风格切换 */
+function ThemeSwitch() {
+  const theme = useTheme();
+  const on = theme === 'sketch';
+  return (
+    <label className={css.themeSwitch}>
+      <input type="checkbox" role="switch" checked={on} onChange={(e) => setTheme(e.target.checked ? 'sketch' : 'default')} />
+      <span aria-hidden="true" />
+      手绘风
+    </label>
   );
 }

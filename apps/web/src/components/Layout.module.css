@@ -47,3 +47,11 @@
   .link { white-space: nowrap; }
   .main { padding: 12px 12px 24px; }
 }
+
+.themeSwitch { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--sub); cursor: pointer; padding: 0 2px; }
+.themeSwitch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.themeSwitch span { width: 34px; height: 20px; border-radius: 999px; background: var(--ring); position: relative; transition: background .15s; flex: none; }
+.themeSwitch span::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 999px; background: #fff; transition: transform .15s; }
+.themeSwitch input:checked + span { background: var(--pink-ink); }
+.themeSwitch input:checked + span::after { transform: translateX(14px); }
+.themeSwitch input:focus-visible + span { outline: 2px solid var(--blue-strong); outline-offset: 2px; }

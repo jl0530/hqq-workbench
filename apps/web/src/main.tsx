@@ -5,6 +5,8 @@ import '@fontsource/nunito/latin-600.css';
 import '@fontsource/nunito/latin-700.css';
 import '@fontsource/nunito/latin-800.css';
 import './styles/global.css';
+import './styles/sketch.css';
+import { initTheme } from './lib/theme';
 import { Layout } from './components/Layout';
 import { Home } from './pages/Home';
 import { hydrate } from './store/useStore';
@@ -19,6 +21,8 @@ const Wealth = lazy(() => import('./pages/Wealth'));
 const FinanceEdit = lazy(() => import('./pages/FinanceEdit'));
 const Settings = lazy(() => import('./pages/Settings'));
 const Education = lazy(() => import('./pages/Education'));
+
+initTheme();
 
 const wrap = (el: React.ReactNode) => <Suspense fallback={null}>{el}</Suspense>;
 

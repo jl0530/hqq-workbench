@@ -1,0 +1,147 @@
+/*
+ * 手绘风主题：<html data-theme="sketch"> 时生效。
+ * 只用系统自带字体（楷体 + Segoe Print），不额外下载字体。
+ * 页面模块的类名是 CSS Modules 生成的（_名字_哈希），这里用 [class*="_名字_"] 匹配。
+ */
+
+[data-theme='sketch'] {
+  --ink-line: #4A3F42;
+  --ink-soft: rgba(74, 63, 66, .22);
+  --paper: #FFFDF6;
+  --bg: var(--paper);
+  --card: #FFFEFA;
+  --line: #D9CBC6;
+  --line-soft: #EDE3DD;
+  --ink: #3A3134;
+  --sub: #6B5C61;
+  --font: 'KaiTi', 'STKaiti', '楷体', 'Segoe Print', 'Bradley Hand', cursive;
+  --num: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', 'KaiTi', cursive;
+  --wob-a: 18px 6px 16px 7px / 7px 16px 6px 18px;
+  --wob-b: 7px 17px 8px 15px / 15px 8px 17px 7px;
+  --wob-c: 14px 9px 19px 6px / 9px 18px 7px 15px;
+  --wob-btn: 255px 15px 225px 15px / 15px 225px 15px 255px;
+}
+
+/* ---------- 纸张 ---------- */
+[data-theme='sketch'] body {
+  font-size: 16px;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(rgba(143, 177, 214, .14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(143, 177, 214, .14) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+[data-theme='sketch'] .num { font-weight: 700; letter-spacing: .02em; }
+
+/* ---------- 卡片：不规则圆角 + 抖动铅笔线 + 纸片阴影 ---------- */
+[data-theme='sketch'] .card {
+  position: relative;
+  border: 0;
+  border-radius: var(--wob-a);
+  box-shadow: 3px 4px 0 var(--ink-soft);
+}
+[data-theme='sketch'] .card::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  border: 2px solid var(--ink-line); border-radius: inherit;
+  filter: url(#hqq-rough);
+}
+[data-theme='sketch'] .card:nth-child(3n+2) { border-radius: var(--wob-b); }
+[data-theme='sketch'] .card:nth-child(3n) { border-radius: var(--wob-c); }
+
+/* 胶带：每隔几张卡片贴一条 */
+[data-theme='sketch'] .card:nth-child(4n+1)::before,
+[data-theme='sketch'] .card:nth-child(4n+3)::before {
+  content: ''; position: absolute; top: -9px; left: 50%; z-index: 1; pointer-events: none;
+  width: 70px; height: 18px; transform: translateX(-50%) rotate(-3deg);
+  background: rgba(242, 201, 208, .72);
+  border-left: 2px dotted rgba(255, 255, 255, .7); border-right: 2px dotted rgba(255, 255, 255, .7);
+}
+[data-theme='sketch'] .card:nth-child(4n+3)::before { left: auto; right: 18px; transform: rotate(4deg); background: rgba(199, 218, 238, .8); width: 56px; }
+
+/* ---------- 标题：荧光笔 + 波浪线 ---------- */
+[data-theme='sketch'] .page-title {
+  display: inline; font-weight: 700; letter-spacing: .04em; padding: 0 6px;
+  background: linear-gradient(transparent 58%, rgba(253, 222, 120, .7) 58%, rgba(253, 222, 120, .7) 88%, transparent 88%);
+}
+[data-theme='sketch'] .card-title {
+  font-weight: 700;
+  text-decoration: underline wavy rgba(227, 163, 177, .85);
+  text-decoration-thickness: 1.5px; text-underline-offset: 5px;
+}
+[data-theme='sketch'] .card-link { font-weight: 700; }
+
+/* ---------- 按钮、输入框、标签 ---------- */
+[data-theme='sketch'] .btn {
+  border: 2px solid var(--ink-line); border-radius: var(--wob-btn);
+  box-shadow: 2px 2px 0 var(--ink-soft); font-weight: 700;
+  transition: transform .1s, box-shadow .1s;
+}
+[data-theme='sketch'] .btn:hover:not(:disabled) { transform: translate(-1px, -1px) rotate(-.6deg); box-shadow: 3px 3px 0 var(--ink-soft); }
+[data-theme='sketch'] .btn:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: none; }
+[data-theme='sketch'] .btn.primary { background: #F7C9D3; color: var(--pink-deep); }
+
+[data-theme='sketch'] .input {
+  border: 2px solid var(--ink-line); border-radius: 12px 4px 10px 5px / 5px 10px 4px 12px; background: #FFFEFB;
+}
+[data-theme='sketch'] .input:focus { border-color: var(--pink-ink); box-shadow: 2px 2px 0 rgba(168, 80, 106, .2); }
+
+[data-theme='sketch'] .pill { border: 1.5px solid currentColor; border-radius: 10px 4px 9px 5px / 5px 9px 4px 10px; font-weight: 700; }
+
+/* 进度条：铅笔框 + 斜线填充 */
+[data-theme='sketch'] .bar {
+  height: 9px; background: #fff; border: 1.5px solid var(--ink-line); border-radius: 8px 3px 7px 4px / 4px 7px 3px 8px;
+}
+[data-theme='sketch'] .bar > i { position: relative; border-radius: 0; }
+[data-theme='sketch'] .bar > i::after {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .55) 0 2px, transparent 2px 5px);
+}
+
+/* ---------- 侧栏 ---------- */
+[data-theme='sketch'] aside[class*='_side_'] {
+  background: #FFFDF3; border-right: 0;
+  box-shadow: inset -2px 0 0 transparent;
+  background-image: linear-gradient(90deg, transparent calc(100% - 3px), var(--ink-line) calc(100% - 3px), var(--ink-line) calc(100% - 1px), transparent calc(100% - 1px));
+}
+[data-theme='sketch'] [class*='_logo_'] {
+  border: 2px solid var(--ink-line); border-radius: var(--wob-b); transform: rotate(-6deg);
+  font-family: var(--num); box-shadow: 2px 2px 0 var(--ink-soft);
+}
+[data-theme='sketch'] [class*='_brandName_'] { font-weight: 700; letter-spacing: .08em; }
+[data-theme='sketch'] [class*='_brandEn_'] { font-family: var(--num); }
+[data-theme='sketch'] nav [class*='_link_'] { font-size: 15.5px; border: 2px solid transparent; border-radius: var(--wob-btn); }
+[data-theme='sketch'] nav [class*='_link_']:hover { background: transparent; border-color: var(--ink-soft); }
+[data-theme='sketch'] nav [class*='_link_'][class*='_active_'] {
+  background: #FDE3E8; border-color: var(--ink-line); transform: rotate(-1deg); box-shadow: 2px 2px 0 var(--ink-soft);
+}
+[data-theme='sketch'] [class*='_sep_'] { height: 0; background: none; border-top: 2px dashed var(--line); }
+
+/* ---------- 工作台信息栏：便利贴，轻微歪斜 ---------- */
+[data-theme='sketch'] [class*='_kpi_'] {
+  border: 2px solid var(--ink-line); border-radius: var(--wob-c); box-shadow: 2px 3px 0 var(--ink-soft);
+}
+[data-theme='sketch'] [class*='_kpi_']:nth-child(odd) { transform: rotate(-.8deg); }
+[data-theme='sketch'] [class*='_kpi_']:nth-child(even) { transform: rotate(.7deg); border-radius: var(--wob-a); }
+[data-theme='sketch'] [class*='_kpi_']:hover { transform: rotate(0) translateY(-2px); border-color: var(--pink-ink); }
+
+/* 首页待办的圆圈、习惯圆点：画出来的圈 */
+[data-theme='sketch'] [class*='_box_'],
+[data-theme='sketch'] [class*='_dot_'] { border: 1.8px solid var(--ink-line); border-radius: 50% 45% 55% 48% / 48% 55% 45% 50%; }
+
+/* 各页的分类标签按钮、开关等 */
+[data-theme='sketch'] [class*='_tabs_'] button,
+[data-theme='sketch'] [class*='_seg_'] button,
+[data-theme='sketch'] [class*='_days_'] button {
+  border: 1.8px solid var(--ink-line); border-radius: var(--wob-btn);
+}
+
+/* 日历大格子 */
+[data-theme='sketch'] [class*='_board_'] { border: 2px solid var(--ink-line); border-radius: var(--wob-a); box-shadow: 3px 4px 0 var(--ink-soft); }
+
+/* 提示条 */
+[data-theme='sketch'] [class*='_notice_'],
+[data-theme='sketch'] [class*='_tipBar_'] { border: 2px dashed var(--ink-line); border-radius: var(--wob-b); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='sketch'] .btn:hover:not(:disabled), [data-theme='sketch'] [class*='_kpi_']:hover { transform: none; }
+}
