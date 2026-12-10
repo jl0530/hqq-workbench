@@ -153,7 +153,7 @@ export default function Wealth() {
           <div key={k.label} className={css.kpi}>
             <div className={css.kpiLabel}><span style={{ background: k.dot }} />{k.label}</div>
             <div className={`num ${css.kpiValue}`} style={'warn' in k && k.warn ? { color: 'var(--pink-ink)' } : undefined}>{k.value}</div>
-            <div className={css.kpiNote}>{k.note}</div>
+            <div className={css.kpiNote} title={k.note}>{k.note}</div>
           </div>
         ))}
       </div>
