@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 /** 界面风格：手账风（默认，日式手账，内部 key 仍叫 sketch，兼容已保存的选择）/ 清爽（圆角卡片）。只是显示偏好，存在 localStorage，不进备份。 */
 export type Theme = 'default' | 'sketch';
 export const THEMES: { key: Theme; name: string; desc: string }[] = [
-  { key: 'sketch', name: '手账风', desc: '和纸胶带、小兔小猫、猫爪印章' },
+  { key: 'sketch', name: '手账风', desc: '旗旗的小红旗、彩旗串、和纸胶带、小兔小猫' },
   { key: 'default', name: '清爽', desc: '圆角卡片、柔和配色' },
 ];
 

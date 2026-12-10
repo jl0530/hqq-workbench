@@ -1,5 +1,5 @@
 /*
- * 手账风主题（日式手账）：<html data-theme="sketch"> 时生效。此文件由脚本生成，小动物和图标都是内联 SVG。
+ * 手账风主题（日式手账）：<html data-theme="sketch"> 时生效。小动物和图标都是内联 SVG；旗旗的个人品牌元素在 hqq.css。
  * 只用系统自带字体（楷体 + Segoe Print），不额外下载字体。
  * 页面模块的类名是 CSS Modules 生成的（_名字_哈希），这里用 [class*="_名字_"] 匹配。
  */
@@ -40,13 +40,6 @@
   background-attachment: fixed;
 }
 [data-theme='sketch'] .num { font-weight: 700; letter-spacing: .02em; }
-
-/* 右下角探头的小兔子 */
-[data-theme='sketch'] body::after {
-  content: ''; position: fixed; right: 14px; bottom: -4px; width: 62px; height: 44px; z-index: 5; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 56' width='80' height='56'%3E%3Cg stroke='%235A4A4E' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8'%3E%3Cpath d='M26 40 C18 14 22 4 28 4 C34 6 36 22 36 38' fill='%23fff'/%3E%3Cpath d='M44 38 C44 22 46 6 52 4 C58 4 62 14 54 40' fill='%23fff'/%3E%3Cpath d='M8 58 C8 36 22 30 40 30 C58 30 72 36 72 58' fill='%23fff'/%3E%3C/g%3E%3Cpath d='M28.5 32 C25 18 26 11 28.5 10 M51.5 32 C55 18 54 11 51.5 10' fill='none' stroke='%23F4B6C2' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='31' cy='45' r='2.2' fill='%235A4A4E'/%3E%3Ccircle cx='49' cy='45' r='2.2' fill='%235A4A4E'/%3E%3Cellipse cx='24' cy='50' rx='4' ry='2.2' fill='%23F4B6C2'/%3E%3Cellipse cx='56' cy='50' rx='4' ry='2.2' fill='%23F4B6C2'/%3E%3Cpath d='M38 49 h4 l-2 2z' fill='%23E58FA3'/%3E%3Cpath d='M18 58 C18 54 22 52 25 54 M62 58 C62 54 58 52 55 54' fill='%23fff' stroke='%235A4A4E' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8'/%3E%3C/svg%3E") center bottom / contain no-repeat;
-}
-@media (max-width: 760px) { [data-theme='sketch'] body::after { display: none; } }
 
 /* ---------- 卡片：不规则圆角 + 抖动铅笔线 + 纸片阴影 ---------- */
 [data-theme='sketch'] .card {
@@ -90,16 +83,11 @@
               linear-gradient(rgba(185, 211, 161, .55) 50%, transparent 50%) 0 0 / 10px 10px, rgba(240, 247, 232, .85);
 }
 
-/* ---------- 标题：荧光笔 + 印章；卡片标题前面放小图标 ---------- */
+/* ---------- 标题：荧光笔（印章在 hqq.css）；卡片标题前面放小图标 ---------- */
 [data-theme='sketch'] .page-title,
 [data-theme='sketch'] [class*='_hello_'] h1 {
   display: inline; font-weight: 700; letter-spacing: .04em; padding: 0 6px;
   background: linear-gradient(transparent 58%, rgba(251, 211, 220, .85) 58%, rgba(251, 211, 220, .85) 90%, transparent 90%);
-}
-[data-theme='sketch'] .page-title::after,
-[data-theme='sketch'] [class*='_hello_'] h1::after {
-  content: ''; display: inline-block; width: 26px; height: 26px; margin-left: 8px; vertical-align: -4px; transform: rotate(-12deg);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' %3E%3Cg fill='none' stroke='%23D9685F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='.85'%3E%3Ccircle cx='20' cy='20' r='17'/%3E%3Cpath d='M10 18 L12 8 L17 13 Q20 12 23 13 L28 8 L30 18 Q32 30 20 31 Q8 30 10 18Z'/%3E%3Cpath d='M15.5 20 h.1 M24.5 20 h.1' stroke-width='3'/%3E%3Cpath d='M18.5 24 h3 l-1.5 1.5z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
 }
 [data-theme='sketch'] .card-title {
   font-weight: 700;
@@ -160,20 +148,12 @@
   position: relative; border: 2px solid var(--ink-line); border-radius: var(--wob-b); transform: rotate(-6deg);
   font-family: var(--num); box-shadow: 2px 2px 0 var(--ink-soft);
 }
-[data-theme='sketch'] [class*='_logo_']::before {
-  content: ''; position: absolute; left: -2px; right: -2px; top: -11px; height: 12px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 12' %3E%3Cg stroke='%235A4A4E' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' fill='%23FDE3E8'%3E%3Cpath d='M4 12 L7 1 L14 10'/%3E%3Cpath d='M20 10 L27 1 L30 12'/%3E%3C/g%3E%3C/svg%3E") center bottom / contain no-repeat;
-}
 [data-theme='sketch'] [class*='_brandName_'] { font-weight: 700; letter-spacing: .08em; }
 [data-theme='sketch'] [class*='_brandEn_'] { font-family: var(--num); }
 [data-theme='sketch'] nav [class*='_link_'] { font-size: 15.5px; border: 2px solid transparent; border-radius: var(--wob-btn); }
 [data-theme='sketch'] nav [class*='_link_']:hover { background: rgba(255, 255, 255, .6); border-color: var(--ink-soft); }
 [data-theme='sketch'] nav [class*='_link_'][class*='_active_'] {
   background: #FDE3E8; border-color: var(--ink-line); transform: rotate(-1deg); box-shadow: 2px 2px 0 var(--ink-soft);
-}
-[data-theme='sketch'] nav [class*='_link_'][class*='_active_']::after {
-  content: ''; width: 15px; height: 15px; margin-left: auto; flex: none; transform: rotate(18deg);
-  background: var(--i-paw) center / contain no-repeat;
 }
 [data-theme='sketch'] [class*='_sep_'] { height: 0; background: none; border-top: 2px dashed var(--line); }
 [data-theme='sketch'] [class*='_foot_']::before {

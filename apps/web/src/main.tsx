@@ -6,6 +6,7 @@ import '@fontsource/nunito/latin-700.css';
 import '@fontsource/nunito/latin-800.css';
 import './styles/global.css';
 import './styles/sketch.css';
+import './styles/hqq.css';
 import { initTheme } from './lib/theme';
 import { Layout } from './components/Layout';
 import { Home } from './pages/Home';

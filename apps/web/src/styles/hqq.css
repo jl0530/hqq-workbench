@@ -1,0 +1,79 @@
+/*
+ * 旗旗的个人品牌层（叠在手账风上，<html data-theme="sketch"> 时生效）。手写维护，素材在 src/assets/hqq/。
+ * HQQ = 红旗旗：主色「旗旗红」，标志是一面带爱心的小红旗，配「旗」字印章、彩旗串和右下角的旗旗本人（components/Mascot）。
+ */
+
+[data-theme='sketch'] {
+  --hqq-red: #E4574D;
+  --hqq-red-deep: #B93E36;
+  --hqq-red-soft: #FBE1DD;
+  --hqq-sun: #F6C453;
+  --i-flag: url('../assets/hqq/flag.svg');
+  accent-color: var(--hqq-red);
+}
+[data-theme='sketch'] ::selection { background: rgba(228, 87, 77, .22); }
+
+/* ---------- 标志：小红旗 ---------- */
+[data-theme='sketch'] [class*='_logo_'] {
+  font-size: 0; background: #FFF6EF var(--i-flag) center / 24px 24px no-repeat;
+}
+[data-theme='sketch'] [class*='_brandName_']::first-letter { color: var(--hqq-red); }
+[data-theme='sketch'] [class*='_brandEn_'] { color: var(--hqq-red-deep); }
+
+/* ---------- 内容区顶上的彩旗串 ---------- */
+[data-theme='sketch'] main[class*='_main_'] { position: relative; padding-top: 38px; }
+[data-theme='sketch'] main[class*='_main_']::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 26px; pointer-events: none;
+  background: url('../assets/hqq/bunting.svg') left top / 200px 26px repeat-x;
+}
+
+/* ---------- 页面标题：旗旗红荧光笔 + 「旗」字印章 ---------- */
+[data-theme='sketch'] .page-title::after,
+[data-theme='sketch'] [class*='_hello_'] h1::after {
+  content: ''; display: inline-block; width: 25px; height: 25px; margin-left: 8px; vertical-align: -4px; transform: rotate(-8deg);
+  background: url('../assets/hqq/seal.svg') center / contain no-repeat;
+}
+
+/* ---------- 导航：在当前页插一面小旗 ---------- */
+[data-theme='sketch'] nav [class*='_link_'][class*='_active_'] { color: var(--hqq-red-deep); }
+[data-theme='sketch'] nav [class*='_link_'][class*='_active_']::after {
+  content: ''; width: 18px; height: 18px; margin-left: auto; flex: none; transform: rotate(8deg);
+  background: var(--i-flag) center / contain no-repeat;
+}
+
+/* ---------- 主按钮：旗旗红 ---------- */
+[data-theme='sketch'] .btn.primary { background: var(--hqq-red); color: #fff; }
+[data-theme='sketch'] .btn.primary::before { filter: brightness(0) invert(1); opacity: .9; }
+
+/* ---------- 品牌胶带：HQQ ♡ ---------- */
+[data-theme='sketch'] .card:nth-child(6n+1)::before {
+  width: 92px; background: url('../assets/hqq/washi-hqq.svg') 0 0 / 46px 18px repeat-x;
+}
+
+/* ---------- 今天：日历上用旗旗红圈出来 ---------- */
+html[data-theme='sketch'] [class*='_today_'] { background: var(--hqq-red); color: #fff; }
+
+/* ---------- 今日全部完成：盖一枚「旗开得胜」 ---------- */
+[data-theme='sketch'] [class*='_kpi_'][data-win]::after {
+  top: 2px; right: 2px; width: 46px; height: 46px; transform: rotate(14deg);
+  background: url('../assets/hqq/seal-win.svg') center / contain no-repeat;
+  animation: hqq-stamp .35s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+@keyframes hqq-stamp { from { opacity: 0; transform: rotate(14deg) scale(1.8); } }
+
+/* ---------- 侧栏底部：署名 ---------- */
+[data-theme='sketch'] [class*='_foot_']::after {
+  content: '—— 旗旗的小手账 ♡'; order: -1; align-self: flex-end; transform: rotate(-3deg);
+  font-family: var(--font); font-size: 13.5px; font-weight: 700; color: var(--hqq-red);
+}
+[data-theme='sketch'] [class*='_foot_']::before { order: -2; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='sketch'] [class*='_kpi_'][data-win]::after { animation: none; }
+}
+
+/* 窄屏横向导航：不压缩导航项，小旗不会被挤出边框 */
+[data-theme='sketch'] nav[class*='_nav_'] > div { flex: none; }
+
+/* 页面底部给右下角的旗旗留出位置，滚到底时不挡内容 */
+@media (min-width: 761px) { [data-theme='sketch'] main[class*='_main_'] { padding-bottom: 72px; } }

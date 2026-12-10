@@ -28,11 +28,11 @@ export const KIND_COLOR = {
 
 export function greeting(d = new Date()) {
   const h = d.getHours();
-  if (h < 6) return '夜深了，早点休息';
-  if (h < 11) return '早上好，今天也慢慢来';
-  if (h < 14) return '中午好，记得好好吃饭';
-  if (h < 18) return '下午好，喝口水歇一歇';
-  return '晚上好，今天也辛苦啦';
+  if (h < 6) return '夜深啦旗旗，快去睡觉觉';
+  if (h < 11) return '旗旗早上好，今天也要元气满满';
+  if (h < 14) return '旗旗中午好，记得好好吃饭';
+  if (h < 18) return '旗旗下午好，喝口水再冲';
+  return '旗旗晚上好，今天也超棒的';
 }
 
 export function longDate(ymd: string) {

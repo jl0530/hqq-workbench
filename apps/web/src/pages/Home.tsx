@@ -145,7 +145,7 @@ export function Home() {
               </div>
             ))}
             {goals.length === 0 && (
-              <p className={css.empty}>{progress.total > 0 ? '本月目标都完成啦' : <>这个月还没有目标 · <Link to="/plan">去定一个 ›</Link></>}</p>
+              <p className={css.empty}>{progress.total > 0 ? '旗开得胜！本月的 flag 全部达成' : <>这个月还没立 flag · <Link to="/plan">去立一个 ›</Link></>}</p>
             )}
           </div>
         </section>
@@ -183,7 +183,7 @@ export function Home() {
 
       {/* ---------- 信息栏（页面下方）：每格一个关键数字 ---------- */}
       <nav className={css.kpis} aria-label="今日概览">
-        <Link to="/plan" className={`${css.kpi} ${css.kYellow}`}>
+        <Link to="/plan" className={`${css.kpi} ${css.kYellow}`} data-win={dayPct === 100 ? '' : undefined}>
           <span>今日进度</span>
           <b className="num">{dayPct}%</b>
           <Bar pct={dayPct} color="var(--yellow-strong)" />

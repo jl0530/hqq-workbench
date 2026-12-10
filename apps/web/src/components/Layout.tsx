@@ -4,6 +4,7 @@ import { useBackup } from '../store/autoBackup';
 import { PwaToast } from './PwaToast';
 import { Icon, type IconName } from './Icon';
 import { setTheme, useTheme } from '../lib/theme';
+import { Mascot } from './Mascot';
 import css from './Layout.module.css';
 
 export const NAV: { to: string; name: string; icon: IconName; gap?: boolean }[] = [
@@ -19,6 +20,7 @@ export const NAV: { to: string; name: string; icon: IconName; gap?: boolean }[] 
 ];
 
 export function Layout() {
+  const theme = useTheme();
   return (
     <div className={css.shell}>
       <aside className={css.side}>
@@ -49,6 +51,7 @@ export function Layout() {
           <Outlet />
         </div>
       </main>
+      {theme === 'sketch' && <Mascot />}
       <PwaToast />
       {/* 手账风用：给边框加一点抖动，像铅笔画的线 */}
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">

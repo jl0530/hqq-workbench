@@ -1,0 +1,25 @@
+/* 右下角的旗旗（只在手账风出现，窄屏不显示） */
+.wrap { position: fixed; right: 10px; bottom: 0; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; }
+.girl {
+  pointer-events: auto; width: 92px; height: 73px; padding: 0; border: 0; background: none; display: block;
+  transform: translateY(6px); transition: transform .18s cubic-bezier(.3, 1.6, .5, 1);
+}
+.girl svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.girl:hover, .girl:focus-visible { transform: translateY(0); }
+.girl:active { transform: translateY(3px) scale(.97); }
+.flag { transform-box: view-box; transform-origin: 98px 86px; animation: wave 1.5s ease-in-out infinite alternate; }
+@keyframes wave { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+
+.bubble {
+  max-width: 210px; margin: 0 26px 2px 0; padding: 7px 12px; font-size: 14px; font-weight: 700; color: #B93E36;
+  background: #FFFEFA; border: 2px solid #5A4A4E; border-radius: 16px 14px 4px 15px / 14px 16px 4px 15px;
+  box-shadow: 2px 3px 0 rgba(90, 74, 78, .2);
+  opacity: 0; transform: translateY(6px) scale(.9); transform-origin: 90% 100%; transition: opacity .15s, transform .2s cubic-bezier(.3, 1.6, .5, 1);
+}
+.bubble[data-show] { opacity: 1; transform: none; }
+
+@media (max-width: 760px) { .wrap { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .flag { animation: none; }
+  .girl, .bubble { transition: none; }
+}
