@@ -50,7 +50,7 @@ export function Layout() {
         </div>
       </main>
       <PwaToast />
-      {/* 手绘风用：给边框加一点抖动，像铅笔画的线 */}
+      {/* 手账风用：给边框加一点抖动，像铅笔画的线 */}
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
         <filter id="hqq-rough" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n" />
@@ -102,7 +102,7 @@ function BackupNotice() {
   );
 }
 
-/** 侧栏底部的风格切换 */
+/** 侧栏底部的风格切换（清爽 / 手账风） */
 function ThemeSwitch() {
   const theme = useTheme();
   const on = theme === 'sketch';
@@ -110,7 +110,7 @@ function ThemeSwitch() {
     <label className={css.themeSwitch}>
       <input type="checkbox" role="switch" checked={on} onChange={(e) => setTheme(e.target.checked ? 'sketch' : 'default')} />
       <span aria-hidden="true" />
-      手绘风
+      手账风
     </label>
   );
 }

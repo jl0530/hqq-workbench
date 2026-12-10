@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from 'react';
 
-/** 界面风格：默认（清爽圆角）/ 手绘风。只是显示偏好，存在 localStorage，不进备份。 */
+/** 界面风格：默认（清爽圆角）/ 手账风（日式手账，内部 key 仍叫 sketch，兼容已保存的选择）。只是显示偏好，存在 localStorage，不进备份。 */
 export type Theme = 'default' | 'sketch';
 export const THEMES: { key: Theme; name: string; desc: string }[] = [
   { key: 'default', name: '清爽', desc: '圆角卡片、柔和配色' },
-  { key: 'sketch', name: '手绘风', desc: '手写字体、铅笔线条、纸张和胶带' },
+  { key: 'sketch', name: '手账风', desc: '和纸胶带、小兔小猫、猫爪印章' },
 ];
 
 const KEY = 'hqq-theme';
