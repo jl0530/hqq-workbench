@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>学习打卡 · iPad</title>
+<script src="./dc-lite.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="width: 1180px; height: 1120px; display: flex; overflow: hidden; background: #FFFCFA; font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif; color: #3F3437">
+<aside style="flex: 0 0 260px; box-sizing: border-box; padding: 32px 14px; border-right: 1px solid #EFE3E1; background: #FBF7F6; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 10px 20px">
+<span style="width: 34px; height: 34px; border-radius: 11px; background: #FBE7EA; border: 1px solid #F2C9D0; color: #A8506A; font-family: Nunito, sans-serif; font-weight: 800; display: flex; align-items: center; justify-content: center">W</span>
+<span style="font-family: Nunito, sans-serif; font-weight: 800; font-size: 18px">WealthIQ</span>
+</div>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="7">
+<sc-if value="{{n.gap}}" hint-placeholder-val="{{false}}"><div style="height: 1px; background: #EFE3E1; margin: 10px 10px"></div></sc-if>
+<a href="{{n.href}}" style="height: 44px; border-radius: 12px; padding: 0 12px; display: flex; align-items: center; gap: 10px; font-size: 15px; background: {{n.bg}}; color: {{n.fg}}; font-weight: {{n.w}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.name}}</a>
+</sc-for>
+</aside>
+<main style="flex: 1 1 auto; min-width: 0; box-sizing: border-box; padding: 32px 28px 40px">
+<div style="max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div>
+<div style="font-size: 13px; color: #73636A">每天一点点，就很了不起</div>
+<h1 style="margin: 4px 0 0; font-size: 34px; font-weight: 700">学习打卡</h1>
+</div>
+<div style="display: flex; gap: 10px">
+<button style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #EFE3E1; background: #FFFFFF; color: #5E5055; font-size: 14px">管理项目</button>
+<button style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #A9C4E2; background: #C7DAEE; color: #1F3550; font-size: 14px; font-weight: 600">+ 新建学习项目</button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px">
+
+<section style="background: #E6EFF8; border: 1px solid #C7DAEE; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 15px; font-weight: 600">连续打卡</div>
+<div style="display: flex; align-items: baseline; gap: 6px"><span style="font-family: Nunito, sans-serif; font-size: 56px; font-weight: 800; line-height: 1; color: #2F4D70">12</span><span style="font-size: 15px; color: #456A92">天 · 最长 21 天</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #FFFFFF; border: 1px solid #C7DAEE; border-radius: 14px">
+<div style="padding: 10px 0; text-align: center; border-right: 1px solid #E6EFF8"><div style="font-family: Nunito, sans-serif; font-size: 18px; font-weight: 800">5.5h</div><div style="font-size: 11.5px; color: #73636A">本周时长</div></div>
+<div style="padding: 10px 0; text-align: center; border-right: 1px solid #E6EFF8"><div style="font-family: Nunito, sans-serif; font-size: 18px; font-weight: 800">10 / 10</div><div style="font-size: 11.5px; color: #73636A">本月打卡天</div></div>
+<div style="padding: 10px 0; text-align: center"><div style="font-family: Nunito, sans-serif; font-size: 18px; font-weight: 800">3</div><div style="font-size: 11.5px; color: #73636A">进行中项目</div></div>
+</div>
+<div style="font-size: 13px; color: #456A92; border-top: 1px dashed #C7DAEE; padding-top: 12px">再坚持 9 天就打破最长纪录啦</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px"><span style="font-size: 15px; font-weight: 600">今日打卡</span><span style="font-size: 12.5px; color: #73636A">1 / 3 已完成</span></div>
+<sc-for list="{{today}}" as="t" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 64px; border-top: 1px solid #F4ECEA">
+<span style="width: 6px; height: 32px; border-radius: 999px; background: {{t.color}}"></span>
+<div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 500">{{t.name}}</div><div style="font-size: 12px; color: #73636A; margin-top: 2px">{{t.meta}}</div></div>
+<sc-if value="{{t.done}}" hint-placeholder-val="{{false}}"><span style="height: 32px; padding: 0 12px; border-radius: 999px; background: #E6EFF8; color: #456A92; font-size: 13px; display: flex; align-items: center">已打卡</span></sc-if>
+<sc-if value="{{t.open}}" hint-placeholder-val="{{true}}"><button style="height: 32px; padding: 0 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #8FB1D6; color: #456A92; font-size: 13px; font-weight: 600">去打卡</button></sc-if>
+</div>
+</sc-for>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 600">本周学习时长</span><span style="font-size: 12.5px; color: #73636A">单位：分钟</span></div>
+<div style="height: 150px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; align-items: end; border-bottom: 1px solid #EFE3E1">
+<sc-for list="{{week}}" as="w" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%">
+<span style="font-family: Nunito, sans-serif; font-size: 11.5px; font-weight: 700; color: #73636A">{{w.v}}</span>
+<span style="width: 100%; height: {{w.h}}; border-radius: 8px 8px 3px 3px; background: {{w.c}}"></span>
+</div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; text-align: center; font-size: 12px; color: #73636A">
+<sc-for list="{{week}}" as="w" hint-placeholder-count="7"><span>{{w.d}}</span></sc-for>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-size: 15px; font-weight: 600">12月打卡热力图</span>
+<span style="display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: #73636A">少
+<span style="width: 10px; height: 10px; border-radius: 3px; background: #F4F7FB; border: 1px solid #E3EBF4"></span><span style="width: 10px; height: 10px; border-radius: 3px; background: #DCE8F3"></span><span style="width: 10px; height: 10px; border-radius: 3px; background: #B5CDE6"></span><span style="width: 10px; height: 10px; border-radius: 3px; background: #8FB1D6"></span>多</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; font-size: 11.5px; color: #73636A; text-align: center">
+<span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="35">
+<span style="height: 34px; border-radius: 9px; background: {{c.bg}}; border: 1px solid {{c.ring}}; display: flex; align-items: center; justify-content: center; font-family: Nunito, sans-serif; font-weight: 700; font-size: 12.5px; color: {{c.fg}}">{{c.d}}</span>
+</sc-for>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px"><span style="font-size: 15px; font-weight: 600">学习项目</span><span style="font-size: 12.5px; color: #73636A">3 个进行中</span></div>
+<sc-for list="{{projects}}" as="p" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-top: 1px solid #F4ECEA">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: {{p.bg}}; color: {{p.fg}}">{{p.tag}}</span>
+<span style="flex: 1; font-size: 15px; font-weight: 600">{{p.name}}</span>
+<span style="font-family: Nunito, sans-serif; font-size: 13px; font-weight: 700; color: #73636A">{{p.pct}}</span>
+</div>
+<div style="height: 6px; border-radius: 999px; background: #F4ECEA; overflow: hidden"><div style="width: {{p.pct}}; height: 100%; border-radius: 999px; background: {{p.bar}}"></div></div>
+<div style="font-size: 12.5px; color: #73636A">{{p.meta}}</div>
+</div>
+</sc-for>
+</section>
+
+<section style="background: #FDF4DA; border: 1px solid #F3E0A6; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 15px; font-weight: 600">最近的学习笔记</div>
+<sc-for list="{{notes}}" as="n" hint-placeholder-count="3">
+<div style="background: #FFFFFF; border: 1px solid #F3E0A6; border-radius: 14px; padding: 12px 14px">
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #86651A"><span>{{n.proj}}</span><span>{{n.date}}</span></div>
+<div style="font-size: 13.5px; line-height: 1.6; margin-top: 4px">{{n.text}}</div>
+</div>
+</sc-for>
+</section>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const NAV = [
+      ['工作台', 'PadHome.dc.html', 'M5.5 4h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 4 9.5v-4A1.5 1.5 0 0 1 5.5 4z M14.5 4h4A1.5 1.5 0 0 1 20 5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 13 9.5v-4A1.5 1.5 0 0 1 14.5 4z M5.5 13h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 4 18.5v-4A1.5 1.5 0 0 1 5.5 13z M14.5 13h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z'],
+      ['日记本', 'PadDiary.dc.html', 'M6 4.5h9.5a2.5 2.5 0 0 1 2.5 2.5v13H8.5A2.5 2.5 0 0 1 6 17.5z M6 17.5A2.5 2.5 0 0 1 8.5 15H18'],
+      ['学习打卡', 'PadStudy.dc.html', 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z M8.5 12.2l2.4 2.4 4.8-5'],
+      ['月度计划', 'PadPlan.dc.html', 'M6.5 20V4.5 M6.5 5H17l-2 3.5 2 3.5H6.5'],
+      ['月度总结', 'PadReview.dc.html', 'M5 19.5h14 M8 16v-4 M12 16V8 M16 16v-6'],
+      ['日历总览', 'PadCalendar.dc.html', 'M5.5 5.5h13a1.5 1.5 0 0 1 1.5 1.5v11.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V7a1.5 1.5 0 0 1 1.5-1.5z M4 10h16 M8.5 3.5v4 M15.5 3.5v4'],
+      ['财智 WealthIQ', 'PadWealth.dc.html', 'M6.5 6h11a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M3.5 10h17 M15.5 14.5h1']
+    ];
+    const active = '学习打卡';
+    const nav = NAV.map(([name, href, icon]) => ({
+      name, href, icon, gap: name === '财智 WealthIQ',
+      bg: name === active ? '#FBE7EA' : 'transparent', fg: name === active ? '#A8506A' : '#5E5055', w: name === active ? 600 : 400
+    }));
+
+    const tl = [
+      ['英语听力', '30 分钟 · 英语 B2 计划', '#8FB1D6', true],
+      ['阅读 20 页', '睡前阅读 · 已读到第 142 页', '#E2BE5C', false],
+      ['理财网课 第 3 节', '个人理财入门 · 约 25 分钟', '#E3A3B1', false]
+    ];
+    const today = tl.map(([name, meta, color, done]) => ({ name, meta, color, done, open: !done }));
+    const wv = [['一', 60], ['二', 45], ['三', 75], ['四', 30], ['五', 0], ['六', 0], ['日', 0]];
+    const week = wv.map(([d, v], i) => ({ d, v: i > 3 ? '' : v, h: (v / 80 * 85) + '%', c: i === 3 ? '#8FB1D6' : '#C7DAEE' }));
+    const lv = { 1: 3, 2: 2, 3: 3, 4: 1, 5: 2, 6: 1, 7: 3, 8: 2, 9: 3, 10: 1 };
+    const pal = [['#F4F7FB', '#E3EBF4', '#73636A'], ['#DCE8F3', '#DCE8F3', '#2F4D70'], ['#B5CDE6', '#B5CDE6', '#2F4D70'], ['#8FB1D6', '#8FB1D6', '#1F3550']];
+    const cells = [];
+    for (let i = 0; i < 35; i++) {
+      const d = i;
+      if (d < 1 || d > 31) { cells.push({ d: '', bg: 'transparent', ring: 'transparent', fg: '#73636A' }); continue; }
+      if (d > 10) { cells.push({ d, bg: '#FFFFFF', ring: '#EFE3E1', fg: '#7F7075' }); continue; }
+      const p = pal[lv[d]];
+      cells.push({ d, bg: p[0], ring: d === 10 ? '#456A92' : p[1], fg: p[2] });
+    }
+    const projects = [
+      { tag: '语言', bg: '#E6EFF8', fg: '#456A92', bar: '#8FB1D6', name: '英语 B2 计划', meta: '已学 32 / 50 天 · 预计 1 月底完成', pct: '64%' },
+      { tag: '理财', bg: '#FBE7EA', fg: '#A8506A', bar: '#E3A3B1', name: '个人理财入门', meta: '已学 4 / 10 节 · 每周 2 节', pct: '40%' },
+      { tag: '阅读', bg: '#FDF4DA', fg: '#86651A', bar: '#E2BE5C', name: '今年读 12 本书', meta: '已读 10 本 · 还差 2 本', pct: '83%' }
+    ];
+    const notes = [
+      { proj: '个人理财入门', date: '12月9日', text: '应急金最好留 3–6 个月的固定支出，放在随时能取的地方。' },
+      { proj: '英语 B2 计划', date: '12月8日', text: '今天的听力材料讲的是城市里的小花园，记了 12 个新词。' },
+      { proj: '今年读 12 本书', date: '12月6日', text: '读到一句很喜欢的话：慢慢来，比较快。' }
+    ];
+    return { nav, today, week, cells, projects, notes };
+  }
+}
+</script>
+</body>
+</html>

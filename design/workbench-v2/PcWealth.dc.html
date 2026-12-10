@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>财智 · PC</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #FFFCFA; font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif; color: #3F3437">
+
+<aside style="flex: 1 1 232px; max-width: 100%; box-sizing: border-box; padding: 28px 16px; border-right: 1px solid #EFE3E1; background: #FFFFFF; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 10px 20px">
+<span style="width: 34px; height: 34px; border-radius: 11px; background: #FBE7EA; border: 1px solid #F2C9D0; color: #A8506A; font-family: Nunito, sans-serif; font-weight: 800; display: flex; align-items: center; justify-content: center">W</span>
+<span style="font-family: Nunito, sans-serif; font-weight: 800; font-size: 18px">WealthIQ</span>
+</div>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="7">
+<sc-if value="{{n.gap}}" hint-placeholder-val="{{false}}"><div style="height: 1px; background: #EFE3E1; margin: 10px 10px"></div></sc-if>
+<a href="{{n.href}}" style="height: 44px; border-radius: 12px; padding: 0 12px; display: flex; align-items: center; gap: 10px; font-size: 15px; background: {{n.bg}}; color: {{n.fg}}; font-weight: {{n.w}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.name}}</a>
+</sc-for>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 36px 40px">
+<div style="max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div>
+<div style="font-size: 13px; color: #73636A">WealthIQ · 你的财务小管家</div>
+<h1 style="margin: 4px 0 0; font-size: 28px; font-weight: 700">财智总览</h1>
+</div>
+<div style="display: flex; gap: 10px">
+<button style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #EFE3E1; background: #FFFFFF; color: #5E5055; font-size: 14px">导出还款日历</button>
+<button style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #E8B5BF; background: #F2C9D0; color: #6E2D40; font-size: 14px; font-weight: 600">+ 记一笔</button>
+</div>
+</div>
+
+<a href="PcCalendar.dc.html" style="background: #FBE7EA; border: 1px solid #F2C9D0; border-radius: 18px; padding: 12px 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A8506A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14z"/><path d="M10 20.5h4"/></svg>
+<span style="font-size: 14.5px; font-weight: 600">7 天内有 1 笔还款</span>
+<span style="flex: 1; font-size: 13.5px; color: #A8506A">12月15日 信用卡账单 · 还有 5 天，已设提前 3 天 / 1 天 / 当天提醒</span>
+<span style="font-size: 13px; color: #A8506A">在日历中查看 ›</span>
+</a>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+<div style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #73636A"><span style="width: 8px; height: 8px; border-radius: 999px; background: {{k.dot}}"></span>{{k.label}}</div>
+<div style="font-family: Nunito, sans-serif; font-size: 26px; font-weight: 800; color: {{k.color}}">[金额]</div>
+<div style="font-size: 12.5px; color: #73636A">{{k.note}}</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<section style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 600">财商健康评分</span><span style="font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: #FDF4DA; color: #86651A">黄灯 · 稍谨慎</span></div>
+<div style="display: flex; align-items: center; gap: 20px">
+<svg width="104" height="104" viewBox="0 0 76 76" role="img" aria-label="财商评分 78 分"><circle cx="38" cy="38" r="31" fill="#FFFFFF" stroke="#FDF4DA" stroke-width="7"/><circle cx="38" cy="38" r="31" fill="none" stroke="#E2BE5C" stroke-width="7" stroke-linecap="round" stroke-dasharray="151.9 194.8" transform="rotate(-90 38 38)"/><text x="38" y="44" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="21" fill="#86651A">78</text></svg>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{scores}}" as="s" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; font-size: 12.5px"><span>{{s.name}}</span><span style="font-family: Nunito, sans-serif; font-weight: 700; color: #73636A">{{s.val}}</span></div>
+<div style="height: 6px; border-radius: 999px; background: #F4ECEA; overflow: hidden"><div style="width: {{s.pct}}; height: 100%; border-radius: 999px; background: {{s.bar}}"></div></div>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section style="flex: 999 1 460px; min-width: 0; background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px"><span style="font-size: 15px; font-weight: 600">未来 13 个月还款趋势</span><span style="font-size: 12.5px; color: #73636A">示例数据 · 2027年6月起组合贷转等额本金，月供上升</span></div>
+<div style="height: 170px; display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 8px; align-items: end; border-bottom: 1px solid #EFE3E1; padding: 0 4px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="13">
+<div style="height: {{b.h}}; border-radius: 8px 8px 3px 3px; background: {{b.c}}"></div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 8px; padding: 0 4px; text-align: center; font-size: 11.5px; color: #73636A">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="13"><span>{{b.m}}</span></sc-for>
+</div>
+<div style="display: flex; gap: 16px; font-size: 12.5px; color: #73636A">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #C7DAEE"></span>当前阶段月供</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #E3A3B1"></span>月供上升后</span>
+</div>
+</section>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<section style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 18px 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 16px">
+<sc-for list="{{mods}}" as="m" hint-placeholder-count="8">
+<a href="{{m.href}}" style="display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px">
+<span style="width: 48px; height: 48px; border-radius: 15px; background: {{m.bg}}; color: {{m.fg}}; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.icon}}"/></svg></span>{{m.name}}</a>
+</sc-for>
+</section>
+
+<section style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px"><span style="font-size: 15px; font-weight: 600">财商顾问说</span><span style="font-size: 12px; color: #73636A">建议仅供参考，不构成投资建议</span></div>
+<sc-for list="{{advice}}" as="a" hint-placeholder-count="3">
+<div style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 18px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start">
+<span style="width: 12px; height: 12px; border-radius: 999px; background: {{a.dot}}; border: 3px solid {{a.halo}}; margin-top: 3px; flex-shrink: 0"></span>
+<div style="flex: 1"><div style="font-size: 14.5px; font-weight: 600">{{a.title}}</div><div style="font-size: 13px; color: #73636A; line-height: 1.55; margin-top: 2px">{{a.text}}</div></div>
+</div>
+</sc-for>
+</section>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const NAV = [
+      ['工作台', 'PcHome.dc.html', 'M5.5 4h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 4 9.5v-4A1.5 1.5 0 0 1 5.5 4z M14.5 4h4A1.5 1.5 0 0 1 20 5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 13 9.5v-4A1.5 1.5 0 0 1 14.5 4z M5.5 13h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 4 18.5v-4A1.5 1.5 0 0 1 5.5 13z M14.5 13h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z'],
+      ['日记本', '#', 'M6 4.5h9.5a2.5 2.5 0 0 1 2.5 2.5v13H8.5A2.5 2.5 0 0 1 6 17.5z M6 17.5A2.5 2.5 0 0 1 8.5 15H18'],
+      ['学习打卡', '#', 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z M8.5 12.2l2.4 2.4 4.8-5'],
+      ['月度计划', '#', 'M6.5 20V4.5 M6.5 5H17l-2 3.5 2 3.5H6.5'],
+      ['月度总结', '#', 'M5 19.5h14 M8 16v-4 M12 16V8 M16 16v-6'],
+      ['日历总览', 'PcCalendar.dc.html', 'M5.5 5.5h13a1.5 1.5 0 0 1 1.5 1.5v11.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V7a1.5 1.5 0 0 1 1.5-1.5z M4 10h16 M8.5 3.5v4 M15.5 3.5v4'],
+      ['财智 WealthIQ', 'PcWealth.dc.html', 'M6.5 6h11a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M3.5 10h17 M15.5 14.5h1']
+    ];
+    const active = '财智 WealthIQ';
+    const nav = NAV.map(([name, href, icon]) => ({
+      name, href, icon, gap: name === '财智 WealthIQ',
+      bg: name === active ? '#FBE7EA' : 'transparent', fg: name === active ? '#A8506A' : '#5E5055', w: name === active ? 600 : 400
+    }));
+    const kpis = [
+      { label: '总资产', dot: '#8FB1D6', color: '#3F3437', note: '房产、存款、黄金等合计' },
+      { label: '总负债', dot: '#E3A3B1', color: '#3F3437', note: '房贷、消费贷、信用卡' },
+      { label: '净资产', dot: '#E2BE5C', color: '#3F3437', note: '比上月 + [变化额]' },
+      { label: '年度缺口', dot: '#B9A6CC', color: '#A8506A', note: '收入减全口径刚性支出' }
+    ];
+    const scores = [
+      { name: '杠杆与负债率', val: '24 / 30', pct: '80%', bar: '#8FB1D6' },
+      { name: '应急安全垫', val: '15 / 25', pct: '60%', bar: '#E2BE5C' },
+      { name: '月供压力', val: '22 / 25', pct: '88%', bar: '#8FB1D6' },
+      { name: '提前消费纪律', val: '17 / 20', pct: '85%', bar: '#E3A3B1' }
+    ];
+    const months = ['12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+    const hs = [52, 50, 50, 51, 50, 50, 86, 85, 84, 84, 83, 83, 82];
+    const bars = months.map((m, i) => ({ m: m + '月', h: hs[i] + '%', c: i >= 6 ? '#E3A3B1' : '#C7DAEE' }));
+    const P = ['#FBE7EA', '#A8506A'], B = ['#E6EFF8', '#456A92'], Y = ['#FDF4DA', '#86651A'], L = ['#F1ECF4', '#6E5A80'];
+    const raw = [
+      ['固定资产', B, 'M4.5 11 12 5l7.5 6v8.5h-15z M10 19.5v-5h4v5'],
+      ['贷款计划', P, 'M6 18 18 6 M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M16 17.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z'],
+      ['还款日历', Y, 'M5.5 6.5h13a1.5 1.5 0 0 1 1.5 1.5v10.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V8a1.5 1.5 0 0 1 1.5-1.5z M4 10.5h16 M8.5 4.5v4 M15.5 4.5v4'],
+      ['保单年费', L, 'M12 4 5.5 6.5v5c0 4 2.8 7 6.5 8.5 3.7-1.5 6.5-4.5 6.5-8.5v-5z M9.5 12l1.8 1.8 3.4-3.6'],
+      ['日常花销', P, 'M6.5 4.5h11v15l-2.2-1.5-2 1.5-1.8-1.5-2.2 1.5-2.8-1.5z M9.5 9h5 M9.5 12.5h5'],
+      ['提前消费', B, 'M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z M4 10h16 M7.5 15h3'],
+      ['财商顾问', Y, 'M9.5 17.5h5 M10 20.5h4 M12 3.5a5.5 5.5 0 0 0-3.2 10c.5.4.7 1 .7 1.6v.4h5v-.4c0-.6.2-1.2.7-1.6a5.5 5.5 0 0 0-3.2-10z'],
+      ['黄金外币', L, 'M5 15.5h14l-1.5 4h-11z M7 15.5l1.2-4h7.6l1.2 4 M9.5 11.5l1-3.5h3l1 3.5']
+    ];
+    const mods = raw.map(([name, c, icon]) => ({ name, bg: c[0], fg: c[1], icon, href: name === '还款日历' ? 'PcCalendar.dc.html' : '#' }));
+    const advice = [
+      { dot: '#E2BE5C', halo: '#FDF4DA', title: '应急金可撑约 4 个月', text: '建议目标 6 个月。每月多留 [金额]，明年 5 月前就能补齐。' },
+      { dot: '#E3A3B1', halo: '#FBE7EA', title: '明年 6 月月供会上升', text: '组合贷先息后本阶段结束，建议从现在起每月预留差额，避免当月现金吃紧。' },
+      { dot: '#8FB1D6', halo: '#E6EFF8', title: '月供压力在安全线内', text: '月供约占收入 28%，低于 35% 的警戒线，可以安心。' }
+    ];
+    return { nav, kpis, scores, bars, mods, advice };
+  }
+}
+</script>
+</body>
+</html>

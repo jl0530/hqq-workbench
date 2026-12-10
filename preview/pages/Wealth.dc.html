@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>财智 WealthIQ</title>
+<script src="./dc-lite.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 1060px; position: relative; box-sizing: border-box; background: #FFFCFA; font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif; color: #3F3437; overflow: hidden">
+<div style="padding: 52px 20px 110px; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 13px; color: #73636A; letter-spacing: 0.5px">WealthIQ · 你的财务小管家</div>
+<h1 style="margin: 0; font-size: 34px; font-weight: 700">财智</h1>
+</div>
+<button aria-label="记一笔" style="height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #E8B5BF; background: #F2C9D0; color: #6E2D40; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 4px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>记一笔</button>
+</div>
+
+<a href="Calendar.dc.html" style="background: #FBE7EA; border: 1px solid #F2C9D0; border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 12px">
+<span style="width: 34px; height: 34px; border-radius: 11px; background: #FFFFFF; color: #A8506A; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14z"/><path d="M10 20.5h4"/></svg></span>
+<span style="flex: 1">
+<span style="display: block; font-size: 14.5px; font-weight: 600">7 天内有 1 笔还款</span>
+<span style="display: block; font-size: 12.5px; color: #A8506A; margin-top: 2px">12月15日 信用卡账单 · 还有 5 天</span>
+</span>
+<span style="font-size: 13px; color: #A8506A">查看 ›</span>
+</a>
+
+<div style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 14px">
+<div style="flex: 1">
+<div style="font-size: 13px; color: #73636A">净资产（元）</div>
+<div style="font-family: Nunito, sans-serif; font-size: 32px; font-weight: 800; letter-spacing: 0.5px; margin-top: 2px">[示例金额]</div>
+<div style="font-size: 12.5px; color: #456A92; margin-top: 2px">比上月 + [变化额]</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<svg width="76" height="76" viewBox="0 0 76 76" role="img" aria-label="财商评分 78 分"><circle cx="38" cy="38" r="31" fill="#FFFFFF" stroke="#FDF4DA" stroke-width="7"/><circle cx="38" cy="38" r="31" fill="none" stroke="#E2BE5C" stroke-width="7" stroke-linecap="round" stroke-dasharray="151.9 194.8" transform="rotate(-90 38 38)"/><text x="38" y="44" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="21" fill="#86651A">78</text></svg>
+<span style="font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: #FDF4DA; color: #86651A">黄灯 · 稍谨慎</span>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px dashed #EFE3E1; padding-top: 12px">
+<div style="border-right: 1px solid #F4ECEA; padding-right: 8px"><div style="font-size: 12px; color: #73636A">总资产</div><div style="font-family: Nunito, sans-serif; font-size: 15px; font-weight: 700; margin-top: 2px">[金额]</div></div>
+<div style="border-right: 1px solid #F4ECEA; padding: 0 8px"><div style="font-size: 12px; color: #73636A">总负债</div><div style="font-family: Nunito, sans-serif; font-size: 15px; font-weight: 700; margin-top: 2px">[金额]</div></div>
+<div style="padding-left: 8px"><div style="font-size: 12px; color: #73636A">年度缺口</div><div style="font-family: Nunito, sans-serif; font-size: 15px; font-weight: 700; margin-top: 2px; color: #A8506A">[金额]</div></div>
+</div>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px">
+<div style="font-size: 15px; font-weight: 600">全部功能</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 20px; padding: 14px 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 14px">
+<sc-for list="{{mods}}" as="m" hint-placeholder-count="8">
+<a href="{{m.href}}" style="display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12.5px">
+<span style="width: 46px; height: 46px; border-radius: 15px; background: {{m.bg}}; color: {{m.fg}}; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.icon}}"/></svg>
+</span>{{m.name}}</a>
+</sc-for>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px">
+<div style="font-size: 15px; font-weight: 600">财商顾问说</div>
+<a href="#" style="font-size: 13px; color: #A8506A">全部建议</a>
+</div>
+<sc-for list="{{advice}}" as="a" hint-placeholder-count="2">
+<div style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 20px; padding: 14px; display: flex; gap: 12px">
+<span style="width: 12px; height: 12px; border-radius: 999px; background: {{a.dot}}; border: 3px solid {{a.halo}}; margin-top: 4px; flex-shrink: 0"></span>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 15px; font-weight: 600">{{a.title}}</div>
+<div style="font-size: 13px; color: #73636A; line-height: 1.55">{{a.text}}</div>
+</div>
+</div>
+</sc-for>
+<div style="font-size: 11.5px; color: #76676C; text-align: center">建议仅供参考，不构成投资建议</div>
+</div>
+
+<nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; box-sizing: border-box; background: rgba(255,255,255,0.94); border-top: 1px solid #EFE3E1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 8px">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #76676C; font-size: 11px">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>工作台</a>
+<a href="Wealth.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #A8506A; font-size: 11px; font-weight: 600">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="#FBE7EA" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10h17" fill="none"/><circle cx="16" cy="14.5" r="1.2"/></svg>财智</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #76676C; font-size: 11px">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 4-5 7-5s5.8 1.7 7 5"/></svg>我的</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = ['#FBE7EA', '#A8506A'], B = ['#E6EFF8', '#456A92'], Y = ['#FDF4DA', '#86651A'], L = ['#F1ECF4', '#6E5A80'];
+    const raw = [
+      ['固定资产', B, 'M4.5 11 12 5l7.5 6v8.5h-15z M10 19.5v-5h4v5'],
+      ['贷款计划', P, 'M6 18 18 6 M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M16 17.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z'],
+      ['还款日历', Y, 'M5.5 6.5h13a1.5 1.5 0 0 1 1.5 1.5v10.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V8a1.5 1.5 0 0 1 1.5-1.5z M4 10.5h16 M8.5 4.5v4 M15.5 4.5v4'],
+      ['保单年费', L, 'M12 4 5.5 6.5v5c0 4 2.8 7 6.5 8.5 3.7-1.5 6.5-4.5 6.5-8.5v-5z M9.5 12l1.8 1.8 3.4-3.6'],
+      ['日常花销', P, 'M6.5 4.5h11v15l-2.2-1.5-2 1.5-1.8-1.5-2.2 1.5-2.8-1.5z M9.5 9h5 M9.5 12.5h5'],
+      ['提前消费', B, 'M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z M4 10h16 M7.5 15h3'],
+      ['财商顾问', Y, 'M9.5 17.5h5 M10 20.5h4 M12 3.5a5.5 5.5 0 0 0-3.2 10c.5.4.7 1 .7 1.6v.4h5v-.4c0-.6.2-1.2.7-1.6a5.5 5.5 0 0 0-3.2-10z'],
+      ['黄金外币', L, 'M5 15.5h14l-1.5 4h-11z M7 15.5l1.2-4h7.6l1.2 4 M9.5 11.5l1-3.5h3l1 3.5']
+    ];
+    const mods = raw.map(([name, c, icon]) => ({ name, bg: c[0], fg: c[1], icon, href: name === '还款日历' ? 'Calendar.dc.html' : '#' }));
+    const advice = [
+      { dot: '#E2BE5C', halo: '#FDF4DA', title: '应急金可撑约 4 个月', text: '建议目标 6 个月。每月多留 [金额]，明年 5 月前就能补齐。' },
+      { dot: '#8FB1D6', halo: '#E6EFF8', title: '月供压力在安全线内', text: '月供约占收入 28%，低于 35% 的警戒线，可以安心。' }
+    ];
+    return { mods, advice };
+  }
+}
+</script>
+</body>
+</html>

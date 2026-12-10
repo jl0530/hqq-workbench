@@ -1,0 +1,132 @@
+import { create } from 'zustand';
+import {
+  createDemoState,
+  createWorkbenchSeed,
+  toYmd,
+  type AppState,
+  type DiaryEntry,
+  type Goal,
+  type MonthReview,
+  type Todo,
+  type WorkbenchState,
+  type Ym,
+  type Ymd,
+} from '@hqq/core';
+import { clearAll, loadKey, saveKey } from './db';
+
+const KEY_WB = 'workbench';
+const KEY_FIN = 'finance';
+
+export const uid = (p = 'id') => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
+interface Actions {
+  // 日记
+  saveDiary: (entry: Omit<DiaryEntry, 'id'> & { id?: string }) => string;
+  deleteDiary: (id: string) => void;
+  // 学习
+  toggleCheckin: (itemId: string, date: Ymd) => void;
+  addStudyNote: (projectId: string, text: string, date: Ymd) => void;
+  // 计划
+  addGoal: (g: Omit<Goal, 'id'>) => void;
+  updateGoal: (id: string, patch: Partial<Goal>) => void;
+  deleteGoal: (id: string) => void;
+  toggleHabit: (habitId: string, date: Ymd) => void;
+  addTodo: (t: Omit<Todo, 'id' | 'done'>) => void;
+  toggleTodo: (id: string) => void;
+  deleteTodo: (id: string) => void;
+  addEvent: (date: Ymd, title: string, note: string) => void;
+  // 总结
+  saveReview: (r: MonthReview) => void;
+  setMonthKeyword: (ym: Ym, text: string) => void;
+  // 财智
+  togglePaid: (calendarKey: string) => void;
+  // 数据
+  resetDemo: () => Promise<void>;
+}
+
+export interface Store extends Actions {
+  ready: boolean;
+  wb: WorkbenchState;
+  fin: AppState;
+}
+
+type Set = (fn: (s: Store) => Partial<Store>) => void;
+
+/** 修改工作台数据的小工具 */
+const wbUpdate = (set: Set, fn: (wb: WorkbenchState) => Partial<WorkbenchState>) => set((s) => ({ wb: { ...s.wb, ...fn(s.wb) } }));
+
+export const useStore = create<Store>((set, get) => ({
+  ready: false,
+  wb: createWorkbenchSeed(),
+  fin: createDemoState(),
+
+  saveDiary: (entry) => {
+    const id = entry.id ?? uid('dy');
+    wbUpdate(set, (wb) => {
+      const rest = wb.diary.filter((e) => e.id !== id);
+      return { diary: [{ ...entry, id }, ...rest] };
+    });
+    return id;
+  },
+  deleteDiary: (id) => wbUpdate(set, (wb) => ({ diary: wb.diary.filter((e) => e.id !== id) })),
+
+  toggleCheckin: (itemId, date) =>
+    wbUpdate(set, (wb) => {
+      const has = wb.checkins.find((c) => c.itemId === itemId && c.date === date);
+      if (has) return { checkins: wb.checkins.filter((c) => c !== has) };
+      const minutes = wb.studyItems.find((i) => i.id === itemId)?.minutes ?? 20;
+      return { checkins: [...wb.checkins, { id: uid('ck'), itemId, date, minutes }] };
+    }),
+  addStudyNote: (projectId, text, date) =>
+    wbUpdate(set, (wb) => ({ studyNotes: [{ id: uid('sn'), projectId, text, date }, ...wb.studyNotes] })),
+
+  addGoal: (g) => wbUpdate(set, (wb) => ({ goals: [...wb.goals, { ...g, id: uid('g') }] })),
+  updateGoal: (id, patch) => wbUpdate(set, (wb) => ({ goals: wb.goals.map((g) => (g.id === id ? { ...g, ...patch } : g)) })),
+  deleteGoal: (id) => wbUpdate(set, (wb) => ({ goals: wb.goals.filter((g) => g.id !== id) })),
+  toggleHabit: (habitId, date) =>
+    wbUpdate(set, (wb) => {
+      const days = wb.habitLogs[habitId] ?? [];
+      const next = days.includes(date) ? days.filter((d) => d !== date) : [...days, date];
+      return { habitLogs: { ...wb.habitLogs, [habitId]: next } };
+    }),
+  addTodo: (t) => wbUpdate(set, (wb) => ({ todos: [...wb.todos, { ...t, id: uid('td'), done: false }] })),
+  toggleTodo: (id) => wbUpdate(set, (wb) => ({ todos: wb.todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)) })),
+  deleteTodo: (id) => wbUpdate(set, (wb) => ({ todos: wb.todos.filter((t) => t.id !== id) })),
+  addEvent: (date, title, note) => wbUpdate(set, (wb) => ({ events: [...wb.events, { id: uid('ev'), date, title, note }] })),
+
+  saveReview: (r) => wbUpdate(set, (wb) => ({ reviews: [r, ...wb.reviews.filter((x) => x.month !== r.month)] })),
+  setMonthKeyword: (ym, text) => wbUpdate(set, (wb) => ({ monthKeywords: { ...wb.monthKeywords, [ym]: text } })),
+
+  togglePaid: (key) =>
+    set((s) => {
+      const paid = { ...(s.fin.paidCalendarItems || {}) };
+      if (paid[key]) delete paid[key];
+      else paid[key] = true;
+      return { fin: { ...s.fin, paidCalendarItems: paid } };
+    }),
+
+  resetDemo: async () => {
+    await clearAll();
+    set(() => ({ wb: createWorkbenchSeed(), fin: createDemoState() }));
+  },
+}));
+
+/** 启动时从本地数据库读取；之后每次变化自动保存 */
+export async function hydrate() {
+  const [wb, fin] = await Promise.all([loadKey<WorkbenchState>(KEY_WB), loadKey<AppState>(KEY_FIN)]);
+  useStore.setState((s) => ({ ready: true, wb: wb ?? s.wb, fin: fin ?? s.fin }));
+  let timer: number | undefined;
+  useStore.subscribe((s, prev) => {
+    if (s.wb === prev.wb && s.fin === prev.fin) return;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      void saveKey(KEY_WB, s.wb);
+      void saveKey(KEY_FIN, s.fin);
+    }, 300);
+  });
+}
+
+/** 今天（本地日期） */
+export function today(): Ymd {
+  return toYmd(new Date());
+}

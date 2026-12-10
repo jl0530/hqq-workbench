@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>日历总览 · iPad</title>
+<script src="./dc-lite.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; display: flex; overflow: hidden; background: #FFFCFA; font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif; color: #3F3437">
+
+<aside style="flex: 0 0 260px; box-sizing: border-box; padding: 32px 14px; border-right: 1px solid #EFE3E1; background: #FBF7F6; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 10px 20px">
+<span style="width: 34px; height: 34px; border-radius: 11px; background: #FBE7EA; border: 1px solid #F2C9D0; color: #A8506A; font-family: Nunito, sans-serif; font-weight: 800; display: flex; align-items: center; justify-content: center">W</span>
+<span style="font-family: Nunito, sans-serif; font-weight: 800; font-size: 18px">WealthIQ</span>
+</div>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="7">
+<sc-if value="{{n.gap}}" hint-placeholder-val="{{false}}"><div style="height: 1px; background: #EFE3E1; margin: 10px 10px"></div></sc-if>
+<a href="{{n.href}}" style="height: 44px; border-radius: 12px; padding: 0 12px; display: flex; align-items: center; gap: 10px; font-size: 15px; background: {{n.bg}}; color: {{n.fg}}; font-weight: {{n.w}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.name}}</a>
+</sc-for>
+</aside>
+
+<main style="flex: 1 1 auto; min-width: 0; box-sizing: border-box; padding: 32px 28px 40px">
+<div style="max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 34px; font-weight: 700">日历总览</h1>
+<div style="display: flex; align-items: center; border: 1px solid #EFE3E1; border-radius: 999px; background: #FFFFFF; height: 36px">
+<button aria-label="上个月" style="width: 36px; height: 36px; border: 0; background: transparent; color: #73636A; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+<span style="font-family: Nunito, sans-serif; font-weight: 700; font-size: 15px">2026.12</span>
+<button aria-label="下个月" style="width: 36px; height: 36px; border: 0; background: transparent; color: #73636A; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+</div>
+<button onClick="{{goToday}}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #C7DAEE; background: #E6EFF8; color: #456A92; font-size: 14px; font-weight: 600">今天</button>
+</div>
+<div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; gap: 14px; font-size: 13px; color: #73636A">
+<span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 999px; background: #E3A3B1"></span>日记</span>
+<span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 999px; background: #8FB1D6"></span>学习</span>
+<span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 999px; background: #E2BE5C"></span>计划</span>
+<span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 2px; background: #A8506A"></span>财智还款</span>
+</div>
+<div role="tablist" aria-label="视图" style="display: flex; background: #F7EFEE; border: 1px solid #EFE3E1; border-radius: 12px; padding: 3px">
+<button role="tab" aria-selected="true" style="height: 30px; padding: 0 16px; border: 1px solid #EFE3E1; border-radius: 9px; background: #FFFFFF; font-size: 13.5px; font-weight: 600; color: #3F3437">月</button>
+<button role="tab" aria-selected="false" style="height: 30px; padding: 0 16px; border: 0; border-radius: 9px; background: transparent; font-size: 13.5px; color: #73636A">周</button>
+<button role="tab" aria-selected="false" style="height: 30px; padding: 0 16px; border: 0; border-radius: 9px; background: transparent; font-size: 13.5px; color: #73636A">日</button>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div style="flex: 999 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; overflow: hidden">
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 12.5px; color: #73636A; border-bottom: 1px solid #EFE3E1; background: #FFFCFA">
+<span style="padding: 10px 0">周一</span><span style="padding: 10px 0">周二</span><span style="padding: 10px 0">周三</span><span style="padding: 10px 0">周四</span><span style="padding: 10px 0">周五</span><span style="padding: 10px 0; color: #A8506A">周六</span><span style="padding: 10px 0; color: #A8506A">周日</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="35">
+<button onClick="{{c.pick}}" aria-label="{{c.aria}}" style="height: 108px; border: 0; border-right: 1px solid #F4ECEA; border-bottom: 1px solid #F4ECEA; background: {{c.cellBg}}; padding: 8px; display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: left; overflow: hidden; box-shadow: {{c.ring}}">
+<span style="align-self: flex-start; min-width: 26px; height: 26px; border-radius: 999px; background: {{c.numBg}}; color: {{c.fg}}; font-family: Nunito, sans-serif; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center">{{c.d}}</span>
+<sc-for list="{{c.chips}}" as="k" hint-placeholder-count="0">
+<span style="font-size: 11.5px; line-height: 20px; height: 20px; padding: 0 6px; border-radius: 6px; background: {{k.bg}}; color: {{k.fg}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{k.t}}</span>
+</sc-for>
+<sc-if value="{{c.more}}" hint-placeholder-val="{{false}}"><span style="font-size: 11px; color: #73636A; padding-left: 6px">{{c.moreText}}</span></sc-if>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 16px; font-weight: 600">{{selTitle}}</span><a href="#" style="font-size: 13px; color: #456A92">+ 添加</a></div>
+<sc-if value="{{hasItems}}" hint-placeholder-val="{{true}}">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="3">
+<a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid #F4ECEA">
+<span style="width: 34px; height: 34px; border-radius: 11px; background: {{it.bg}}; color: {{it.fg}}; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{it.kind}}</span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14.5px">{{it.title}}</span><span style="display: block; font-size: 12px; color: #73636A; margin-top: 2px">{{it.meta}}</span></span>
+</a>
+</sc-for>
+</sc-if>
+<sc-if value="{{noItems}}" hint-placeholder-val="{{false}}">
+<div style="border: 1px dashed #E3D6D3; border-radius: 16px; padding: 20px; text-align: center; font-size: 13.5px; color: #73636A">这一天还空着，留给自己好好休息吧</div>
+</sc-if>
+</div>
+
+<div style="background: #FDF4DA; border: 1px solid #F3E0A6; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 15px; font-weight: 600">本月统计</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="background: #FFFFFF; border: 1px solid #F3E0A6; border-radius: 14px; padding: 10px 12px"><div style="font-size: 12px; color: #73636A">日记</div><div style="font-family: Nunito, sans-serif; font-size: 20px; font-weight: 800; color: #A8506A">6 篇</div></div>
+<div style="background: #FFFFFF; border: 1px solid #F3E0A6; border-radius: 14px; padding: 10px 12px"><div style="font-size: 12px; color: #73636A">学习</div><div style="font-family: Nunito, sans-serif; font-size: 20px; font-weight: 800; color: #456A92">10 天</div></div>
+<div style="background: #FFFFFF; border: 1px solid #F3E0A6; border-radius: 14px; padding: 10px 12px"><div style="font-size: 12px; color: #73636A">计划事项</div><div style="font-family: Nunito, sans-serif; font-size: 20px; font-weight: 800; color: #86651A">6 项</div></div>
+<div style="background: #FFFFFF; border: 1px solid #F3E0A6; border-radius: 14px; padding: 10px 12px"><div style="font-size: 12px; color: #73636A">还款</div><div style="font-family: Nunito, sans-serif; font-size: 20px; font-weight: 800; color: #8A5577">2 笔</div></div>
+</div>
+</div>
+
+<a href="PadWealth.dc.html" style="background: #FBE7EA; border: 1px solid #F2C9D0; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 15px; font-weight: 600">本月还款 2 笔，均已设提醒</span>
+<span style="font-size: 13px; color: #A8506A">15日 信用卡 · 25日 房贷 · 打开财智 ›</span>
+</a>
+</div>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sel: 10 }; }
+  renderVals() {
+    const NAV = [
+      ['工作台', 'PadHome.dc.html', 'M5.5 4h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 4 9.5v-4A1.5 1.5 0 0 1 5.5 4z M14.5 4h4A1.5 1.5 0 0 1 20 5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 13 9.5v-4A1.5 1.5 0 0 1 14.5 4z M5.5 13h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 4 18.5v-4A1.5 1.5 0 0 1 5.5 13z M14.5 13h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z'],
+      ['日记本', 'PadDiary.dc.html', 'M6 4.5h9.5a2.5 2.5 0 0 1 2.5 2.5v13H8.5A2.5 2.5 0 0 1 6 17.5z M6 17.5A2.5 2.5 0 0 1 8.5 15H18'],
+      ['学习打卡', 'PadStudy.dc.html', 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z M8.5 12.2l2.4 2.4 4.8-5'],
+      ['月度计划', 'PadPlan.dc.html', 'M6.5 20V4.5 M6.5 5H17l-2 3.5 2 3.5H6.5'],
+      ['月度总结', 'PadReview.dc.html', 'M5 19.5h14 M8 16v-4 M12 16V8 M16 16v-6'],
+      ['日历总览', 'PadCalendar.dc.html', 'M5.5 5.5h13a1.5 1.5 0 0 1 1.5 1.5v11.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V7a1.5 1.5 0 0 1 1.5-1.5z M4 10h16 M8.5 3.5v4 M15.5 3.5v4'],
+      ['财智 WealthIQ', 'PadWealth.dc.html', 'M6.5 6h11a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M3.5 10h17 M15.5 14.5h1']
+    ];
+    const active = '日历总览';
+    const nav = NAV.map(([name, href, icon]) => ({
+      name, href, icon, gap: name === '财智 WealthIQ',
+      bg: name === active ? '#FBE7EA' : 'transparent', fg: name === active ? '#A8506A' : '#5E5055', w: name === active ? 600 : 400
+    }));
+    const K = {
+      diary: { kind: '日记', bg: '#FBE7EA', fg: '#A8506A' }, study: { kind: '学习', bg: '#E6EFF8', fg: '#456A92' },
+      plan: { kind: '计划', bg: '#FDF4DA', fg: '#86651A' }, pay: { kind: '还款', bg: '#F6EEF3', fg: '#8A5577' }
+    };
+    const E = {
+      1: [['plan', '制定 12 月计划', '月度计划 · 已完成']],
+      4: [['diary', '平静的一天', '日记'], ['study', '英语听力 30 分钟', '学习打卡']],
+      5: [['diary', '有点累', '日记'], ['study', '阅读 25 页', '学习打卡']],
+      6: [['diary', '有点累，但完成了', '日记'], ['study', '理财网课 第 2 节', '学习打卡']],
+      7: [['study', '英语听力 30 分钟', '学习打卡']],
+      8: [['diary', '和妈妈视频了一小时', '日记'], ['study', '阅读 20 页', '学习打卡'], ['plan', '给家人打电话', '月度计划']],
+      9: [['diary', '下雨天的图书馆', '日记'], ['study', '英语听力 30 分钟', '学习打卡']],
+      10: [['study', '英语听力 30 分钟', '学习打卡 · 已完成'], ['plan', '晚间散步 20 分钟', '今日待办'], ['diary', '写今天的日记', '还没写哦']],
+      15: [['pay', '信用卡还款', '财智 · 提前 3 天、1 天、当天提醒'], ['plan', '整理冬季衣柜', '月度计划']],
+      20: [['plan', '年度体检', '上午 8:30 · 空腹']],
+      24: [['plan', '平安夜和朋友聚餐', '生活']],
+      25: [['pay', '房贷还款', '财智 · 公积金对冲后自付部分']],
+      31: [['plan', '写年度总结', '月度总结 · 年度回顾']]
+    };
+    const sel = this.state.sel;
+    const cells = [];
+    for (let i = 0; i < 35; i++) {
+      const d = i;
+      if (d < 1 || d > 31) { cells.push({ d: '', aria: '空白', cellBg: '#FBF8F7', numBg: 'transparent', fg: '#3F3437', ring: 'none', chips: [], more: false, moreText: '', pick: () => {} }); continue; }
+      const evs = E[d] || [];
+      const isSel = d === sel, isToday = d === 10;
+      cells.push({
+        d, aria: '12月' + d + '日',
+        cellBg: isSel ? '#F4F8FC' : '#FFFFFF',
+        ring: isSel ? 'inset 0 0 0 2px #8FB1D6' : 'none',
+        numBg: isToday ? '#C7DAEE' : 'transparent',
+        fg: isToday ? '#1F3550' : (i % 7 >= 5 ? '#A8506A' : '#3F3437'),
+        chips: evs.slice(0, 2).map((e) => ({ t: e[1], bg: K[e[0]].bg, fg: K[e[0]].fg })),
+        more: evs.length > 2, moreText: '+' + (evs.length - 2) + ' 项',
+        pick: () => this.setState({ sel: d })
+      });
+    }
+    const wkName = ['一', '二', '三', '四', '五', '六', '日'][sel % 7];
+    const list = E[sel] || [];
+    const items = list.map(([k, title, meta]) => ({ ...K[k], title, meta }));
+    return {
+      nav, cells, items, hasItems: items.length > 0, noItems: items.length === 0,
+      selTitle: '12月' + sel + '日 · 周' + wkName + (sel === 10 ? '（今天）' : ''),
+      goToday: () => this.setState({ sel: 10 })
+    };
+  }
+}
+</script>
+</body>
+</html>

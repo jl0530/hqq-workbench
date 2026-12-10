@@ -1,0 +1,384 @@
+import { useMemo, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import {
+  addDays, addMonths, diaryInMonth, formatMonthDay, moodCounts, MOOD_LABEL, MOOD_ORDER, topMood, weekdayLabel,
+  weekOf, ymOf, type DiaryEntry, type Mood, type Ym, type Ymd,
+} from '@hqq/core';
+import { Icon } from '../components/Icon';
+import { Bar } from '../components/Ring';
+import { today, useStore } from '../store/useStore';
+import { MOOD_STYLE } from '../lib/ui';
+import css from './Diary.module.css';
+
+/** 心情圆点 / 条形图用的深色（与设计稿一致） */
+const MOOD_DOT: Record<Mood, string> = {
+  happy: 'var(--yellow-strong)', calm: 'var(--blue-strong)', soso: '#D9C5CA', tired: 'var(--pink-strong)', low: 'var(--lilac-strong)',
+};
+/** 选中时的底色：疲惫在设计稿里是浅粉 */
+const MOOD_ON_BG: Record<Mood, string> = { ...Object.fromEntries(MOOD_ORDER.map((m) => [m, MOOD_STYLE[m].bg])) as Record<Mood, string>, tired: 'var(--pink)' };
+
+type Tab = 'timeline' | 'mood' | 'joy' | 'tag';
+const TABS: [Tab, string][] = [['timeline', '时间线'], ['mood', '心情'], ['joy', '小确幸'], ['tag', '标签']];
+
+const isMood = (v: string | null): v is Mood => !!v && (MOOD_ORDER as string[]).includes(v);
+const fullDate = (d: Ymd) => `${formatMonthDay(d)} 星期${weekdayLabel(d)}`;
+const ymLabel = (ym: Ym) => {
+  const [y, m] = ym.split('-').map(Number);
+  return `${y}年${m}月`;
+};
+const byNewest = (a: DiaryEntry, b: DiaryEntry) => b.date.localeCompare(a.date);
+
+/** 连续记录天数：今天没写时从昨天往前数 */
+function diaryStreak(dates: Set<Ymd>, t: Ymd) {
+  let d = dates.has(t) ? t : addDays(t, -1);
+  let n = 0;
+  while (dates.has(d)) {
+    n++;
+    d = addDays(d, -1);
+  }
+  return n;
+}
+
+export default function Diary() {
+  const wb = useStore((s) => s.wb);
+  const saveDiary = useStore((s) => s.saveDiary);
+  const deleteDiary = useStore((s) => s.deleteDiary);
+  const [params, setParams] = useSearchParams();
+  const t = today();
+
+  const all = useMemo(() => [...wb.diary].sort(byNewest), [wb.diary]);
+  const todayEntry = all.find((e) => e.date === t);
+
+  // 当前选中 / 编辑状态（来自地址栏）
+  const isNew = params.get('new') === '1';
+  const editId = params.get('edit');
+  const paramMood = params.get('mood');
+  const selected = all.find((e) => e.id === params.get('id')) ?? all[0];
+  const editing: DiaryEntry | null | undefined = isNew ? todayEntry ?? null : editId ? all.find((e) => e.id === editId) : undefined;
+  const editorOpen = isNew || editing !== undefined;
+
+  // 列表：月份、搜索、分类
+  const [ym, setYm] = useState<Ym>(() => ymOf(isNew ? t : selected?.date ?? t));
+  const [tab, setTab] = useState<Tab>('timeline');
+  const [moodFilter, setMoodFilter] = useState<Mood | null>(null);
+  const [tagFilter, setTagFilter] = useState<string | null>(null);
+  const q = params.get('q') ?? '';
+
+  const update = (fn: (p: URLSearchParams) => void, replace = false) => {
+    const next = new URLSearchParams(params);
+    fn(next);
+    setParams(next, { replace });
+  };
+  const setQ = (v: string) => update((p) => (v ? p.set('q', v) : p.delete('q')), true);
+  const pick = (id: string, date?: Ymd) => {
+    if (date) setYm(ymOf(date));
+    update((p) => { p.set('id', id); p.delete('new'); p.delete('edit'); p.delete('mood'); });
+  };
+  const openNew = () => update((p) => { p.set('new', '1'); p.delete('edit'); p.delete('mood'); });
+  const openEdit = (id: string) => update((p) => { p.set('edit', id); p.set('id', id); p.delete('new'); p.delete('mood'); });
+  const closeEditor = () => update((p) => { p.delete('new'); p.delete('edit'); p.delete('mood'); });
+
+  const monthEntries = diaryInMonth(wb, ym);
+  const needle = q.trim().toLowerCase();
+  const searching = needle.length > 0;
+  let list = searching
+    ? all.filter((e) => [e.title, e.body, ...e.joys, ...e.tags].some((s) => s.toLowerCase().includes(needle)))
+    : monthEntries;
+  if (tab === 'mood' && moodFilter) list = list.filter((e) => e.mood === moodFilter);
+  if (tab === 'tag' && tagFilter) list = list.filter((e) => e.tags.includes(tagFilter));
+
+  const monthTags = [...new Set(monthEntries.flatMap((e) => e.tags))];
+  if (tagFilter && !monthTags.includes(tagFilter)) monthTags.unshift(tagFilter);
+
+  // 右栏统计（列表所在月份）
+  const counts = moodCounts(wb, ym);
+  const top = topMood(wb, ym);
+  const dates = useMemo(() => new Set(wb.diary.map((e) => e.date)), [wb.diary]);
+  const streak = diaryStreak(dates, t);
+  const joyCount = monthEntries.reduce((n, e) => n + e.joys.filter((j) => j.trim()).length, 0);
+  const week = weekOf(t).map((d) => ({ date: d, entry: all.find((e) => e.date === d), future: d > t }));
+  const tagCounts = Object.entries(
+    monthEntries.flatMap((e) => e.tags).reduce<Record<string, number>>((acc, tag) => ({ ...acc, [tag]: (acc[tag] ?? 0) + 1 }), {}),
+  ).sort((a, b) => b[1] - a[1]).slice(0, 8);
+
+  const remove = (e: DiaryEntry) => {
+    if (!window.confirm(`删除「${e.title}」这篇日记？删除后无法恢复。`)) return;
+    deleteDiary(e.id);
+    update((p) => { p.delete('id'); p.delete('edit'); });
+  };
+
+  const changeMood = (e: DiaryEntry, mood: Mood) => {
+    if (e.mood !== mood) saveDiary({ ...e, mood });
+  };
+
+  const listHead = searching ? `搜索「${q.trim()}」· ${list.length} 篇` : `${ymLabel(ym)} · ${list.length} 篇`;
+
+  return (
+    <div className={css.wrap}>
+      <div className={css.layout}>
+        {/* ---------- 左：日记列表 ---------- */}
+        <section className={css.listPane} aria-label="日记列表">
+          <div className={css.listTop}>
+            <div className={css.titleRow}>
+              <h1 className={css.h1}>日记本</h1>
+              <button className={css.addBtn} aria-label="新建日记" onClick={openNew}><Icon name="plus" size={18} stroke={2.4} /></button>
+            </div>
+            <label className={css.search}>
+              <Icon name="search" size={16} stroke={2} />
+              <input aria-label="搜索日记" placeholder="搜索日记、标签" value={q} onChange={(e) => setQ(e.target.value)} />
+              {q && <button className={css.clear} aria-label="清除搜索" onClick={() => setQ('')}><Icon name="close" size={14} stroke={2} /></button>}
+            </label>
+            <div role="tablist" aria-label="日记分类" className={css.tabs}>
+              {TABS.map(([k, label]) => (
+                <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? css.tabOn : undefined} onClick={() => setTab(k)}>{label}</button>
+              ))}
+            </div>
+            {tab === 'mood' && (
+              <div className={css.filters} aria-label="按心情筛选">
+                {MOOD_ORDER.map((m) => {
+                  const on = moodFilter === m;
+                  return (
+                    <button key={m} aria-pressed={on} onClick={() => setMoodFilter(on ? null : m)}
+                      style={on ? { background: MOOD_ON_BG[m], borderColor: MOOD_DOT[m], color: MOOD_STYLE[m].fg, fontWeight: 600 } : undefined}>
+                      <i style={{ background: MOOD_DOT[m] }} />{MOOD_LABEL[m]}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {tab === 'tag' && (
+              <div className={css.filters} aria-label="按标签筛选">
+                {monthTags.length === 0 && <span className={css.muted}>这个月还没有标签</span>}
+                {monthTags.map((tag) => {
+                  const on = tagFilter === tag;
+                  return (
+                    <button key={tag} aria-pressed={on} className={on ? css.tagOn : undefined} onClick={() => setTagFilter(on ? null : tag)}>#{tag}</button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className={css.list}>
+            <div className={css.monthRow}>
+              <span>{listHead}</span>
+              {!searching && (
+                <span className={css.monthNav}>
+                  <button aria-label="上个月" onClick={() => setYm(addMonths(ym, -1))}><Icon name="left" size={16} stroke={2} /></button>
+                  <button aria-label="下个月" onClick={() => setYm(addMonths(ym, 1))}><Icon name="right" size={16} stroke={2} /></button>
+                </span>
+              )}
+            </div>
+            {list.length === 0 && (
+              <p className={css.empty}>{searching ? '没有找到相关日记' : '这个月还没有日记'}</p>
+            )}
+            {list.map((e) => {
+              const on = !editorOpen && e.id === selected?.id;
+              const text = tab === 'joy' ? e.joys.filter((j) => j.trim()).join(' · ') || '没有记录小确幸' : e.body.split('\n')[0];
+              return (
+                <button key={e.id} className={`${css.entry} ${on ? css.entryOn : ''}`} aria-current={on || undefined} onClick={() => pick(e.id, e.date)}>
+                  <span className={css.entryDate}>
+                    <span className="num">{e.date.slice(8)}</span>
+                    <span>{searching ? `${Number(e.date.slice(5, 7))}月` : `周${weekdayLabel(e.date)}`}</span>
+                  </span>
+                  <span className={css.entryMain}>
+                    <span className={css.entryTitle}><i style={{ background: MOOD_DOT[e.mood] }} aria-hidden="true" />{e.title}<span className="sr-only">（{MOOD_LABEL[e.mood]}）</span></span>
+                    <span className={css.entryText}>{text}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ---------- 中：阅读 / 编辑 ---------- */}
+        <main className={css.reader}>
+          {editorOpen ? (
+            <Editor
+              key={`${isNew ? 'new' : editId}-${editing?.id ?? ''}`}
+              entry={editing ?? null}
+              date={editing?.date ?? t}
+              initialMood={isMood(paramMood) ? paramMood : undefined}
+              onCancel={closeEditor}
+              onSave={(e) => {
+                const id = saveDiary(e);
+                setYm(ymOf(e.date));
+                update((p) => { p.set('id', id); p.delete('new'); p.delete('edit'); p.delete('mood'); });
+              }}
+            />
+          ) : selected ? (
+            <>
+              <div className={css.readerBar}>
+                <span className={css.readerDate}>{fullDate(selected.date)} · 已自动保存</span>
+                <div className={css.actions}>
+                  <button className={css.iconBtn} aria-label="编辑这篇日记" onClick={() => openEdit(selected.id)}><Icon name="edit" size={18} /></button>
+                  <button className={css.iconBtn} aria-label="删除这篇日记" onClick={() => remove(selected)}><Icon name="trash" size={18} /></button>
+                  <button className="btn primary" onClick={openNew}>{todayEntry ? '写今天' : '写日记'}</button>
+                </div>
+              </div>
+              <article className={css.article}>
+                <MoodPills value={selected.mood} onPick={(m) => changeMood(selected, m)} />
+                <h2 className={css.h2}>{selected.title}</h2>
+                <p className={css.body}>{selected.body}</p>
+                {selected.joys.some((j) => j.trim()) && (
+                  <div className={css.joys}>
+                    <div className={css.joysTitle}>{selected.date === t ? '今天' : '那天'}的三件小确幸</div>
+                    {selected.joys.filter((j) => j.trim()).map((j, i) => (
+                      <div key={i} className={css.joy}><span className="num">{i + 1}</span><span>{j}</span></div>
+                    ))}
+                  </div>
+                )}
+                {selected.tags.length > 0 && (
+                  <div className={css.tags}>
+                    {selected.tags.map((tag) => (
+                      <button key={tag} className={css.tag} onClick={() => setQ(tag)} aria-label={`搜索标签 ${tag}`}>#{tag}</button>
+                    ))}
+                  </div>
+                )}
+              </article>
+            </>
+          ) : (
+            <div className={css.blank}>
+              <p>还没有日记，写下第一篇吧</p>
+              <button className="btn primary" onClick={openNew}>+ 写日记</button>
+            </div>
+          )}
+        </main>
+
+        {/* ---------- 右：心情统计 ---------- */}
+        <aside className={css.side} aria-label="心情统计">
+          <section className="card pink">
+            <div className="card-head"><span className="card-title">本周心情</span><span className={css.small}>{formatMonthDay(week[0]!.date)} – {formatMonthDay(week[6]!.date)}</span></div>
+            <div className={css.week}>
+              {week.map((d) => (
+                <div key={d.date} className={css.weekDay}>
+                  <span>{weekdayLabel(d.date)}</span>
+                  {d.entry ? (
+                    <button className={css.weekDot} onClick={() => pick(d.entry!.id, d.date)}
+                      style={{ background: MOOD_ON_BG[d.entry.mood], borderColor: MOOD_DOT[d.entry.mood] }}
+                      aria-label={`${formatMonthDay(d.date)} ${MOOD_LABEL[d.entry.mood]}：${d.entry.title}`}>
+                      <i style={{ background: MOOD_DOT[d.entry.mood] }} />
+                    </button>
+                  ) : (
+                    <span className={`${css.weekDot} ${d.future ? css.weekFuture : ''}`} aria-label={`${formatMonthDay(d.date)} 未记录`} role="img" />
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="card">
+            <div className="card-head"><span className="card-title">{Number(ym.slice(5))}月心情</span><span className={css.small}>{top ? `多数时候${MOOD_LABEL[top]}` : '暂无记录'}</span></div>
+            <div className={css.stats}>
+              <div><span>本月篇数</span><b className="num">{monthEntries.length}</b></div>
+              <div><span>连续记录</span><b className="num">{streak}<small>天</small></b></div>
+              <div><span>小确幸</span><b className="num">{joyCount}<small>件</small></b></div>
+            </div>
+            <div className={css.dist}>
+              {MOOD_ORDER.map((m) => (
+                <div key={m} className={css.distRow}>
+                  <span>{MOOD_LABEL[m]}</span>
+                  <Bar pct={monthEntries.length ? (counts[m] / monthEntries.length) * 100 : 0} color={MOOD_DOT[m]} />
+                  <b className="num">{counts[m]}</b>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="card yellow">
+            <div className="card-title">常用标签</div>
+            {tagCounts.length === 0 ? (
+              <p className={css.muted}>这个月还没有标签</p>
+            ) : (
+              <div className={css.tags}>
+                {tagCounts.map(([tag, n]) => (
+                  <button key={tag} className={`${css.tag} ${css.tagYellow}`} onClick={() => setQ(tag)} aria-label={`搜索标签 ${tag}，${n} 篇`}>#{tag} <span className="num">{n}</span></button>
+                ))}
+              </div>
+            )}
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function MoodPills({ value, onPick }: { value: Mood; onPick: (m: Mood) => void }) {
+  return (
+    <div className={css.moods} role="group" aria-label="心情">
+      <span>心情</span>
+      {MOOD_ORDER.map((m) => {
+        const on = m === value;
+        return (
+          <button key={m} type="button" aria-pressed={on} onClick={() => onPick(m)}
+            style={on ? { background: MOOD_ON_BG[m], borderColor: MOOD_DOT[m], color: MOOD_STYLE[m].fg, fontWeight: 600 } : undefined}>
+            {MOOD_LABEL[m]}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Editor({ entry, date, initialMood, onCancel, onSave }: {
+  entry: DiaryEntry | null; date: Ymd; initialMood?: Mood;
+  onCancel: () => void; onSave: (e: Omit<DiaryEntry, 'id'> & { id?: string }) => void;
+}) {
+  const [mood, setMood] = useState<Mood>(initialMood ?? entry?.mood ?? 'calm');
+  const [title, setTitle] = useState(entry?.title ?? '');
+  const [body, setBody] = useState(entry?.body ?? '');
+  const [joys, setJoys] = useState<string[]>(() => [0, 1, 2].map((i) => entry?.joys[i] ?? ''));
+  const [tags, setTags] = useState((entry?.tags ?? []).join('，'));
+  const canSave = title.trim() !== '' || body.trim() !== '';
+
+  const submit = (ev: FormEvent) => {
+    ev.preventDefault();
+    if (!canSave) return;
+    onSave({
+      ...(entry ? { id: entry.id } : {}),
+      date,
+      mood,
+      title: title.trim() || body.trim().split('\n')[0]!.slice(0, 20),
+      body: body.trim(),
+      joys: joys.map((j) => j.trim()).filter(Boolean),
+      tags: [...new Set(tags.split(/[,，、\s]+/).map((s) => s.replace(/^#/, '').trim()).filter(Boolean))],
+    });
+  };
+
+  return (
+    <form onSubmit={submit} className={css.editorForm}>
+      <div className={css.readerBar}>
+        <span className={css.readerDate}>{fullDate(date)} · {entry ? '编辑日记' : '新日记'}</span>
+        <div className={css.actions}>
+          <button type="button" className="btn" onClick={onCancel}>取消</button>
+          <button type="submit" className="btn primary" disabled={!canSave}>完成</button>
+        </div>
+      </div>
+      <div className={css.article}>
+        <MoodPills value={mood} onPick={setMood} />
+        <label>
+          <span className="sr-only">标题</span>
+          <input className={css.titleInput} placeholder="给今天起个标题" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+        </label>
+        <label>
+          <span className="sr-only">正文</span>
+          <textarea className={css.bodyInput} placeholder="今天发生了什么？慢慢写…" value={body} onChange={(e) => setBody(e.target.value)} rows={9} />
+        </label>
+        <fieldset className={css.joys}>
+          <legend className={css.joysTitle}>今天的三件小确幸</legend>
+          {joys.map((j, i) => (
+            <label key={i} className={css.joy}>
+              <span className="num">{i + 1}</span>
+              <input className="input" value={j} placeholder={['一件让你微笑的小事', '一个温暖的瞬间', '一口好吃的东西'][i]}
+                aria-label={`小确幸 ${i + 1}`} onChange={(e) => setJoys(joys.map((x, k) => (k === i ? e.target.value : x)))} />
+            </label>
+          ))}
+        </fieldset>
+        <label className={css.tagField}>
+          <span>标签</span>
+          <input className="input" placeholder="用逗号分隔，例如：学习，家人" value={tags} onChange={(e) => setTags(e.target.value)} />
+        </label>
+      </div>
+    </form>
+  );
+}

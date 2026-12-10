@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>工作台 · PC</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #FFFCFA; font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif; color: #3F3437">
+
+<aside style="flex: 1 1 232px; max-width: 100%; box-sizing: border-box; padding: 28px 16px; border-right: 1px solid #EFE3E1; background: #FFFFFF; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 10px 20px">
+<span style="width: 34px; height: 34px; border-radius: 11px; background: #FBE7EA; border: 1px solid #F2C9D0; color: #A8506A; font-family: Nunito, sans-serif; font-weight: 800; display: flex; align-items: center; justify-content: center">W</span>
+<span style="font-family: Nunito, sans-serif; font-weight: 800; font-size: 18px">WealthIQ</span>
+</div>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="7">
+<sc-if value="{{n.gap}}" hint-placeholder-val="{{false}}"><div style="height: 1px; background: #EFE3E1; margin: 10px 10px"></div></sc-if>
+<a href="{{n.href}}" style="height: 44px; border-radius: 12px; padding: 0 12px; display: flex; align-items: center; gap: 10px; font-size: 15px; background: {{n.bg}}; color: {{n.fg}}; font-weight: {{n.w}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.name}}</a>
+</sc-for>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 36px 40px">
+<div style="max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div>
+<div style="font-size: 13px; color: #73636A">2026年12月10日 · 星期四</div>
+<h1 style="margin: 4px 0 0; font-size: 28px; font-weight: 700">晚上好，今天也辛苦啦</h1>
+</div>
+<div style="display: flex; gap: 10px; align-items: center">
+<div style="height: 40px; width: 240px; max-width: 100%; border: 1px solid #EFE3E1; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 0 14px; box-sizing: border-box; color: #73636A">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+<input aria-label="搜索日记、计划、学习记录" placeholder="搜索日记、计划…" style="border: 0; outline: none; background: transparent; font-size: 14px; flex: 1; min-width: 0; color: #3F3437">
+</div>
+<button style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #E8B5BF; background: #F2C9D0; color: #6E2D40; font-size: 14px; font-weight: 600">+ 新建</button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
+
+<section style="background: #FDF4DA; border: 1px solid #F3E0A6; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 15px; font-weight: 600">今日进度</div>
+<div style="display: flex; align-items: center; gap: 18px">
+<svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="今日完成度 60%"><circle cx="48" cy="48" r="39" fill="#FFFFFF" stroke="#F3E0A6" stroke-width="9"/><circle cx="48" cy="48" r="39" fill="none" stroke="#E2BE5C" stroke-width="9" stroke-linecap="round" stroke-dasharray="147 245" transform="rotate(-90 48 48)"/><text x="48" y="55" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="22" fill="#86651A">60%</text></svg>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px">
+<div style="display: flex; justify-content: space-between"><span>待办</span><span style="font-family: Nunito, sans-serif; font-weight: 700">3 / 5</span></div>
+<div style="display: flex; justify-content: space-between"><span>学习打卡</span><span style="font-family: Nunito, sans-serif; font-weight: 700">1 / 2</span></div>
+<div style="display: flex; justify-content: space-between"><span>今日日记</span><span style="color: #86651A">还没写</span></div>
+</div>
+</div>
+<div style="font-size: 13px; color: #86651A; border-top: 1px dashed #F3E0A6; padding-top: 12px">再完成 2 件小事，今天就圆满啦</div>
+</section>
+
+<section style="background: #E6EFF8; border: 1px solid #C7DAEE; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 600">学习打卡</span><a href="#" style="font-size: 13px; color: #456A92">去打卡 ›</a></div>
+<div style="display: flex; align-items: baseline; gap: 6px"><span style="font-family: Nunito, sans-serif; font-size: 48px; font-weight: 800; line-height: 1; color: #2F4D70">12</span><span style="color: #456A92">天连续 · 最长 21 天</span></div>
+<div style="display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{heat}}" as="h" hint-placeholder-count="14"><span style="aspect-ratio: 1; border-radius: 5px; background: {{h}}"></span></sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 12.5px; color: #456A92"><span>近 14 天</span><span>本周 5.5 小时</span></div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 600">12月计划</span><a href="#" style="font-size: 13px; color: #86651A">58% · 查看 ›</a></div>
+<sc-for list="{{goals}}" as="g" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; font-size: 13.5px"><span>{{g.name}}</span><span style="font-family: Nunito, sans-serif; font-weight: 700; color: #73636A">{{g.val}}</span></div>
+<div style="height: 6px; border-radius: 999px; background: #F4ECEA; overflow: hidden"><div style="width: {{g.pct}}; height: 100%; border-radius: 999px; background: {{g.bar}}"></div></div>
+</div>
+</sc-for>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px"><span style="font-size: 15px; font-weight: 600">日历总览 · 12月</span><a href="PcCalendar.dc.html" style="font-size: 13px; color: #456A92">展开 ›</a></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; text-align: center">
+<span style="font-size: 11.5px; color: #73636A">一</span><span style="font-size: 11.5px; color: #73636A">二</span><span style="font-size: 11.5px; color: #73636A">三</span><span style="font-size: 11.5px; color: #73636A">四</span><span style="font-size: 11.5px; color: #73636A">五</span><span style="font-size: 11.5px; color: #A8506A">六</span><span style="font-size: 11.5px; color: #A8506A">日</span>
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="35">
+<span style="height: 34px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+<span style="width: 24px; height: 24px; border-radius: 999px; background: {{c.bg}}; font-family: Nunito, sans-serif; font-weight: 700; font-size: 12.5px; line-height: 24px; color: {{c.fg}}">{{c.d}}</span>
+<span style="width: 5px; height: 5px; border-radius: 999px; background: {{c.dot}}"></span>
+</span>
+</sc-for>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 6px"><span style="font-size: 15px; font-weight: 600">今日待办</span><a href="#" style="font-size: 13px; color: #A8506A">全部</a></div>
+<sc-for list="{{todos}}" as="t" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px; border-top: 1px solid #F4ECEA; font-size: 14.5px">
+<span style="width: 18px; height: 18px; border-radius: 999px; box-sizing: border-box; background: {{t.box}}; border: 1.5px solid {{t.boxRing}}"></span>
+<span style="flex: 1; color: {{t.color}}; text-decoration: {{t.deco}}">{{t.text}}</span>
+<span style="font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: {{t.tagBg}}; color: {{t.tagFg}}">{{t.tag}}</span>
+</div>
+</sc-for>
+</section>
+
+<section style="background: #FBE7EA; border: 1px solid #F2C9D0; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 600">日记本</span><a href="#" style="font-size: 13px; color: #A8506A">本月 8 篇 ›</a></div>
+<div style="font-size: 14px">今天过得怎么样？</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{moods}}" as="m" hint-placeholder-count="5">
+<button style="height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid {{m.ring}}; background: {{m.bg}}; color: {{m.fg}}; font-size: 13px">{{m.label}}</button>
+</sc-for>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #F2C9D0; border-radius: 16px; padding: 12px 14px; font-size: 13px; color: #73636A; line-height: 1.6">
+<div style="font-size: 12px; color: #A8506A; margin-bottom: 4px">昨天 · 下雨天的图书馆</div>在窗边坐了一下午，把拖了很久的笔记整理完了，心里一下子轻松很多。</div>
+<a href="#" style="height: 40px; border-radius: 14px; background: #F2C9D0; color: #6E2D40; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center">写今天的日记</a>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 600">习惯追踪 · 本周</span><a href="#" style="font-size: 13px; color: #86651A">编辑</a></div>
+<div style="display: grid; grid-template-columns: 84px repeat(7, minmax(0, 1fr)); gap: 8px 4px; align-items: center; text-align: center; font-size: 11.5px; color: #73636A">
+<span></span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+<sc-for list="{{habits}}" as="h" hint-placeholder-count="3">
+<span style="text-align: left; font-size: 13.5px; color: #3F3437">{{h.name}}</span>
+<sc-for list="{{h.days}}" as="x" hint-placeholder-count="7"><span style="justify-self: center; width: 22px; height: 22px; border-radius: 999px; background: {{x.bg}}; border: 1px {{x.style}} {{x.ring}}"></span></sc-for>
+</sc-for>
+</div>
+</section>
+
+<section style="background: #F6EEF3; border: 1px solid #E6D3E0; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 600">11月总结</span><a href="#" style="font-size: 13px; color: #8A5577">去复盘 ›</a></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 14px; padding: 10px 12px"><div style="font-size: 12px; color: #73636A">日记</div><div style="font-family: Nunito, sans-serif; font-size: 22px; font-weight: 800; color: #A8506A">18 篇</div></div>
+<div style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 14px; padding: 10px 12px"><div style="font-size: 12px; color: #73636A">学习打卡</div><div style="font-family: Nunito, sans-serif; font-size: 22px; font-weight: 800; color: #456A92">24 天</div></div>
+<div style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 14px; padding: 10px 12px"><div style="font-size: 12px; color: #73636A">目标完成</div><div style="font-family: Nunito, sans-serif; font-size: 22px; font-weight: 800; color: #86651A">7 / 10</div></div>
+<div style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 14px; padding: 10px 12px"><div style="font-size: 12px; color: #73636A">花销</div><div style="font-family: Nunito, sans-serif; font-size: 22px; font-weight: 800; color: #8A5577">92%</div></div>
+</div>
+</section>
+
+<a href="PcWealth.dc.html" style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 600">财智提醒</span><span style="font-size: 13px; color: #A8506A">打开财智 ›</span></div>
+<div style="display: flex; align-items: center; gap: 14px">
+<svg width="72" height="72" viewBox="0 0 76 76" role="img" aria-label="财商评分 78 分"><circle cx="38" cy="38" r="31" fill="#FFFFFF" stroke="#FDF4DA" stroke-width="7"/><circle cx="38" cy="38" r="31" fill="none" stroke="#E2BE5C" stroke-width="7" stroke-linecap="round" stroke-dasharray="151.9 194.8" transform="rotate(-90 38 38)"/><text x="38" y="44" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="21" fill="#86651A">78</text></svg>
+<div style="font-size: 13px; color: #73636A; line-height: 1.6">财商评分 · 黄灯<br>应急金约可撑 4 个月</div>
+</div>
+<div style="background: #FBE7EA; border: 1px solid #F2C9D0; border-radius: 14px; padding: 10px 12px; font-size: 13.5px; color: #A8506A">12月15日 信用卡还款 · 还有 5 天</div>
+</a>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const NAV = [
+      ['工作台', 'PcHome.dc.html', 'M5.5 4h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 4 9.5v-4A1.5 1.5 0 0 1 5.5 4z M14.5 4h4A1.5 1.5 0 0 1 20 5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 13 9.5v-4A1.5 1.5 0 0 1 14.5 4z M5.5 13h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 4 18.5v-4A1.5 1.5 0 0 1 5.5 13z M14.5 13h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z'],
+      ['日记本', '#', 'M6 4.5h9.5a2.5 2.5 0 0 1 2.5 2.5v13H8.5A2.5 2.5 0 0 1 6 17.5z M6 17.5A2.5 2.5 0 0 1 8.5 15H18'],
+      ['学习打卡', '#', 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z M8.5 12.2l2.4 2.4 4.8-5'],
+      ['月度计划', '#', 'M6.5 20V4.5 M6.5 5H17l-2 3.5 2 3.5H6.5'],
+      ['月度总结', '#', 'M5 19.5h14 M8 16v-4 M12 16V8 M16 16v-6'],
+      ['日历总览', 'PcCalendar.dc.html', 'M5.5 5.5h13a1.5 1.5 0 0 1 1.5 1.5v11.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V7a1.5 1.5 0 0 1 1.5-1.5z M4 10h16 M8.5 3.5v4 M15.5 3.5v4'],
+      ['财智 WealthIQ', 'PcWealth.dc.html', 'M6.5 6h11a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M3.5 10h17 M15.5 14.5h1']
+    ];
+    const active = '工作台';
+    const nav = NAV.map(([name, href, icon]) => ({
+      name, href, icon, gap: name === '财智 WealthIQ',
+      bg: name === active ? '#FBE7EA' : 'transparent', fg: name === active ? '#A8506A' : '#5E5055', w: name === active ? 600 : 400
+    }));
+    const lv = [1, 2, 3, 3, 1, 2, 3, 2, 1, 3, 2, 3, 2, 1];
+    const pal = ['#FFFFFF', '#DCE8F3', '#B5CDE6', '#8FB1D6'];
+    const heat = lv.map((l) => pal[l]);
+    const goals = [
+      { name: '每周运动 3 次', val: '7 / 12', pct: '58%', bar: '#8FB1D6' },
+      { name: '读完 2 本书', val: '1 / 2', pct: '50%', bar: '#B9A6CC' },
+      { name: '存下月收入的 20%', val: '50%', pct: '50%', bar: '#E3A3B1' },
+      { name: '23:30 前睡觉', val: '6 / 10', pct: '60%', bar: '#E2BE5C' }
+    ];
+    const ev = { 1: '#E2BE5C', 4: '#E3A3B1', 5: '#E3A3B1', 6: '#E3A3B1', 7: '#8FB1D6', 8: '#E3A3B1', 9: '#E3A3B1', 10: '#8FB1D6', 15: '#A8506A', 20: '#E2BE5C', 24: '#E2BE5C', 25: '#A8506A', 31: '#E2BE5C' };
+    const cells = [];
+    for (let i = 0; i < 35; i++) {
+      const d = i;
+      if (d < 1 || d > 31) { cells.push({ d: '', bg: 'transparent', fg: '#3F3437', dot: 'transparent' }); continue; }
+      cells.push({ d, bg: d === 10 ? '#C7DAEE' : 'transparent', fg: d === 10 ? '#1F3550' : (i % 7 >= 5 ? '#A8506A' : '#3F3437'), dot: ev[d] || 'transparent' });
+    }
+    const T = { '学习': ['#E6EFF8', '#456A92'], '日记': ['#FBE7EA', '#A8506A'], '计划': ['#FDF4DA', '#86651A'], '财智': ['#F6EEF3', '#8A5577'] };
+    const todos = [
+      ['英语听力 30 分钟', '学习', true], ['整理本周照片', '计划', true], ['晚间散步 20 分钟', '计划', true],
+      ['写今天的日记', '日记', false], ['确认 15 日信用卡还款', '财智', false]
+    ].map(([text, tag, done]) => ({ text, tag, done, color: done ? '#7F7075' : '#3F3437', deco: done ? 'line-through' : 'none', box: done ? '#F2C9D0' : '#FFFFFF', boxRing: done ? '#E3A3B1' : '#D9C5CA', tagBg: T[tag][0], tagFg: T[tag][1] }));
+    const moods = [
+      { label: '开心', bg: '#FDF4DA', ring: '#F3E0A6', fg: '#86651A' }, { label: '平静', bg: '#E6EFF8', ring: '#C7DAEE', fg: '#456A92' },
+      { label: '一般', bg: '#FFFFFF', ring: '#E3D6D3', fg: '#73636A' }, { label: '疲惫', bg: '#FFFFFF', ring: '#F2C9D0', fg: '#A8506A' },
+      { label: '低落', bg: '#F1ECF4', ring: '#DDD2E4', fg: '#6E5A80' }
+    ];
+    const mk = (arr) => arr.map((v, i) => i > 3 ? { bg: '#FFFFFF', ring: '#E3D6D3', style: 'dashed' } : (v ? { bg: '#F3E0A6', ring: '#E2BE5C', style: 'solid' } : { bg: '#FFFFFF', ring: '#E3D6D3', style: 'solid' }));
+    const habits = [
+      { name: '早睡', days: mk([1, 1, 0, 1, 0, 0, 0]) },
+      { name: '喝水 8 杯', days: mk([1, 1, 1, 0, 0, 0, 0]) },
+      { name: '不点外卖', days: mk([0, 1, 1, 1, 0, 0, 0]) }
+    ];
+    return { nav, heat, goals, cells, todos, moods, habits };
+  }
+}
+</script>
+</body>
+</html>

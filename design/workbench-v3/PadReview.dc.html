@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>月度总结 · iPad</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="width: 1180px; height: 1080px; display: flex; overflow: hidden; background: #FFFCFA; font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif; color: #3F3437">
+<aside style="flex: 0 0 260px; box-sizing: border-box; padding: 32px 14px; border-right: 1px solid #EFE3E1; background: #FBF7F6; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 10px 20px">
+<span style="width: 34px; height: 34px; border-radius: 11px; background: #FBE7EA; border: 1px solid #F2C9D0; color: #A8506A; font-family: Nunito, sans-serif; font-weight: 800; display: flex; align-items: center; justify-content: center">W</span>
+<span style="font-family: Nunito, sans-serif; font-weight: 800; font-size: 18px">WealthIQ</span>
+</div>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="7">
+<sc-if value="{{n.gap}}" hint-placeholder-val="{{false}}"><div style="height: 1px; background: #EFE3E1; margin: 10px 10px"></div></sc-if>
+<a href="{{n.href}}" style="height: 44px; border-radius: 12px; padding: 0 12px; display: flex; align-items: center; gap: 10px; font-size: 15px; background: {{n.bg}}; color: {{n.fg}}; font-weight: {{n.w}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.name}}</a>
+</sc-for>
+</aside>
+<main style="flex: 1 1 auto; min-width: 0; box-sizing: border-box; padding: 32px 28px 40px">
+<div style="max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; align-items: center; gap: 14px">
+<h1 style="margin: 0; font-size: 34px; font-weight: 700">月度总结</h1>
+<span style="height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid #EFE3E1; background: #FFFFFF; font-family: Nunito, sans-serif; font-weight: 700; font-size: 14px; display: flex; align-items: center">2026.11</span>
+</div>
+<div style="display: flex; gap: 10px">
+<button style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #EFE3E1; background: #FFFFFF; color: #5E5055; font-size: 14px">导出图片</button>
+<button style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #D8BFD0; background: #F6EEF3; color: #6F3F5F; font-size: 14px; font-weight: 600">分享总结</button>
+</div>
+</div>
+
+<div style="background: #F6EEF3; border: 1px solid #E6D3E0; border-radius: 22px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 20px; font-weight: 700">11月，你把日子过得很认真</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+<a href="PadDiary.dc.html" style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 16px; padding: 14px 16px"><div style="font-size: 12.5px; color: #73636A">写了日记</div><div style="margin-top: 2px"><span style="font-family: Nunito, sans-serif; font-size: 30px; font-weight: 800; color: #A8506A">18</span><span style="font-size: 13px; color: #73636A"> 篇 · 比上月 +4</span></div></a>
+<a href="PadStudy.dc.html" style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 16px; padding: 14px 16px"><div style="font-size: 12.5px; color: #73636A">学习打卡</div><div style="margin-top: 2px"><span style="font-family: Nunito, sans-serif; font-size: 30px; font-weight: 800; color: #456A92">24</span><span style="font-size: 13px; color: #73636A"> 天 · 共 31 小时</span></div></a>
+<a href="PadPlan.dc.html" style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 16px; padding: 14px 16px"><div style="font-size: 12.5px; color: #73636A">目标完成</div><div style="margin-top: 2px"><span style="font-family: Nunito, sans-serif; font-size: 30px; font-weight: 800; color: #86651A">7</span><span style="font-size: 13px; color: #73636A"> / 10 个</span></div></a>
+<a href="PadWealth.dc.html" style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 16px; padding: 14px 16px"><div style="font-size: 12.5px; color: #73636A">日常花销 · 财智</div><div style="margin-top: 2px"><span style="font-family: Nunito, sans-serif; font-size: 30px; font-weight: 800; color: #8A5577">92%</span><span style="font-size: 13px; color: #73636A"> 在预算内</span></div></a>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 600">心情分布</span><span style="font-size: 12.5px; color: #73636A">记录了 26 天</span></div>
+<div style="display: flex; height: 16px; border-radius: 999px; overflow: hidden; border: 1px solid #EFE3E1; gap: 2px">
+<sc-for list="{{moods}}" as="m" hint-placeholder-count="5"><span style="width: {{m.pct}}; background: {{m.bar}}"></span></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 18px">
+<sc-for list="{{moods}}" as="m" hint-placeholder-count="5"><span style="display: flex; align-items: center; gap: 6px; font-size: 13px"><span style="width: 10px; height: 10px; border-radius: 999px; background: {{m.bar}}"></span>{{m.label}} <span style="font-family: Nunito, sans-serif; font-weight: 700; color: #73636A">{{m.pct}}</span></span></sc-for>
+</div>
+<div style="font-size: 12.5px; color: #73636A; border-top: 1px dashed #EFE3E1; padding-top: 12px">每一天的心情</div>
+<div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="30"><span style="height: 26px; border-radius: 8px; background: {{d.c}}; font-family: Nunito, sans-serif; font-size: 11px; font-weight: 700; color: #5E5055; display: flex; align-items: center; justify-content: center">{{d.n}}</span></sc-for>
+</div>
+</section>
+
+<section style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px"><span style="font-size: 15px; font-weight: 600">11月目标完成情况</span><span style="font-size: 12.5px; color: #73636A">7 完成 · 3 未完成</span></div>
+<sc-for list="{{goals}}" as="g" hint-placeholder-count="10">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 36px; border-top: 1px solid #F4ECEA; font-size: 14px">
+<span style="width: 18px; height: 18px; border-radius: 999px; box-sizing: border-box; background: {{g.box}}; border: 1.5px solid {{g.ring}}"></span>
+<span style="flex: 1; color: {{g.color}}">{{g.name}}</span>
+<span style="font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: {{g.tagBg}}; color: {{g.tagFg}}">{{g.cat}}</span>
+</div>
+</sc-for>
+</section>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px">
+<sc-for list="{{qs}}" as="q" hint-placeholder-count="3">
+<section style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="width: 28px; height: 28px; border-radius: 9px; background: {{q.bg}}; color: {{q.fg}}; font-family: Nunito, sans-serif; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center">{{q.n}}</span>
+<span style="flex: 1; font-size: 15px; font-weight: 600">{{q.title}}</span>
+<button aria-label="编辑：{{q.title}}" style="width: 32px; height: 32px; border-radius: 999px; border: 1px solid #EFE3E1; background: #FFFFFF; color: #73636A; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 19.5h4l10-10-4-4-10 10z"/></svg></button>
+</div>
+<div style="font-size: 14px; color: #5E5055; line-height: 1.75; white-space: pre-line; border-top: 1px dashed #EFE3E1; padding-top: 10px">{{q.text}}</div>
+</section>
+</sc-for>
+</div>
+
+<div style="background: #FBE7EA; border: 1px solid #F2C9D0; border-radius: 22px; padding: 18px 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<span style="font-size: 15px; font-weight: 600">带去 12 月的关键词</span>
+<div style="flex: 1 1 300px; display: flex; flex-wrap: wrap; gap: 8px">
+<span style="height: 30px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #F2C9D0; color: #A8506A; font-size: 13px; display: flex; align-items: center">早睡</span>
+<span style="height: 30px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #F2C9D0; color: #A8506A; font-size: 13px; display: flex; align-items: center">少点外卖</span>
+<span style="height: 30px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #F2C9D0; color: #A8506A; font-size: 13px; display: flex; align-items: center">读完第二本书</span>
+<button style="height: 30px; padding: 0 12px; border-radius: 999px; background: transparent; border: 1px dashed #D9A3B0; color: #A8506A; font-size: 13px">+ 添加</button>
+</div>
+<a href="PadPlan.dc.html" style="height: 44px; padding: 0 20px; border-radius: 14px; background: #F2C9D0; color: #6E2D40; font-size: 14.5px; font-weight: 600; display: flex; align-items: center">用这些关键词生成 12 月计划</a>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const NAV = [
+      ['工作台', 'PadHome.dc.html', 'M5.5 4h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 4 9.5v-4A1.5 1.5 0 0 1 5.5 4z M14.5 4h4A1.5 1.5 0 0 1 20 5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 13 9.5v-4A1.5 1.5 0 0 1 14.5 4z M5.5 13h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 4 18.5v-4A1.5 1.5 0 0 1 5.5 13z M14.5 13h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z'],
+      ['日记本', 'PadDiary.dc.html', 'M6 4.5h9.5a2.5 2.5 0 0 1 2.5 2.5v13H8.5A2.5 2.5 0 0 1 6 17.5z M6 17.5A2.5 2.5 0 0 1 8.5 15H18'],
+      ['学习打卡', 'PadStudy.dc.html', 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z M8.5 12.2l2.4 2.4 4.8-5'],
+      ['月度计划', 'PadPlan.dc.html', 'M6.5 20V4.5 M6.5 5H17l-2 3.5 2 3.5H6.5'],
+      ['月度总结', 'PadReview.dc.html', 'M5 19.5h14 M8 16v-4 M12 16V8 M16 16v-6'],
+      ['日历总览', 'PadCalendar.dc.html', 'M5.5 5.5h13a1.5 1.5 0 0 1 1.5 1.5v11.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V7a1.5 1.5 0 0 1 1.5-1.5z M4 10h16 M8.5 3.5v4 M15.5 3.5v4'],
+      ['财智 WealthIQ', 'PadWealth.dc.html', 'M6.5 6h11a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M3.5 10h17 M15.5 14.5h1']
+    ];
+    const active = '月度总结';
+    const nav = NAV.map(([name, href, icon]) => ({
+      name, href, icon, gap: name === '财智 WealthIQ',
+      bg: name === active ? '#FBE7EA' : 'transparent', fg: name === active ? '#A8506A' : '#5E5055', w: name === active ? 600 : 400
+    }));
+
+    const MC = { '开心': '#F3E0A6', '平静': '#C7DAEE', '一般': '#E3D6D3', '疲惫': '#F2C9D0', '低落': '#DDD2E4', '': '#FFFFFF' };
+    const moods = [
+      { label: '开心', pct: '31%', bar: MC['开心'] }, { label: '平静', pct: '35%', bar: MC['平静'] },
+      { label: '一般', pct: '15%', bar: MC['一般'] }, { label: '疲惫', pct: '12%', bar: MC['疲惫'] }, { label: '低落', pct: '7%', bar: MC['低落'] }
+    ];
+    const seq = '平开平一开平疲平开平开一平平开疲平开一平低开平疲开平一开平低'.split('');
+    const map = { '开': '开心', '平': '平静', '一': '一般', '疲': '疲惫', '低': '低落' };
+    const skip = { 3: 1, 11: 1, 19: 1, 27: 1 };
+    const days = seq.map((ch, i) => ({ n: i + 1, c: skip[i + 1] ? '#FBF8F7' : MC[map[ch]] }));
+    const T = { '健康': ['#E6EFF8', '#456A92'], '学习': ['#F1ECF4', '#6E5A80'], '财务': ['#FBE7EA', '#A8506A'], '生活': ['#FDF4DA', '#86651A'] };
+    const goals = [
+      ['每周运动 2 次', '健康', 1], ['读完 1 本书', '学习', 1], ['英语打卡 20 天', '学习', 1], ['存下月收入的 15%', '财务', 1],
+      ['给家人打 4 次电话', '生活', 1], ['整理照片', '生活', 1], ['外卖控制在 10 次内', '财务', 1],
+      ['23:30 前睡觉 20 天', '健康', 0], ['理财课学完 4 节', '学习', 0], ['周末去一次郊外', '生活', 0]
+    ].map(([name, cat, done]) => ({ name, cat, tagBg: T[cat][0], tagFg: T[cat][1],
+      box: done ? '#F2C9D0' : '#FFFFFF', ring: done ? '#E3A3B1' : '#D9C5CA', color: done ? '#3F3437' : '#73636A' }));
+    const qs = [
+      { n: '1', bg: '#FDF4DA', fg: '#86651A', title: '这个月做得好的', text: '坚持了 24 天学习打卡\n每周都和家人通了电话\n外卖比计划少了 2 次' },
+      { n: '2', bg: '#E6EFF8', fg: '#456A92', title: '可以做得更好的', text: '有 9 天超过 0:30 才睡\n理财课落下了 2 节\n周末总想着休息，没出门' },
+      { n: '3', bg: '#FBE7EA', fg: '#A8506A', title: '下个月最想做的', text: '把睡眠调回 23:30\n读完第二本书\n给自己留一个完整的休息周末' }
+    ];
+    return { nav, moods, days, goals, qs };
+  }
+}
+</script>
+</body>
+</html>

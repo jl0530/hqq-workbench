@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>工作台</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 1100px; position: relative; box-sizing: border-box; background: #FFFCFA; font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif; color: #3F3437; overflow: hidden">
+<div style="padding: 52px 20px 110px; display: flex; flex-direction: column; gap: 18px">
+
+<div style="display: flex; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 13px; color: #73636A; letter-spacing: 0.5px">12月10日 · 星期四</div>
+<h1 style="margin: 0; font-size: 34px; font-weight: 700; letter-spacing: 0.5px">工作台</h1>
+</div>
+<button aria-label="个人中心" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #EFE3E1; background: #FBE7EA; color: #A8506A; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 4-5 7-5s5.8 1.7 7 5"/></svg>
+</button>
+</div>
+
+<div style="background: #FDF4DA; border: 1px solid #F3E0A6; border-radius: 22px; padding: 16px 18px; display: flex; align-items: center; gap: 14px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 17px; font-weight: 600">晚上好，今天也辛苦啦</div>
+<div style="font-size: 13px; color: #86651A">今日小目标已完成 3 / 5，再坚持一下</div>
+<div style="height: 6px; border-radius: 999px; background: #FFFFFF; border: 1px solid #F3E0A6; overflow: hidden; margin-top: 4px"><div style="width: 60%; height: 100%; background: #E9C96E; border-radius: 999px"></div></div>
+</div>
+<svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="完成度 60%"><circle cx="28" cy="28" r="23" fill="#FFFFFF" stroke="#F3E0A6" stroke-width="5"/><circle cx="28" cy="28" r="23" fill="none" stroke="#E9C96E" stroke-width="5" stroke-linecap="round" stroke-dasharray="86.7 144.5" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="15" fill="#86651A">60%</text></svg>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px">
+<div style="font-size: 15px; font-weight: 600">我的模块</div>
+<a href="#" style="font-size: 13px; color: #A8506A">编辑</a>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<a href="Diary.dc.html" style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 118px; box-sizing: border-box">
+<div style="width: 38px; height: 38px; border-radius: 12px; background: #FBE7EA; color: #A8506A; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5h9.5a2.5 2.5 0 0 1 2.5 2.5v13H8.5A2.5 2.5 0 0 1 6 17.5z"/><path d="M6 17.5A2.5 2.5 0 0 1 8.5 15H18"/><path d="M10 8.5h4.5"/></svg></div>
+<div style="font-size: 16px; font-weight: 600">日记本</div>
+<div style="font-size: 12.5px; color: #73636A">今天还没写哦 · 本月 8 篇</div>
+</a>
+<a href="Study.dc.html" style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 118px; box-sizing: border-box">
+<div style="width: 38px; height: 38px; border-radius: 12px; background: #E6EFF8; color: #456A92; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></svg></div>
+<div style="font-size: 16px; font-weight: 600">学习打卡</div>
+<div style="font-size: 12.5px; color: #73636A">已连续 12 天 · 今日 1 / 2</div>
+</a>
+<a href="Plan.dc.html" style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 118px; box-sizing: border-box">
+<div style="width: 38px; height: 38px; border-radius: 12px; background: #FDF4DA; color: #86651A; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 20V4.5"/><path d="M6.5 5H17l-2 3.5 2 3.5H6.5"/></svg></div>
+<div style="font-size: 16px; font-weight: 600">月度计划</div>
+<div style="font-size: 12.5px; color: #73636A">12月目标 6 / 10 进行中</div>
+</a>
+<a href="Review.dc.html" style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 118px; box-sizing: border-box">
+<div style="width: 38px; height: 38px; border-radius: 12px; background: #F6EEF3; color: #8A5577; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 19.5h14"/><path d="M8 16v-4"/><path d="M12 16V8"/><path d="M16 16v-6"/></svg></div>
+<div style="font-size: 16px; font-weight: 600">月度总结</div>
+<div style="font-size: 12.5px; color: #73636A">11月总结待复盘</div>
+</a>
+</div>
+
+<a href="Calendar.dc.html" style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 20px; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="width: 38px; height: 38px; border-radius: 12px; background: #E6EFF8; color: #456A92; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></div>
+<div style="flex: 1">
+<div style="font-size: 16px; font-weight: 600">日历总览</div>
+<div style="font-size: 12.5px; color: #73636A">本周 4 项安排 · 15日有一笔还款</div>
+</div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B9A9AE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; border-top: 1px dashed #EFE3E1; padding-top: 10px">
+<sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<div style="font-size: 11px; color: #73636A">{{d.w}}</div>
+<sc-if value="{{d.today}}" hint-placeholder-val="{{false}}">
+<div style="width: 30px; height: 30px; border-radius: 999px; background: #F2C9D0; color: #6E2D40; font-family: Nunito, sans-serif; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center">{{d.d}}</div>
+</sc-if>
+<sc-if value="{{d.notToday}}" hint-placeholder-val="{{true}}">
+<div style="width: 30px; height: 30px; border-radius: 999px; font-family: Nunito, sans-serif; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center">{{d.d}}</div>
+</sc-if>
+<div style="display: flex; gap: 3px; height: 5px">
+<sc-if value="{{d.p}}" hint-placeholder-val="{{false}}"><span style="width: 5px; height: 5px; border-radius: 999px; background: #E3A3B1"></span></sc-if>
+<sc-if value="{{d.b}}" hint-placeholder-val="{{false}}"><span style="width: 5px; height: 5px; border-radius: 999px; background: #8FB1D6"></span></sc-if>
+<sc-if value="{{d.y}}" hint-placeholder-val="{{false}}"><span style="width: 5px; height: 5px; border-radius: 999px; background: #E2BE5C"></span></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</a>
+
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px">
+<div style="font-size: 15px; font-weight: 600">今日待办</div>
+<a href="#" style="font-size: 13px; color: #A8506A">全部</a>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 20px; padding: 2px 16px">
+<sc-for list="{{todos}}" as="t" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: {{t.line}}">
+<sc-if value="{{t.done}}" hint-placeholder-val="{{false}}">
+<span style="width: 22px; height: 22px; border-radius: 999px; background: #F2C9D0; color: #6E2D40; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg></span>
+<span style="flex: 1; font-size: 15px; color: #7F7075; text-decoration: line-through">{{t.text}}</span>
+</sc-if>
+<sc-if value="{{t.open}}" hint-placeholder-val="{{true}}">
+<span style="width: 20px; height: 20px; border-radius: 999px; border: 1.5px solid #D9C5CA"></span>
+<span style="flex: 1; font-size: 15px">{{t.text}}</span>
+</sc-if>
+<span style="font-size: 11.5px; padding: 3px 8px; border-radius: 999px; background: {{t.tagBg}}; color: {{t.tagFg}}">{{t.tag}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; box-sizing: border-box; background: rgba(255,255,255,0.94); border-top: 1px solid #EFE3E1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 8px">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #A8506A; font-size: 11px; font-weight: 600">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="#FBE7EA" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>工作台</a>
+<a href="Wealth.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #76676C; font-size: 11px">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10h17"/><circle cx="16" cy="14.5" r="1.2"/></svg>财智</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #76676C; font-size: 11px">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 4-5 7-5s5.8 1.7 7 5"/></svg>我的</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const raw = [
+      ['一', 7, 1, 1, 0], ['二', 8, 0, 1, 1], ['三', 9, 1, 1, 0], ['四', 10, 0, 1, 1],
+      ['五', 11, 0, 0, 1], ['六', 12, 0, 0, 0], ['日', 13, 0, 0, 1]
+    ];
+    const week = raw.map(([w, d, p, b, y]) => ({ w, d, p: !!p, b: !!b, y: !!y, today: d === 10, notToday: d !== 10 }));
+    const tags = {
+      '学习': ['#E6EFF8', '#456A92'], '日记': ['#FBE7EA', '#A8506A'], '计划': ['#FDF4DA', '#86651A'], '财智': ['#F6EEF3', '#8A5577']
+    };
+    const list = [
+      ['英语听力 30 分钟', '学习', true], ['整理本周照片', '计划', true], ['晚间散步 20 分钟', '计划', true],
+      ['写今天的日记', '日记', false], ['确认 15 日信用卡还款', '财智', false]
+    ];
+    const todos = list.map(([text, tag, done], i) => ({
+      text, tag, done, open: !done, tagBg: tags[tag][0], tagFg: tags[tag][1],
+      line: i === list.length - 1 ? 'none' : '1px solid #F4ECEA'
+    }));
+    return { week, todos };
+  }
+}
+</script>
+</body>
+</html>

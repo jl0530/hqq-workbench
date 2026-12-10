@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>日记本</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 1060px; position: relative; box-sizing: border-box; background: #FFFCFA; font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif; color: #3F3437; overflow: hidden">
+<div style="padding: 48px 20px 40px; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: center; justify-content: space-between; height: 44px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 2px; color: #A8506A; font-size: 16px; min-height: 44px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>工作台</a>
+<button aria-label="搜索日记" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #EFE3E1; background: #FFFFFF; color: #73636A; display: flex; align-items: center; justify-content: center; padding: 0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+</div>
+<h1 style="margin: 0; font-size: 34px; font-weight: 700">日记本</h1>
+
+<div role="tablist" aria-label="日记分类" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #F7EFEE; border: 1px solid #EFE3E1; border-radius: 12px; padding: 3px; gap: 2px">
+<button role="tab" aria-selected="true" style="height: 32px; border: 1px solid #EFE3E1; border-radius: 9px; background: #FFFFFF; font-size: 13.5px; font-weight: 600; color: #3F3437">时间线</button>
+<button role="tab" aria-selected="false" style="height: 32px; border: 0; border-radius: 9px; background: transparent; font-size: 13.5px; color: #73636A">心情</button>
+<button role="tab" aria-selected="false" style="height: 32px; border: 0; border-radius: 9px; background: transparent; font-size: 13.5px; color: #73636A">小确幸</button>
+<button role="tab" aria-selected="false" style="height: 32px; border: 0; border-radius: 9px; background: transparent; font-size: 13.5px; color: #73636A">标签</button>
+</div>
+
+<div style="background: #FBE7EA; border: 1px solid #F2C9D0; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div>
+<div style="font-size: 13px; color: #A8506A">12月10日 · 星期四</div>
+<div style="font-size: 18px; font-weight: 600; margin-top: 4px">今天过得怎么样？</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{moods}}" as="m" hint-placeholder-count="5">
+<button aria-label="心情：{{m.label}}" style="display: flex; flex-direction: column; align-items: center; gap: 6px; background: transparent; border: 0; padding: 0; color: #3F3437; font-size: 12px">
+<span style="width: 46px; height: 46px; border-radius: 999px; background: {{m.bg}}; border: 1px solid {{m.ring}}; display: flex; align-items: center; justify-content: center">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{m.fg}}" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="10" r="0.9" fill="{{m.fg}}"/><circle cx="15" cy="10" r="0.9" fill="{{m.fg}}"/><path d="{{m.mouth}}"/></svg>
+</span>{{m.label}}</button>
+</sc-for>
+</div>
+<div style="display: flex; gap: 10px">
+<a href="#" style="flex: 1; height: 44px; border-radius: 14px; background: #F2C9D0; color: #6E2D40; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 19.5h4l10-10-4-4-10 10z"/></svg>写今天的日记</a>
+<a href="#" style="height: 44px; padding: 0 14px; border-radius: 14px; background: #FFFFFF; border: 1px solid #F2C9D0; color: #A8506A; font-size: 14px; display: flex; align-items: center">三件小确幸</a>
+</div>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px">
+<div style="font-size: 15px; font-weight: 600">本周心情</div>
+<div style="font-size: 12.5px; color: #73636A">平静 2 天 · 开心 1 天</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 20px; padding: 12px 10px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+<sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+<span style="font-size: 11px; color: #73636A">{{d.w}}</span>
+<span style="width: 26px; height: 26px; border-radius: 999px; background: {{d.bg}}; border: 1px solid {{d.ring}}"></span>
+<span style="font-family: Nunito, sans-serif; font-size: 12px; font-weight: 700; color: #73636A">{{d.d}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px">
+<div style="font-size: 15px; font-weight: 600">最近的日记</div>
+<a href="#" style="font-size: 13px; color: #A8506A">按月查看</a>
+</div>
+<sc-for list="{{entries}}" as="e" hint-placeholder-count="3">
+<a href="#" style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 20px; padding: 14px; display: flex; gap: 14px">
+<div style="width: 46px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; border-right: 1px dashed #EFE3E1; padding-right: 12px">
+<span style="font-family: Nunito, sans-serif; font-size: 24px; font-weight: 800; line-height: 1.1">{{e.day}}</span>
+<span style="font-size: 11.5px; color: #73636A">{{e.week}}</span>
+<span style="width: 10px; height: 10px; border-radius: 999px; background: {{e.dot}}; margin-top: 8px"></span>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 15.5px; font-weight: 600">{{e.title}}</div>
+<div style="font-size: 13px; color: #73636A; line-height: 1.55">{{e.text}}</div>
+<div style="display: flex; gap: 6px">
+<sc-for list="{{e.tags}}" as="t" hint-placeholder-count="2">
+<span style="font-size: 11.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid #EFE3E1; color: #73636A">#{{t}}</span>
+</sc-for>
+</div>
+</div>
+</a>
+</sc-for>
+</div>
+
+<a href="#" aria-label="新建日记" style="position: absolute; right: 20px; bottom: 28px; width: 56px; height: 56px; border-radius: 999px; background: #F2C9D0; border: 1px solid #E8B5BF; color: #6E2D40; display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const M = {
+      happy: { label: '开心', bg: '#FDF4DA', ring: '#F3E0A6', fg: '#86651A', mouth: 'M8.5 14.2c1.8 2 5.2 2 7 0' },
+      calm: { label: '平静', bg: '#E6EFF8', ring: '#C7DAEE', fg: '#456A92', mouth: 'M9 14.8h6' },
+      soso: { label: '一般', bg: '#FFFFFF', ring: '#E3D6D3', fg: '#73636A', mouth: 'M9 15c1.5-.6 4.5.6 6 0' },
+      tired: { label: '疲惫', bg: '#FBE7EA', ring: '#F2C9D0', fg: '#A8506A', mouth: 'M9.5 15.2h5' },
+      low: { label: '低落', bg: '#F1ECF4', ring: '#DDD2E4', fg: '#6E5A80', mouth: 'M8.5 16c1.8-2 5.2-2 7 0' }
+    };
+    const moods = ['happy', 'calm', 'soso', 'tired', 'low'].map((k) => M[k]);
+    const wk = [['一', 7, 'calm'], ['二', 8, 'happy'], ['三', 9, 'calm'], ['四', 10, null], ['五', 11, null], ['六', 12, null], ['日', 13, null]];
+    const week = wk.map(([w, d, k]) => ({ w, d, bg: k ? M[k].bg : '#FFFFFF', ring: k ? M[k].ring : '#E3D6D3' }));
+    const entries = [
+      { day: '09', week: '周三', dot: '#C7DAEE', title: '下雨天的图书馆', text: '在窗边坐了一下午，把拖了很久的笔记整理完了，心里一下子轻松很多。', tags: ['学习', '独处'] },
+      { day: '08', week: '周二', dot: '#F3E0A6', title: '和妈妈视频了一小时', text: '她说家里的腊梅开了，下次回去要带她去拍照。今天的晚饭也很好吃。', tags: ['家人', '小确幸'] },
+      { day: '06', week: '周日', dot: '#F2C9D0', title: '有点累，但完成了', text: '月中的项目终于交了，奖励自己一杯热可可，早点睡觉。', tags: ['工作'] }
+    ];
+    return { moods, week, entries };
+  }
+}
+</script>
+</body>
+</html>

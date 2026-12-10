@@ -1,0 +1,23 @@
+# Dependencies & build output
+node_modules/
+dist/
+build/
+.expo/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# CRITICAL PRIVACY GUARD: Never commit personal financial data!
+**/personalSeed.json
+**/personalSeed.ts
+*.backup.json
+wealthiq-backup-*.json
+hqq-backup-*.json
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

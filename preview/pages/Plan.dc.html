@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>月度计划</title>
+<script src="./dc-lite.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 1160px; position: relative; box-sizing: border-box; background: #FFFCFA; font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif; color: #3F3437; overflow: hidden">
+<div style="padding: 48px 20px 40px; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: center; justify-content: space-between; height: 44px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 2px; color: #86651A; font-size: 16px; min-height: 44px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>工作台</a>
+<button aria-label="新增目标" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #EFE3E1; background: #FFFFFF; color: #86651A; display: flex; align-items: center; justify-content: center; padding: 0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+<div style="display: flex; align-items: flex-end; justify-content: space-between">
+<h1 style="margin: 0; font-size: 34px; font-weight: 700">月度计划</h1>
+<div style="display: flex; align-items: center; border: 1px solid #EFE3E1; border-radius: 999px; background: #FFFFFF; height: 34px">
+<button aria-label="上个月" style="width: 34px; height: 34px; border: 0; background: transparent; color: #73636A; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+<span style="font-family: Nunito, sans-serif; font-weight: 700; font-size: 14px">2026.12</span>
+<button aria-label="下个月" style="width: 34px; height: 34px; border: 0; background: transparent; color: #73636A; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+</div>
+</div>
+
+<div style="background: #FDF4DA; border: 1px solid #F3E0A6; border-radius: 22px; padding: 16px 18px; display: flex; align-items: center; gap: 16px">
+<svg width="72" height="72" viewBox="0 0 72 72" role="img" aria-label="目标完成度 58%"><circle cx="36" cy="36" r="29" fill="#FFFFFF" stroke="#F3E0A6" stroke-width="7"/><circle cx="36" cy="36" r="29" fill="none" stroke="#E2BE5C" stroke-width="7" stroke-linecap="round" stroke-dasharray="105.7 182.2" transform="rotate(-90 36 36)"/><text x="36" y="41" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="17" fill="#86651A">58%</text></svg>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 12.5px; color: #86651A">本月关键词</div>
+<div style="font-size: 19px; font-weight: 700">稳住节奏，好好睡觉</div>
+<div style="font-size: 12.5px; color: #86651A">10 个目标 · 进行中 6 · 已完成 2 · 剩 21 天</div>
+</div>
+</div>
+
+<div role="tablist" aria-label="目标分类" style="display: flex; gap: 8px">
+<button role="tab" aria-selected="true" style="height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid #E2BE5C; background: #FDF4DA; color: #86651A; font-size: 13.5px; font-weight: 600">全部</button>
+<button role="tab" aria-selected="false" style="height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid #EFE3E1; background: #FFFFFF; color: #73636A; font-size: 13.5px">健康</button>
+<button role="tab" aria-selected="false" style="height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid #EFE3E1; background: #FFFFFF; color: #73636A; font-size: 13.5px">学习</button>
+<button role="tab" aria-selected="false" style="height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid #EFE3E1; background: #FFFFFF; color: #73636A; font-size: 13.5px">财务</button>
+<button role="tab" aria-selected="false" style="height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid #EFE3E1; background: #FFFFFF; color: #73636A; font-size: 13.5px">生活</button>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 20px; padding: 4px 14px">
+<sc-for list="{{goals}}" as="g" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: {{g.line}}">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="font-size: 11px; padding: 2px 7px; border-radius: 999px; background: {{g.bg}}; color: {{g.fg}}">{{g.cat}}</span>
+<span style="flex: 1; font-size: 15px; font-weight: 500">{{g.name}}</span>
+<span style="font-family: Nunito, sans-serif; font-size: 13px; font-weight: 700; color: #73636A">{{g.val}}</span>
+</div>
+<div style="height: 6px; border-radius: 999px; background: #F4ECEA; overflow: hidden"><div style="width: {{g.pct}}; height: 100%; border-radius: 999px; background: {{g.bar}}"></div></div>
+<sc-if value="{{g.linked}}" hint-placeholder-val="{{false}}">
+<a href="Wealth.dc.html" style="font-size: 12px; color: #8A5577">数据来自 财智 · 预算与储蓄 ›</a>
+</sc-if>
+</div>
+</sc-for>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<div style="font-size: 15px; font-weight: 600">习惯追踪 · 本周</div>
+<a href="#" style="font-size: 13px; color: #86651A">编辑习惯</a>
+</div>
+<div style="display: grid; grid-template-columns: 96px repeat(7, minmax(0, 1fr)); gap: 6px; align-items: center; font-size: 11px; color: #73636A; text-align: center">
+<span></span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+<sc-for list="{{habits}}" as="h" hint-placeholder-count="3">
+<span style="text-align: left; font-size: 13.5px; color: #3F3437">{{h.name}}</span>
+<sc-for list="{{h.days}}" as="x" hint-placeholder-count="7">
+<span style="justify-self: center; width: 24px; height: 24px; border-radius: 999px; background: {{x.bg}}; border: 1px {{x.style}} {{x.ring}}"></span>
+</sc-for>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px">
+<div style="font-size: 15px; font-weight: 600">重要事项</div>
+<a href="Calendar.dc.html" style="font-size: 13px; color: #86651A">在日历中查看</a>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #EFE3E1; border-radius: 20px; padding: 2px 14px">
+<sc-for list="{{events}}" as="e" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 54px; border-bottom: {{e.line}}">
+<span style="width: 44px; height: 36px; border-radius: 10px; background: {{e.bg}}; color: {{e.fg}}; font-family: Nunito, sans-serif; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center">{{e.date}}</span>
+<span style="flex: 1; font-size: 15px">{{e.name}}</span>
+<span style="font-size: 12px; color: #73636A">{{e.left}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const C = {
+      '健康': ['#E6EFF8', '#456A92', '#8FB1D6'], '学习': ['#F1ECF4', '#6E5A80', '#B9A6CC'],
+      '财务': ['#FBE7EA', '#A8506A', '#E3A3B1'], '生活': ['#FDF4DA', '#86651A', '#E2BE5C']
+    };
+    const gl = [
+      ['健康', '每周运动 3 次', '7 / 12', '58%', false],
+      ['学习', '读完 2 本书', '1 / 2', '50%', false],
+      ['财务', '存下月收入的 20%', '50%', '50%', true],
+      ['生活', '每周给家人打一次电话', '2 / 4', '50%', false],
+      ['健康', '23:30 前睡觉', '6 / 10', '60%', false]
+    ];
+    const goals = gl.map(([cat, name, val, pct, linked], i) => ({
+      cat, name, val, pct, linked, bg: C[cat][0], fg: C[cat][1], bar: C[cat][2],
+      line: i === gl.length - 1 ? 'none' : '1px dashed #EFE3E1'
+    }));
+    const mk = (arr) => arr.map((v, i) => {
+      if (i > 3) return { bg: '#FFFFFF', ring: '#E3D6D3', style: 'dashed' };
+      return v ? { bg: '#F3E0A6', ring: '#E2BE5C', style: 'solid' } : { bg: '#FFFFFF', ring: '#E3D6D3', style: 'solid' };
+    });
+    const habits = [
+      { name: '早睡', days: mk([1, 1, 0, 1, 0, 0, 0]) },
+      { name: '喝水 8 杯', days: mk([1, 1, 1, 0, 0, 0, 0]) },
+      { name: '不点外卖', days: mk([0, 1, 1, 1, 0, 0, 0]) }
+    ];
+    const ev = [
+      ['12/15', '信用卡还款', '还有 5 天', '#FBE7EA', '#A8506A'],
+      ['12/20', '年度体检', '还有 10 天', '#E6EFF8', '#456A92'],
+      ['12/31', '写年度总结', '还有 21 天', '#FDF4DA', '#86651A']
+    ];
+    const events = ev.map(([date, name, left, bg, fg], i) => ({ date, name, left, bg, fg, line: i === ev.length - 1 ? 'none' : '1px solid #F4ECEA' }));
+    return { goals, habits, events };
+  }
+}
+</script>
+</body>
+</html>

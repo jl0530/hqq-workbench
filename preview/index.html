@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WealthIQ 设计预览</title>
+<meta name="claude:search" content="WealthIQ 工作台与财智页面的交互式设计预览。可在 iPhone、iPad、PC 三种设备尺寸之间切换，逐页查看工作台、日记本、学习打卡、月度计划、月度总结、日历总览和财智页面，并直接点击页面内的导航跳转。粉色、淡黄、淡蓝的低饱和 iOS 风格界面，类似一个原型演示器或设备模拟器。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&amp;display=swap">
+<style>
+/* VOICE: 温柔、安静的设计评审台，只陪衬不抢戏
+   IDEA: 像桌上摆着三台设备的样机展示台
+   PICTURE: 当前设备的真机外框 + 可操作的页面本身
+   COLOUR and TYPE: 暖白底、粉色强调；苹方/系统字体，Nunito 作数字与品牌
+   LAYOUT: 顶部一条工具栏（设备切换、页面切换），下方舞台居中放设备 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F7F1EF,#1E1A1B);--bar:light-dark(#FFFFFF,#272223);--ink:light-dark(#3F3437,#F2E9EA);
+  --sub:light-dark(#73636A,#B9AAAE);--line:light-dark(#EFE3E1,#3A3133);--pill:light-dark(#F7EFEE,#322B2D);
+  --on:light-dark(#FBE7EA,#4A2F37);--onInk:light-dark(#A8506A,#F2C9D0);--shell:light-dark(#2B2426,#0E0C0D)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,'PingFang SC','Helvetica Neue','Microsoft YaHei',sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.bar{background:var(--bar);border-bottom:1px solid var(--line);padding:10px max(2vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Nunito,sans-serif;font-weight:800;font-size:17px}
+.brand i{width:30px;height:30px;border-radius:10px;background:#FBE7EA;border:1px solid #F2C9D0;color:#A8506A;font-style:normal;display:flex;align-items:center;justify-content:center}
+.brand small{font-family:inherit;font-weight:600;font-size:12.5px;color:var(--sub)}
+.seg{display:flex;background:var(--pill);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{height:36px;padding:0 14px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--sub);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--bar);border-color:var(--line);color:var(--ink);font-weight:600}
+.pages{display:flex;gap:6px;overflow-x:auto;flex:1 1 420px;padding:2px}
+.pages button{flex:none;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);font:inherit;font-size:14px;cursor:pointer}
+.pages button[aria-pressed=true]{background:var(--on);border-color:#F2C9D0;color:var(--onInk);font-weight:600}
+.open{font-size:13px;color:var(--onInk);text-decoration:none;white-space:nowrap;padding:8px 4px}
+button:focus-visible,.open:focus-visible{outline:2px solid #8FB1D6;outline-offset:2px}
+.stage{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:20px 16px 28px}
+.fit{flex:none;position:relative}
+.dev{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--shell);display:flex;flex-direction:column;box-shadow:0 30px 60px -30px rgba(60,30,40,.45)}
+.dev iframe{border:0;display:block;background:#FFFCFA}
+.dev.phone{border-radius:56px;padding:14px}
+.dev.phone iframe{border-radius:42px}
+.dev.pad{border-radius:34px;padding:22px}
+.dev.pad iframe{border-radius:14px}
+.dev.pc{border-radius:14px;padding:0;background:var(--bar);border:1px solid var(--line);overflow:hidden}
+.chrome{height:40px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--line)}
+.chrome span{width:12px;height:12px;border-radius:999px;background:#F2C9D0}.chrome span:nth-child(2){background:#F3E0A6}.chrome span:nth-child(3){background:#C7DAEE}
+.chrome b{flex:1;margin:0 60px;height:26px;border-radius:8px;background:var(--pill);font-weight:400;font-size:12.5px;color:var(--sub);display:flex;align-items:center;justify-content:center}
+.note{font-size:12.5px;color:var(--sub);text-align:center;padding:0 16px 10px}
+@media(max-width:600px){.brand small{display:none}.seg button{padding:0 10px}}
+</style>
+</head>
+<body>
+<header class="bar">
+<div class="brand"><i>W</i>WealthIQ <small>设计预览 · v3</small></div>
+<div class="seg" id="devs" role="group" aria-label="设备"></div>
+<nav class="pages" id="pages" aria-label="页面"></nav>
+<a class="open" id="open" href="pages/Main.dc.html" target="_blank" rel="noopener">单独打开 ↗</a>
+</header>
+<main class="stage" id="stage">
+<div class="fit" id="fit"><div class="dev phone" id="dev"><div class="chrome" id="chrome" hidden><span></span><span></span><span></span><b id="addr">wealthiq.app</b></div><iframe id="frame" title="页面预览" src="pages/Main.dc.html"></iframe></div></div>
+</main>
+<p class="note">页面里的按钮、侧边栏和标签栏都可以直接点击跳转；数据为演示示例。</p>
+<script>
+{
+const DEVICES = {
+  iphone: { label: 'iPhone', cls: 'phone', w: 390, h: 844, prefix: '', home: 'Main' },
+  ipad: { label: 'iPad', cls: 'pad', w: 1180, h: 820, prefix: 'Pad', home: 'Home' },
+  pc: { label: 'PC', cls: 'pc', w: 1440, h: 900, prefix: 'Pc', home: 'Home' }
+};
+const PAGES = [
+  ['home', '工作台', 'Home'], ['diary', '日记本', 'Diary'], ['study', '学习打卡', 'Study'],
+  ['plan', '月度计划', 'Plan'], ['review', '月度总结', 'Review'], ['calendar', '日历总览', 'Calendar'], ['wealth', '财智', 'Wealth']
+];
+const fileOf = (dev, key) => {
+  const d = DEVICES[dev], p = PAGES.find(x => x[0] === key);
+  const stem = key === 'home' ? d.home : p[2];
+  return d.prefix + stem + '.dc.html';
+};
+const keyOf = (file) => {
+  const m = /^(Pad|Pc)?(\w+)\.dc\.html$/.exec(file || '');
+  if (!m) return null;
+  const dev = m[1] === 'Pad' ? 'ipad' : m[1] === 'Pc' ? 'pc' : 'iphone';
+  const stem = m[2];
+  const p = PAGES.find(x => x[2] === stem) || (stem === 'Main' ? PAGES[0] : null);
+  return p ? { dev, key: p[0] } : null;
+};
+
+let cur = { dev: 'iphone', key: 'home' };
+const $ = (id) => document.getElementById(id);
+const frame = $('frame'), dev = $('dev'), fit = $('fit'), stage = $('stage');
+
+$('devs').innerHTML = Object.entries(DEVICES).map(([k, d]) =>
+  `<button type="button" data-dev="${k}" aria-pressed="false">${d.label}</button>`).join('');
+$('pages').innerHTML = PAGES.map(([k, name]) =>
+  `<button type="button" data-key="${k}" aria-pressed="false">${name}</button>`).join('');
+
+function layout() {
+  const d = DEVICES[cur.dev];
+  const bez = d.cls === 'phone' ? 28 : d.cls === 'pad' ? 44 : 2;
+  const top = d.cls === 'pc' ? 40 : 0;
+  const W = d.w + bez, H = d.h + bez + top;
+  frame.style.width = d.w + 'px';
+  frame.style.height = d.h + 'px';
+  const availW = stage.clientWidth - 32, availH = stage.clientHeight - 48;
+  let s = Math.min(1, availW / W);
+  if (d.cls !== 'pc') s = Math.min(s, availH / H);
+  s = Math.max(s, 0.2);
+  dev.style.transform = `scale(${s})`;
+  fit.style.width = W * s + 'px';
+  fit.style.height = H * s + 'px';
+}
+
+function paint() {
+  const d = DEVICES[cur.dev];
+  dev.className = 'dev ' + d.cls;
+  $('chrome').hidden = d.cls !== 'pc';
+  document.querySelectorAll('[data-dev]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.dev === cur.dev)));
+  document.querySelectorAll('[data-key]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === cur.key)));
+  const f = fileOf(cur.dev, cur.key);
+  $('open').href = 'pages/' + f;
+  $('addr').textContent = 'wealthiq.app / ' + PAGES.find(x => x[0] === cur.key)[1];
+  const name = cur.dev + '-' + cur.key;
+  if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+  layout();
+}
+
+function go(devKey, key, load = true) {
+  cur = { dev: devKey, key };
+  if (load) frame.src = 'pages/' + fileOf(devKey, key);
+  paint();
+}
+
+$('devs').addEventListener('click', e => { const b = e.target.closest('[data-dev]'); if (b) go(b.dataset.dev, cur.key); });
+$('pages').addEventListener('click', e => { const b = e.target.closest('[data-key]'); if (b) go(cur.dev, b.dataset.key); });
+
+frame.addEventListener('load', () => {
+  try {
+    const file = frame.contentWindow.location.pathname.split('/').pop();
+    const k = keyOf(file);
+    if (k && (k.dev !== cur.dev || k.key !== cur.key)) go(k.dev, k.key, false);
+  } catch (err) { /* cross-origin when opened from disk: keep current selection */ }
+});
+
+function fromHash() {
+  const [d, k] = location.hash.slice(1).split('-');
+  if (DEVICES[d] && PAGES.some(p => p[0] === k)) { if (d !== cur.dev || k !== cur.key) go(d, k); }
+  else paint();
+}
+window.addEventListener('hashchange', fromHash);
+new ResizeObserver(layout).observe(stage);
+fromHash();
+}
+</script>
+</body>
+</html>
