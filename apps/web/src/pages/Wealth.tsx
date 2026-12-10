@@ -4,7 +4,7 @@ import { addMonths, ymOf, type AdviceLevel, type CalendarEvent } from '@hqq/core
 import { Icon } from '../components/Icon';
 import { Bar, Ring } from '../components/Ring';
 import { today, useStore } from '../store/useStore';
-import { fmtWan, fmtYuan, fmtYuan2, scoreLight, wealthMonth, wealthOverview } from '../lib/wealth';
+import { fmtWan, fmtYuan, fmtYuan2, scoreLight, wealthMonth, wealthOverview, isDemoFinance, hasFinanceData } from '../lib/wealth';
 import css from './Wealth.module.css';
 
 type Tone = 'pink' | 'yellow' | 'blue' | 'lilac';
@@ -17,16 +17,16 @@ const CAT_TONE: Record<CalendarEvent['category'], Tone> = {
   房贷: 'blue', 消费贷: 'pink', 信用卡: 'yellow', 保单年费: 'lilac', '家庭礼金/旅行': 'lilac',
 };
 
-/** 功能入口（仅「还款日历」已有页面，其余在后续版本开放） */
+/** 功能入口：都通向录入页对应分类，还款日历通向日历 */
 const MODULES: { name: string; tone: Tone; icon: string; to?: string }[] = [
-  { name: '固定资产', tone: 'blue', icon: 'M4.5 11 12 5l7.5 6v8.5h-15z M10 19.5v-5h4v5' },
-  { name: '贷款计划', tone: 'pink', icon: 'M6 18 18 6 M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M16 17.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z' },
+  { name: '固定资产', tone: 'blue', to: '/wealth/edit?s=assets', icon: 'M4.5 11 12 5l7.5 6v8.5h-15z M10 19.5v-5h4v5' },
+  { name: '贷款计划', tone: 'pink', to: '/wealth/edit?s=loans', icon: 'M6 18 18 6 M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M16 17.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z' },
   { name: '还款日历', tone: 'yellow', to: '/calendar', icon: 'M5.5 6.5h13a1.5 1.5 0 0 1 1.5 1.5v10.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V8a1.5 1.5 0 0 1 1.5-1.5z M4 10.5h16 M8.5 4.5v4 M15.5 4.5v4' },
-  { name: '保单年费', tone: 'lilac', icon: 'M12 4 5.5 6.5v5c0 4 2.8 7 6.5 8.5 3.7-1.5 6.5-4.5 6.5-8.5v-5z M9.5 12l1.8 1.8 3.4-3.6' },
-  { name: '日常花销', tone: 'pink', icon: 'M6.5 4.5h11v15l-2.2-1.5-2 1.5-1.8-1.5-2.2 1.5-2.8-1.5z M9.5 9h5 M9.5 12.5h5' },
-  { name: '提前消费', tone: 'blue', icon: 'M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z M4 10h16 M7.5 15h3' },
-  { name: '财商顾问', tone: 'yellow', icon: 'M9.5 17.5h5 M10 20.5h4 M12 3.5a5.5 5.5 0 0 0-3.2 10c.5.4.7 1 .7 1.6v.4h5v-.4c0-.6.2-1.2.7-1.6a5.5 5.5 0 0 0-3.2-10z' },
-  { name: '黄金外币', tone: 'lilac', icon: 'M5 15.5h14l-1.5 4h-11z M7 15.5l1.2-4h7.6l1.2 4 M9.5 11.5l1-3.5h3l1 3.5' },
+  { name: '保单年费', tone: 'lilac', to: '/wealth/edit?s=insurancePolicies', icon: 'M12 4 5.5 6.5v5c0 4 2.8 7 6.5 8.5 3.7-1.5 6.5-4.5 6.5-8.5v-5z M9.5 12l1.8 1.8 3.4-3.6' },
+  { name: '日常花销', tone: 'pink', to: '/wealth/edit?s=expense', icon: 'M6.5 4.5h11v15l-2.2-1.5-2 1.5-1.8-1.5-2.2 1.5-2.8-1.5z M9.5 9h5 M9.5 12.5h5' },
+  { name: '提前消费', tone: 'blue', to: '/wealth/edit?s=creditAccounts', icon: 'M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z M4 10h16 M7.5 15h3' },
+  { name: '收入现金', tone: 'yellow', to: '/wealth/edit?s=income', icon: 'M9.5 17.5h5 M10 20.5h4 M12 3.5a5.5 5.5 0 0 0-3.2 10c.5.4.7 1 .7 1.6v.4h5v-.4c0-.6.2-1.2.7-1.6a5.5 5.5 0 0 0-3.2-10z' },
+  { name: '黄金外币', tone: 'lilac', to: '/wealth/edit?s=goldHoldings', icon: 'M5 15.5h14l-1.5 4h-11z M7 15.5l1.2-4h7.6l1.2 4 M9.5 11.5l1-3.5h3l1 3.5' },
 ];
 
 function barTone(pct: number): string {
@@ -46,6 +46,8 @@ function dayText(n: number) {
 export default function Wealth() {
   const fin = useStore((s) => s.fin);
   const togglePaid = useStore((s) => s.togglePaid);
+  const demo = isDemoFinance(fin);
+  const ready = hasFinanceData(fin);
 
   const t = today();
   const ym = ymOf(t);
@@ -113,10 +115,25 @@ export default function Wealth() {
           <h1 className="page-title">财智总览</h1>
         </div>
         <div className={css.tools}>
-          <span className={css.demo}>当前为演示数据，真实记账将在后续版本开放</span>
+          {demo && <span className={css.demo}>当前为演示数据</span>}
           <Link to="/calendar" className="btn">查看还款日历</Link>
+          <Link to={demo ? '/wealth/edit' : '/wealth/edit?s=expense'} className="btn primary">{demo ? '录入我的数据' : '+ 记一笔 / 录入'}</Link>
         </div>
       </header>
+
+      {!ready && (
+        <section className={`card pink ${css.start}`}>
+          <div className="card-title">从这里开始录入</div>
+          <p>按顺序填这几项，大约 5 分钟。填完收入和资产后，就能看到财商评分和建议。</p>
+          <ol>
+            <li><Link to="/wealth/edit?s=income">收入与现金</Link><span>月薪、可动用现金、每月预算</span></li>
+            <li><Link to="/wealth/edit?s=assets">资产</Link><span>房、车、存款理财</span></li>
+            <li><Link to="/wealth/edit?s=loans">贷款</Link><span>房贷、消费贷，还款日会进日历</span></li>
+            <li><Link to="/wealth/edit?s=creditAccounts">信用卡 / 花呗</Link><span>额度和还款日</span></li>
+            <li><Link to="/wealth/edit?s=insurancePolicies">保单与年度开支</Link><span>一年一次的大额支出</span></li>
+          </ol>
+        </section>
+      )}
 
       <Link to="/calendar" className={css.alert}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -145,9 +162,9 @@ export default function Wealth() {
         <section className={`card ${css.narrow}`} style={{ gap: 14 }}>
           <div className="card-head">
             <span className="card-title">财商健康评分</span>
-            <span className={`pill tone-${tone}`}>{light.label} · {metrics.iqGradeLabel}</span>
+            {ready && <span className={`pill tone-${tone}`}>{light.label} · {metrics.iqGradeLabel}</span>}
           </div>
-          <div className={css.scoreRow}>
+          {!ready ? <p className={css.empty}>录入收入和资产后，这里会显示 0–100 分的财商评分。</p> : <div className={css.scoreRow}>
             <Ring pct={metrics.iqScore} size={104} width={10} track="var(--yellow)" color={light.color}
               label={String(metrics.iqScore)} labelColor="var(--yellow-ink)" fontSize={28}
               ariaLabel={`财商评分 ${metrics.iqScore} 分，${light.label}`} />
@@ -162,7 +179,7 @@ export default function Wealth() {
                 );
               })}
             </div>
-          </div>
+          </div>}
         </section>
 
         <section className={`card ${css.wide}`}>
@@ -280,7 +297,9 @@ export default function Wealth() {
               </div>
             ))}
           </div>
-          <p className={css.demoNote}>以上为演示数据，用于体验计算效果；真实数据录入将在后续版本开放。</p>
+          {demo
+            ? <p className={css.demoNote}>以上为演示数据，用于体验计算效果。<Link to="/wealth/edit" className="card-link">录入我的数据 ›</Link></p>
+            : <p className={css.demoNote}><Link to="/wealth/edit" className="card-link">修改数据 ›</Link></p>}
         </section>
       </div>
     </>

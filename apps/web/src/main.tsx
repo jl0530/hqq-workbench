@@ -12,6 +12,7 @@ const Plan = lazy(() => import('./pages/Plan'));
 const Review = lazy(() => import('./pages/Review'));
 const Calendar = lazy(() => import('./pages/Calendar'));
 const Wealth = lazy(() => import('./pages/Wealth'));
+const FinanceEdit = lazy(() => import('./pages/FinanceEdit'));
 
 const wrap = (el: React.ReactNode) => <Suspense fallback={null}>{el}</Suspense>;
 
@@ -27,6 +28,7 @@ const router = createBrowserRouter([
       { path: 'review', element: wrap(<Review />) },
       { path: 'calendar', element: wrap(<Calendar />) },
       { path: 'wealth', element: wrap(<Wealth />) },
+      { path: 'wealth/edit', element: wrap(<FinanceEdit />) },
       { path: '*', element: <Home /> },
     ],
   },

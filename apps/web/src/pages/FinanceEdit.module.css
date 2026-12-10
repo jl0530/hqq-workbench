@@ -1,0 +1,101 @@
+.back { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--pink-ink); }
+.headStats { display: flex; gap: 10px; flex-wrap: wrap; }
+.headStats > div {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-inner); padding: 8px 14px;
+  display: flex; flex-direction: column; min-width: 110px;
+}
+.headStats span { font-size: 12px; color: var(--sub); }
+.headStats b { font-size: 18px; }
+
+.demo {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  background: var(--lilac); border: 1px solid var(--lilac-line); border-radius: var(--r-card); padding: 14px 18px;
+  font-size: 14px; color: var(--lilac-ink);
+}
+
+.layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; align-items: start; }
+.tabs {
+  position: sticky; top: 20px; display: flex; flex-direction: column; gap: 2px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 10px;
+}
+.tabs button {
+  height: 40px; border: 0; background: transparent; border-radius: 11px; padding: 0 12px; text-align: left;
+  display: flex; align-items: center; justify-content: space-between; font-size: 14.5px; color: var(--nav-ink);
+}
+.tabs button:hover { background: #FBF5F4; }
+.tabs small { font-size: 12px; color: var(--muted); }
+.tabs .tabOn, .tabs .tabOn:hover { background: var(--pink); color: var(--pink-ink); font-weight: 600; }
+.panel { display: flex; flex-direction: column; gap: 20px; }
+
+.desc { margin: -4px 0 0; font-size: 13px; color: var(--sub); }
+.calc {
+  display: flex; gap: 8px 20px; flex-wrap: wrap; font-size: 13px; color: var(--blue-ink);
+  background: var(--blue); border: 1px solid var(--blue-line); border-radius: var(--r-inner); padding: 10px 14px;
+}
+.calc b { font-size: 15px; }
+
+.empty { font-size: 13.5px; color: var(--muted); padding: 18px; text-align: center; border: 1px dashed var(--line); border-radius: var(--r-inner); }
+.editBox { background: #FFFBFA; border: 1px solid var(--pink-line); border-radius: 18px; padding: 16px; list-style: none; }
+
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-top: 1px solid var(--line-soft); }
+.rowEditing { background: var(--pink); border-radius: 12px; }
+.rowMain { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.rowTitle { font-size: 14.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rowSub { font-size: 12.5px; color: var(--sub); }
+.rowValue { font-size: 15px; white-space: nowrap; }
+.rowActions { display: flex; gap: 6px; }
+.ghost { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 13px; color: var(--sub); }
+.ghost:hover { color: var(--blue-ink); border-color: var(--blue-line); }
+
+.irr { margin-top: 8px; background: var(--yellow); border: 1px solid var(--yellow-line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.irrTitle { font-size: 14px; font-weight: 600; color: var(--yellow-ink); }
+.irrRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.irrRow label, .quickRow label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--sub); }
+.irrOut { font-size: 13.5px; line-height: 1.8; }
+.hot { color: var(--pink-ink); }
+
+.quick { display: flex; flex-direction: column; gap: 14px; }
+.amount { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--sub); }
+.amountBox {
+  display: flex; align-items: center; gap: 6px; height: 56px; border: 1px solid var(--line); border-radius: 16px; padding: 0 16px;
+  font-family: var(--num); font-weight: 800; font-size: 24px; color: var(--ink); max-width: 320px;
+}
+.amountBox:focus-within { border-color: var(--pink-strong); box-shadow: 0 0 0 3px var(--pink); }
+.amountBox input { flex: 1; border: 0; outline: none; background: transparent; font: inherit; }
+.cats { display: flex; gap: 8px; flex-wrap: wrap; }
+.cats button { height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 13.5px; color: var(--sub); }
+.cats .catOn { background: var(--pink); border-color: var(--pink-line); color: var(--pink-ink); font-weight: 600; }
+.quickRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.quickRow select { height: 42px; }
+.noteField { grid-column: span 2; }
+.quickFoot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; border-top: 1px dashed var(--line); padding-top: 14px; }
+.quickFoot > span { margin-right: auto; }
+
+.month { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.month button { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); display: flex; align-items: center; justify-content: center; }
+.total { font-size: 13.5px; color: var(--sub); }
+.total b { font-size: 17px; color: var(--ink); }
+.budget { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--sub); }
+.budget > div:first-child { display: flex; justify-content: space-between; }
+.breakdown { display: flex; flex-direction: column; gap: 8px; }
+.breakdown > div { display: grid; grid-template-columns: 56px 1fr 84px; align-items: center; gap: 10px; font-size: 13px; }
+.breakdown b { text-align: right; }
+
+.toggle { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--pink-ink); }
+.btnRow { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.btnRow:first-child { justify-content: flex-start; }
+.confirmBox { background: var(--pink); border: 1px solid var(--pink-line); border-radius: var(--r-inner); padding: 14px; display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; }
+
+.errText { font-size: 13px; color: var(--pink-ink); margin: 0; }
+.okText { font-size: 13px; color: var(--blue-ink); margin: 0; }
+.hintText { font-size: 12.5px; color: var(--muted); }
+.disclaimer { font-size: 12px; color: var(--muted); margin: 0; text-align: center; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .tabs { position: static; flex-direction: row; overflow-x: auto; }
+  .tabs button { flex: none; }
+  .noteField { grid-column: auto; }
+}

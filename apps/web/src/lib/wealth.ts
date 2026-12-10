@@ -43,3 +43,15 @@ const yuan2 = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximum
 export const fmtYuan = (n: number) => `¥${yuan.format(Math.round(n))}`;
 export const fmtYuan2 = (n: number) => `¥${yuan2.format(n)}`;
 export const fmtWan = (n: number) => `${(n / 10000).toFixed(n >= 1e6 ? 0 : 1)}万`;
+
+/** 是否还在用演示数据（演示数据的 id 都以 demo- 开头） */
+export function isDemoFinance(fin: AppState) {
+  return [...fin.assets, ...fin.loans, ...fin.creditAccounts, ...fin.insurancePolicies].some((x) => x.id.startsWith('demo-'));
+}
+
+/** 是否已经录入了足够算评分的数据（有收入，或有资产/贷款） */
+export function hasFinanceData(fin: AppState) {
+  const p = fin.profile;
+  const income = (p.monthlySalary || 0) + (p.monthlySideIncome || 0) + (p.childSupportMonthly || 0) + (p.annualBonus || 0);
+  return income > 0 || fin.assets.length > 0 || fin.loans.length > 0;
+}

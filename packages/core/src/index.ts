@@ -1,6 +1,7 @@
 export * from './types/finance.js';
 export * from './engine/financeEngine.js';
 export * from './engine/calendarEngine.js';
+export * from './engine/financeOps.js';
 export { createDemoState } from './data/demoSeed.js';
 
 export * from './workbench/dates.js';

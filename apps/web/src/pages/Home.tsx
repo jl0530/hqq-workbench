@@ -8,7 +8,7 @@ import { Icon } from '../components/Icon';
 import { Bar, Ring } from '../components/Ring';
 import { today, useStore } from '../store/useStore';
 import { HEAT, KIND_COLOR, MOOD_STYLE, TAG_TONE, greeting, longDate } from '../lib/ui';
-import { scoreLight, wealthDues, wealthOverview } from '../lib/wealth';
+import { hasFinanceData, scoreLight, wealthDues, wealthOverview } from '../lib/wealth';
 import css from './Home.module.css';
 
 const BAR_COLORS = ['var(--blue-strong)', 'var(--lilac-strong)', 'var(--pink-strong)', 'var(--yellow-strong)'];
@@ -181,10 +181,10 @@ export function Home() {
 
         <Link to="/wealth" className="card">
           <div className="card-head"><span className="card-title">财智提醒</span><span className="card-link">打开财智 ›</span></div>
-          <div className={css.row} style={{ gap: 14 }}>
+          {!hasFinanceData(fin) ? <div style={{ fontSize: 13, color: 'var(--sub)', lineHeight: 1.6 }}>还没有录入财务数据。<br />填好收入和资产后，这里会显示财商评分和还款提醒。</div> : <div className={css.row} style={{ gap: 14 }}>
             <Ring pct={metrics.iqScore} size={72} width={7} track="var(--yellow)" label={String(metrics.iqScore)} fontSize={21} ariaLabel={`财商评分 ${metrics.iqScore} 分`} />
             <div style={{ fontSize: 13, color: 'var(--sub)', lineHeight: 1.6 }}>财商评分 · {light.label}<br />应急金约可撑 {metrics.emergencyMonths.toFixed(1)} 个月</div>
-          </div>
+          </div>}
           {nextDue && (
             <div className={css.due}>{formatMonthDay(nextDue.date)} {nextDue.title} · {dueText(nextDue.date, t)}</div>
           )}

@@ -41,6 +41,22 @@ npm run build        # production build to apps/web/dist
 - **Styles:** CSS variables plus CSS Modules. The variables in `apps/web/src/styles/global.css` match the design canvas one to one.
 - **Tests:** Vitest. The finance formulas, calendar and workbench stats are all covered.
 
+## Finance data entry (财智录入)
+
+Open 财智 → 「录入我的数据」, or go to `/wealth/edit` directly. Sections:
+
+- **Basics:** 收入与现金, 日常记账
+- **Holdings and debts:** 资产, 黄金, 贷款, 信用卡/花呗
+- **Recurring costs:** 保单, 年度开支, 孩子课程
+- **Other:** 外币账户, 参数与备份
+
+How it behaves:
+
+- **Clearing demo data:** the first time, use 「清空演示，开始录入」 to remove the demo finance data. Workbench data such as the diary and plans is not affected.
+- **Expenses on credit accounts:** an expense paid with a credit card or Huabei is added to that account's amount owed. Editing or deleting the expense reverses it. This logic lives in `packages/core/src/engine/financeOps.ts` and has tests.
+- **Backups:** 参数与备份 exports a backup file named `hqq-backup-YYYYMMDD.json`, which contains all workbench and finance data. `.gitignore` excludes these files so personal data never gets committed. Restoring a backup overwrites the current data after you confirm.
+- **Confirmations:** delete and clear actions use an inline "tap again to confirm" button, never browser pop-ups.
+
 ## Demo data
 
 On first launch, demo data is generated relative to today's date. To start over, clear this site's data in the browser and reload.

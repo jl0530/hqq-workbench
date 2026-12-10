@@ -5,6 +5,7 @@ import {
   weekOf, ymOf, type DiaryEntry, type Mood, type Ym, type Ymd,
 } from '@hqq/core';
 import { Icon } from '../components/Icon';
+import { ConfirmButton } from '../components/Form';
 import { Bar } from '../components/Ring';
 import { today, useStore } from '../store/useStore';
 import { MOOD_STYLE } from '../lib/ui';
@@ -102,7 +103,6 @@ export default function Diary() {
   ).sort((a, b) => b[1] - a[1]).slice(0, 8);
 
   const remove = (e: DiaryEntry) => {
-    if (!window.confirm(`删除「${e.title}」这篇日记？删除后无法恢复。`)) return;
     deleteDiary(e.id);
     update((p) => { p.delete('id'); p.delete('edit'); });
   };
@@ -212,7 +212,7 @@ export default function Diary() {
                 <span className={css.readerDate}>{fullDate(selected.date)} · 已自动保存</span>
                 <div className={css.actions}>
                   <button className={css.iconBtn} aria-label="编辑这篇日记" onClick={() => openEdit(selected.id)}><Icon name="edit" size={18} /></button>
-                  <button className={css.iconBtn} aria-label="删除这篇日记" onClick={() => remove(selected)}><Icon name="trash" size={18} /></button>
+                  <ConfirmButton label="删除" confirmLabel="确认删除？" ariaLabel="删除这篇日记" onConfirm={() => remove(selected)} />
                   <button className="btn primary" onClick={openNew}>{todayEntry ? '写今天' : '写日记'}</button>
                 </div>
               </div>

@@ -6,6 +6,7 @@ import {
   type Goal, type GoalCategory, type TodoTag, type Ym, type Ymd,
 } from '@hqq/core';
 import { Icon } from '../components/Icon';
+import { ConfirmButton } from '../components/Form';
 import { Bar, Ring } from '../components/Ring';
 import { today, useStore } from '../store/useStore';
 import { TAG_TONE } from '../lib/ui';
@@ -151,10 +152,7 @@ export default function Plan() {
                           onClick={() => updateGoal(g.id, { current: Math.max(0, g.current - (g.unit === '%' ? 5 : 1)) })}>−</button>
                         <button className={css.small} aria-label={`${g.name} 增加`}
                           onClick={() => updateGoal(g.id, { current: g.current + (g.unit === '%' ? 5 : 1) })}>+</button>
-                        <button className={css.small} aria-label={`删除目标 ${g.name}`}
-                          onClick={() => { if (window.confirm(`确定删除目标「${g.name}」吗？`)) deleteGoal(g.id); }}>
-                          <Icon name="trash" size={15} />
-                        </button>
+                        <ConfirmButton label="删除" confirmLabel="确认？" ariaLabel={`删除目标 ${g.name}`} onConfirm={() => deleteGoal(g.id)} />
                       </div>
                     </div>
                   ))}

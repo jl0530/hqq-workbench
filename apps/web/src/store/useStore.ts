@@ -1,7 +1,16 @@
 import { create } from 'zustand';
 import {
   createDemoState,
+  createEmptyFinanceState,
   createWorkbenchSeed,
+  deleteExpense as opDeleteExpense,
+  removeItem,
+  saveExpense as opSaveExpense,
+  upsertItem,
+  type ExpenseRecord,
+  type FinListKey,
+  type MarketRates,
+  type UserProfile,
   toYmd,
   type AppState,
   type DiaryEntry,
@@ -40,8 +49,18 @@ interface Actions {
   setMonthKeyword: (ym: Ym, text: string) => void;
   // 财智
   togglePaid: (calendarKey: string) => void;
+  updateProfile: (patch: Partial<UserProfile>) => void;
+  updateMarket: (patch: Partial<MarketRates>) => void;
+  setIncludeSavingsPolicy: (on: boolean) => void;
+  upsertFin: <K extends FinListKey>(key: K, item: AppState[K][number]) => void;
+  removeFin: (key: FinListKey, id: string) => void;
+  saveExpense: (rec: ExpenseRecord) => void;
+  deleteExpense: (id: string) => void;
+  /** 'empty'：清空财智数据开始录入；'demo'：恢复演示数据 */
+  resetFinance: (to: 'empty' | 'demo') => void;
   // 数据
   resetDemo: () => Promise<void>;
+  importBackup: (data: { wb: WorkbenchState; fin: AppState }) => void;
 }
 
 export interface Store extends Actions {
@@ -54,6 +73,8 @@ type Set = (fn: (s: Store) => Partial<Store>) => void;
 
 /** 修改工作台数据的小工具 */
 const wbUpdate = (set: Set, fn: (wb: WorkbenchState) => Partial<WorkbenchState>) => set((s) => ({ wb: { ...s.wb, ...fn(s.wb) } }));
+
+const finUpdate = (set: Set, fn: (fin: AppState) => AppState) => set((s) => ({ fin: fn(s.fin) }));
 
 export const useStore = create<Store>((set, get) => ({
   ready: false,
@@ -104,6 +125,16 @@ export const useStore = create<Store>((set, get) => ({
       else paid[key] = true;
       return { fin: { ...s.fin, paidCalendarItems: paid } };
     }),
+
+  updateProfile: (patch) => finUpdate(set, (f) => ({ ...f, profile: { ...f.profile, ...patch } })),
+  updateMarket: (patch) => finUpdate(set, (f) => ({ ...f, market: { ...f.market, ...patch } })),
+  setIncludeSavingsPolicy: (on) => finUpdate(set, (f) => ({ ...f, settings: { ...f.settings, includeSavingsPolicyInAssets: on } })),
+  upsertFin: (key, item) => finUpdate(set, (f) => upsertItem(f, key, item)),
+  removeFin: (key, id) => finUpdate(set, (f) => removeItem(f, key, id)),
+  saveExpense: (rec) => finUpdate(set, (f) => opSaveExpense(f, rec)),
+  deleteExpense: (id) => finUpdate(set, (f) => opDeleteExpense(f, id)),
+  resetFinance: (to) => set(() => ({ fin: to === 'empty' ? createEmptyFinanceState() : createDemoState() })),
+  importBackup: (data) => set(() => ({ wb: data.wb, fin: data.fin })),
 
   resetDemo: async () => {
     await clearAll();
