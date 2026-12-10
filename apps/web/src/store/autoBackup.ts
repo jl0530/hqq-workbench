@@ -132,9 +132,9 @@ export async function runBackup(kind: 'auto' | 'manual'): Promise<boolean> {
   if (!dir || useBackup.getState().running) return false;
   useBackup.setState({ running: true });
   try {
-    const { wb, fin } = useStore.getState();
+    const { wb, fin, edu } = useStore.getState();
     const name = backupFileName(new Date(), kind === 'manual');
-    const content = backupJson(wb, fin);
+    const content = backupJson(wb, fin, edu);
     const fh = await dir.getFileHandle(name, { create: true });
     const w = await fh.createWritable();
     await w.write(content);

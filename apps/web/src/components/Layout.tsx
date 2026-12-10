@@ -12,7 +12,8 @@ export const NAV: { to: string; name: string; icon: IconName; gap?: boolean }[] 
   { to: '/plan', name: '月度计划', icon: 'plan' },
   { to: '/review', name: '月度总结', icon: 'review' },
   { to: '/calendar', name: '日历总览', icon: 'calendar' },
-  { to: '/wealth', name: '财智 WealthIQ', icon: 'wealth', gap: true },
+  { to: '/kids', name: '子女教育', icon: 'child', gap: true },
+  { to: '/wealth', name: '财智 WealthIQ', icon: 'wealth' },
   { to: '/settings', name: '设置', icon: 'settings' },
 ];
 

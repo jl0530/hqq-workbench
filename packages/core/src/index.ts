@@ -8,3 +8,6 @@ export * from './workbench/dates.js';
 export * from './workbench/types.js';
 export * from './workbench/stats.js';
 export { createEmptyWorkbench, createWorkbenchSeed } from './workbench/seed.js';
+export * from './education/types.js';
+export * from './education/stats.js';
+export * from './education/seed.js';

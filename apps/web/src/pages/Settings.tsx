@@ -135,6 +135,7 @@ function AutoBackupCard() {
 function ManualBackupCard() {
   const wb = useStore((s) => s.wb);
   const fin = useStore((s) => s.fin);
+  const edu = useStore((s) => s.edu);
   const importBackup = useStore((s) => s.importBackup);
   const [pending, setPending] = useState<BackupFile | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -155,7 +156,7 @@ function ManualBackupCard() {
       <div className="card-head"><span className="card-title">手动备份与恢复</span></div>
       <p className={css.desc}>导出的文件保存到浏览器的下载文件夹。恢复会覆盖现在的全部数据。</p>
       <div className={css.btnRow} style={{ justifyContent: 'flex-start' }}>
-        <button type="button" className="btn" onClick={() => { downloadBackup(wb, fin); setMsg({ ok: true, text: '备份文件已下载。' }); }}>导出备份</button>
+        <button type="button" className="btn" onClick={() => { downloadBackup(wb, fin, edu); setMsg({ ok: true, text: '备份文件已下载。' }); }}>导出备份</button>
         <label className="btn">
           从备份恢复…
           <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
@@ -166,7 +167,7 @@ function ManualBackupCard() {
           <div>这个备份导出于 <b>{new Date(pending.exportedAt).toLocaleString('zh-CN')}</b>，包含 {pending.wb.diary.length} 篇日记、{pending.fin.expenses.length} 笔记账。恢复后会<b>覆盖</b>现在的全部数据。</div>
           <div className={css.btnRow}>
             <button type="button" className="btn" onClick={() => setPending(null)}>取消</button>
-            <button type="button" className="btn primary" onClick={() => { importBackup({ wb: pending.wb, fin: pending.fin }); setPending(null); setMsg({ ok: true, text: '已恢复备份。' }); }}>确认恢复</button>
+            <button type="button" className="btn primary" onClick={() => { importBackup({ wb: pending.wb, fin: pending.fin, edu: pending.edu }); setPending(null); setMsg({ ok: true, text: '已恢复备份。' }); }}>确认恢复</button>
           </div>
         </div>
       )}
@@ -188,7 +189,7 @@ function DemoDataCard() {
     <section className="card">
       <div className="card-head"><span className="card-title">工作台数据</span></div>
       <p className={css.desc}>
-        {isDemo ? '现在显示的日记、学习打卡、计划、总结和日程都是演示用的示例。' : isEmpty ? '工作台是空的，可以开始记录了。' : '工作台里是你自己的数据。'}
+        {isDemo ? '现在显示的日记、学习打卡、计划、总结、日程和子女教育都是演示用的示例。' : isEmpty ? '工作台是空的，可以开始记录了。' : '工作台里是你自己的数据。'}
         清空后从零开始；财智的数据在「财智录入 → 参数与重置」里单独清空。
       </p>
       <p className={css.small}>操作前建议先点上面的「导出备份」留一份。</p>

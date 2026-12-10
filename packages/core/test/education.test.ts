@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import {
+  createEducationSeed, createEmptyEducation, dayProgress, eduStreak, eduWeek, readingStreak, scoreSummary,
+  starBalance, starsEarned, type EduState,
+} from '../src/index.js';
+
+const T = '2026-12-10';
+const NOW = new Date(2026, 11, 10);
+
+const log = (s: EduState, date: string, taskIds: string[]) => {
+  for (const id of taskIds) s.taskLogs.push({ id: `${date}-${id}`, date, taskId: id, stars: s.tasks.find((t) => t.id === id)!.stars });
+};
+
+describe('子女教育', () => {
+  it('空白数据带推荐打卡项和奖励，统计都能算', () => {
+    const s = createEmptyEducation();
+    expect(s.tasks.length).toBeGreaterThan(5);
+    expect(s.rewards.length).toBeGreaterThan(0);
+    expect(dayProgress(s, T)).toEqual({ done: 0, total: s.tasks.length, pct: 0 });
+    expect(starBalance(s)).toBe(0);
+    expect(eduStreak(s, T)).toBe(0);
+    expect(readingStreak(s, T)).toBe(0);
+    expect(scoreSummary(s, '数学').avg).toBeNull();
+    expect(eduWeek(s, T)).toHaveLength(7);
+  });
+
+  it('星星：按打卡时的星数累计，兑换扣减', () => {
+    const s = createEmptyEducation();
+    log(s, T, ['kt-hw', 'kt-read']); // 3 + 2
+    expect(starsEarned(s)).toBe(5);
+    s.tasks[0]!.stars = 10; // 之后改了星数，不影响已得的
+    expect(starsEarned(s)).toBe(5);
+    s.redemptions.push({ id: 'r', date: T, name: 'x', cost: 4 });
+    expect(starBalance(s)).toBe(1);
+  });
+
+  it('连续达标：完成 80% 以上算达标，今天未达标时从昨天数起', () => {
+    const s = createEmptyEducation();
+    const all = s.tasks.map((t) => t.id);
+    log(s, '2026-12-08', all);
+    log(s, '2026-12-09', all.slice(0, 8)); // 8/9 = 89%
+    log(s, T, all.slice(0, 2));
+    expect(eduStreak(s, T)).toBe(2);
+    log(s, T, all.slice(2));
+    expect(eduStreak(s, T)).toBe(3);
+  });
+
+  it('成绩趋势与平均', () => {
+    const s = createEducationSeed(NOW);
+    const m = scoreSummary(s, '数学');
+    expect(m.pcts).toEqual([92, 86, 94]);
+    expect(m.avg).toBe(91);
+    expect(m.trend).toBe(8);
+  });
+
+  it('演示数据随日期生成，今天有作业和部分打卡', () => {
+    const s = createEducationSeed(NOW);
+    expect(s.homework.filter((h) => h.date === T)).toHaveLength(3);
+    const p = dayProgress(s, T);
+    expect(p.done).toBe(4);
+    expect(readingStreak(s, T)).toBeGreaterThan(0);
+    expect(starBalance(s)).toBeGreaterThan(0);
+  });
+});

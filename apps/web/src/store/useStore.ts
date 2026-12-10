@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import {
   createDemoState,
+  createEducationSeed,
+  createEmptyEducation,
   createEmptyFinanceState,
   createEmptyWorkbench,
   createWorkbenchSeed,
@@ -15,6 +17,7 @@ import {
   toYmd,
   type AppState,
   type DiaryEntry,
+  type EduState,
   type Goal,
   type StudyItem,
   type StudyProject,
@@ -28,6 +31,7 @@ import { clearAll, loadKey, saveKey } from './db';
 
 const KEY_WB = 'workbench';
 const KEY_FIN = 'finance';
+const KEY_EDU = 'education';
 
 export const uid = (p = 'id') => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
@@ -70,17 +74,20 @@ interface Actions {
   deleteExpense: (id: string) => void;
   /** 'empty'：清空财智数据开始录入；'demo'：恢复演示数据 */
   resetFinance: (to: 'empty' | 'demo') => void;
+  // 子女教育
+  updateEdu: (fn: (e: EduState) => Partial<EduState>) => void;
   // 数据
-  /** 'empty'：清空工作台（日记、学习、计划、总结、日程）；'demo'：恢复演示数据 */
+  /** 'empty'：清空工作台（日记、学习、计划、总结、日程、子女教育）；'demo'：恢复演示数据 */
   resetWorkbench: (to: 'empty' | 'demo') => void;
   resetDemo: () => Promise<void>;
-  importBackup: (data: { wb: WorkbenchState; fin: AppState }) => void;
+  importBackup: (data: { wb: WorkbenchState; fin: AppState; edu?: EduState }) => void;
 }
 
 export interface Store extends Actions {
   ready: boolean;
   wb: WorkbenchState;
   fin: AppState;
+  edu: EduState;
 }
 
 type Set = (fn: (s: Store) => Partial<Store>) => void;
@@ -98,6 +105,7 @@ export const useStore = create<Store>((set, get) => ({
   ready: false,
   wb: createWorkbenchSeed(),
   fin: createDemoState(),
+  edu: createEducationSeed(),
 
   saveDiary: (entry) => {
     const id = entry.id ?? uid('dy');
@@ -166,26 +174,32 @@ export const useStore = create<Store>((set, get) => ({
   saveExpense: (rec) => finUpdate(set, (f) => opSaveExpense(f, rec)),
   deleteExpense: (id) => finUpdate(set, (f) => opDeleteExpense(f, id)),
   resetFinance: (to) => set(() => ({ fin: to === 'empty' ? createEmptyFinanceState() : createDemoState() })),
-  importBackup: (data) => set(() => ({ wb: data.wb, fin: data.fin })),
+  importBackup: (data) => set(() => ({ wb: data.wb, fin: data.fin, edu: data.edu ?? createEmptyEducation() })),
+  updateEdu: (fn) => set((s) => ({ edu: { ...s.edu, ...fn(s.edu) } })),
 
-  resetWorkbench: (to) => set(() => ({ wb: to === 'empty' ? createEmptyWorkbench() : createWorkbenchSeed() })),
+  resetWorkbench: (to) => set(() => (to === 'empty'
+    ? { wb: createEmptyWorkbench(), edu: createEmptyEducation() }
+    : { wb: createWorkbenchSeed(), edu: createEducationSeed() })),
   resetDemo: async () => {
     await clearAll();
-    set(() => ({ wb: createWorkbenchSeed(), fin: createDemoState() }));
+    set(() => ({ wb: createWorkbenchSeed(), fin: createDemoState(), edu: createEducationSeed() }));
   },
 }));
 
 /** 启动时从本地数据库读取；之后每次变化自动保存 */
 export async function hydrate() {
-  const [wb, fin] = await Promise.all([loadKey<WorkbenchState>(KEY_WB), loadKey<AppState>(KEY_FIN)]);
-  useStore.setState((s) => ({ ready: true, wb: wb ?? s.wb, fin: fin ?? s.fin }));
+  const [wb, fin, edu] = await Promise.all([loadKey<WorkbenchState>(KEY_WB), loadKey<AppState>(KEY_FIN), loadKey<EduState>(KEY_EDU)]);
+  // 已有工作台数据但还没有教育数据（老用户升级）时：工作台若是演示数据就给演示，否则给空白
+  const eduInit = edu ?? (wb && !wb.diary.some((d) => d.id === 'dy-1') ? createEmptyEducation() : undefined);
+  useStore.setState((s) => ({ ready: true, wb: wb ?? s.wb, fin: fin ?? s.fin, edu: eduInit ?? s.edu }));
   let timer: number | undefined;
   useStore.subscribe((s, prev) => {
-    if (s.wb === prev.wb && s.fin === prev.fin) return;
+    if (s.wb === prev.wb && s.fin === prev.fin && s.edu === prev.edu) return;
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
       void saveKey(KEY_WB, s.wb);
       void saveKey(KEY_FIN, s.fin);
+      void saveKey(KEY_EDU, s.edu);
     }, 300);
   });
 }

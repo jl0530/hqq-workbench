@@ -1,4 +1,4 @@
-import type { AppState, WorkbenchState } from '@hqq/core';
+import type { AppState, EduState, WorkbenchState } from '@hqq/core';
 
 /** 备份文件格式。文件名以 hqq-backup- 开头，已在 .gitignore 里排除，避免误提交个人数据。 */
 export interface BackupFile {
@@ -7,10 +7,12 @@ export interface BackupFile {
   exportedAt: string;
   wb: WorkbenchState;
   fin: AppState;
+  /** 子女教育；较早的备份里没有 */
+  edu?: EduState;
 }
 
-export function backupJson(wb: WorkbenchState, fin: AppState) {
-  const data: BackupFile = { app: 'hqq-workbench', version: 1, exportedAt: new Date().toISOString(), wb, fin };
+export function backupJson(wb: WorkbenchState, fin: AppState, edu?: EduState) {
+  const data: BackupFile = { app: 'hqq-workbench', version: 1, exportedAt: new Date().toISOString(), wb, fin, edu };
   return JSON.stringify(data, null, 2);
 }
 
@@ -22,8 +24,8 @@ export function backupFileName(d = new Date(), withTime = false) {
   return `hqq-backup-${day}${withTime ? `-${p2(d.getHours())}${p2(d.getMinutes())}` : ''}.json`;
 }
 
-export function downloadBackup(wb: WorkbenchState, fin: AppState) {
-  const blob = new Blob([backupJson(wb, fin)], { type: 'application/json' });
+export function downloadBackup(wb: WorkbenchState, fin: AppState, edu?: EduState) {
+  const blob = new Blob([backupJson(wb, fin, edu)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = backupFileName();
@@ -49,6 +51,10 @@ export async function readBackup(file: File): Promise<BackupFile> {
   if (!isObj(wb) || !WB_LISTS.every((k) => Array.isArray(wb[k]))) throw new Error('备份里的工作台数据不完整');
   if (!isObj(fin) || !isObj(fin.profile) || !isObj(fin.market) || !FIN_LISTS.every((k) => Array.isArray(fin[k]))) {
     throw new Error('备份里的财智数据不完整');
+  }
+  const { edu } = data;
+  if (edu !== undefined && (!isObj(edu) || !isObj(edu.child) || !Array.isArray(edu.tasks) || !Array.isArray(edu.taskLogs))) {
+    throw new Error('备份里的子女教育数据不完整');
   }
   return data as unknown as BackupFile;
 }
