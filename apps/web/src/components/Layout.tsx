@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
+import { PwaToast } from './PwaToast';
 import { Icon, type IconName } from './Icon';
 import css from './Layout.module.css';
 
@@ -31,13 +33,40 @@ export function Layout() {
             </div>
           ))}
         </nav>
-        <p className={css.foot}>数据只保存在本机浏览器</p>
+        <div className={css.foot}>
+          <InstallButton />
+          <p>数据只保存在本机浏览器</p>
+        </div>
       </aside>
       <main className={css.main}>
         <div className={css.inner}>
           <Outlet />
         </div>
       </main>
+      <PwaToast />
     </div>
+  );
+}
+
+interface InstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+/** 浏览器允许安装时（Chrome / Edge），在侧栏显示「安装到桌面」 */
+function InstallButton() {
+  const [evt, setEvt] = useState<InstallPromptEvent | null>(null);
+  useEffect(() => {
+    const onPrompt = (e: Event) => { e.preventDefault(); setEvt(e as InstallPromptEvent); };
+    const onInstalled = () => setEvt(null);
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => { window.removeEventListener('beforeinstallprompt', onPrompt); window.removeEventListener('appinstalled', onInstalled); };
+  }, []);
+  if (!evt) return null;
+  return (
+    <button type="button" className={`btn ${css.install}`} onClick={async () => { await evt.prompt(); await evt.userChoice; setEvt(null); }}>
+      安装到桌面
+    </button>
   );
 }
