@@ -87,58 +87,6 @@ export function Home() {
         </div>
       </header>
 
-      {/* ---------- 信息栏：每格一个关键数字 ---------- */}
-      <nav className={css.kpis} aria-label="今日概览">
-        <Link to="/plan" className={`${css.kpi} ${css.kYellow}`}>
-          <span>今日进度</span>
-          <b className="num">{dayPct}%</b>
-          <Bar pct={dayPct} color="var(--yellow-strong)" />
-          <small>待办 {todos.filter((x) => x.done).length}/{todos.length} · 日记{wroteToday ? '已写' : '未写'}</small>
-        </Link>
-        <Link to="/study" className={`${css.kpi} ${css.kBlue}`}>
-          <span>学习连续</span>
-          <b className="num">{streak}<em> 天</em></b>
-          <div className={css.heat} aria-hidden="true">{heat.map((c, i) => <i key={i} style={{ background: c }} />)}</div>
-          <small>最长 {longestStreak(wb)} 天 · 近 7 天 {(weekMinutes / 60).toFixed(1)}h</small>
-        </Link>
-        <Link to="/plan" className={css.kpi}>
-          <span>{m}月计划</span>
-          <b className="num" style={{ color: 'var(--yellow-ink)' }}>{progress.pct}%</b>
-          <Bar pct={progress.pct} color="var(--yellow-strong)" />
-          <small>{progress.done} / {progress.total} 个目标完成</small>
-        </Link>
-        <Link to="/diary" className={`${css.kpi} ${css.kPink}`}>
-          <span>{m}月日记</span>
-          <b className="num">{monthDiary.length}<em> 篇</em></b>
-          <small>{wroteToday ? '今天已经写了' : '今天还没写'}</small>
-        </Link>
-        <Link to="/kids" className={`${css.kpi} ${css.kGreen}`}>
-          <span>{edu.child.nickname}今日打卡</span>
-          <b className="num">{kp.done}<em> / {kp.total}</em></b>
-          <Bar pct={kp.pct} color="#8FC4AC" />
-          <small>今天 +{starsOn(edu, t)} ★ · 共 {starBalance(edu)} ★</small>
-        </Link>
-        <Link to={`/review?m=${prev}`} className={`${css.kpi} ${css.kLilac}`}>
-          <span>{pm}月总结</span>
-          <b className="num">{prevProgress.pct}%</b>
-          <small>日记 {diaryInMonth(wb, prev).length} 篇 · 目标 {prevProgress.done}/{prevProgress.total}</small>
-        </Link>
-        <Link to="/wealth" className={css.kpi}>
-          <span>财商评分</span>
-          {hasFin
-            ? <b className="num" style={{ color: light.color }}>{metrics.iqScore}<em> · {light.label}</em></b>
-            : <b className={css.kEmpty}>未录入</b>}
-          <small>{hasFin ? `应急金可撑 ${metrics.emergencyMonths.toFixed(1)} 个月` : '去财智录入数据'}</small>
-        </Link>
-        <Link to="/calendar" className={`${css.kpi} ${nextDue && dueDays(nextDue.date, t) <= 7 ? css.kPink : ''}`}>
-          <span>下一笔还款</span>
-          {nextDue
-            ? <b className="num">{dueDays(nextDue.date, t) === 0 ? '今天' : <>{dueDays(nextDue.date, t)}<em> 天后</em></>}</b>
-            : <b className={css.kEmpty}>本月无</b>}
-          <small title={nextDue?.title}>{nextDue ? `${formatMonthDay(nextDue.date)} ${nextDue.title}` : '本月账单都处理好了'}</small>
-        </Link>
-      </nav>
-
       {/* ---------- 主区域 ---------- */}
       <div className={css.grid}>
         <section className="card">
@@ -232,6 +180,58 @@ export function Home() {
           )}
         </section>
       </div>
+
+      {/* ---------- 信息栏（页面下方）：每格一个关键数字 ---------- */}
+      <nav className={css.kpis} aria-label="今日概览">
+        <Link to="/plan" className={`${css.kpi} ${css.kYellow}`}>
+          <span>今日进度</span>
+          <b className="num">{dayPct}%</b>
+          <Bar pct={dayPct} color="var(--yellow-strong)" />
+          <small>待办 {todos.filter((x) => x.done).length}/{todos.length} · 日记{wroteToday ? '已写' : '未写'}</small>
+        </Link>
+        <Link to="/study" className={`${css.kpi} ${css.kBlue}`}>
+          <span>学习连续</span>
+          <b className="num">{streak}<em> 天</em></b>
+          <div className={css.heat} aria-hidden="true">{heat.map((c, i) => <i key={i} style={{ background: c }} />)}</div>
+          <small>最长 {longestStreak(wb)} 天 · 近 7 天 {(weekMinutes / 60).toFixed(1)}h</small>
+        </Link>
+        <Link to="/plan" className={css.kpi}>
+          <span>{m}月计划</span>
+          <b className="num" style={{ color: 'var(--yellow-ink)' }}>{progress.pct}%</b>
+          <Bar pct={progress.pct} color="var(--yellow-strong)" />
+          <small>{progress.done} / {progress.total} 个目标完成</small>
+        </Link>
+        <Link to="/diary" className={`${css.kpi} ${css.kPink}`}>
+          <span>{m}月日记</span>
+          <b className="num">{monthDiary.length}<em> 篇</em></b>
+          <small>{wroteToday ? '今天已经写了' : '今天还没写'}</small>
+        </Link>
+        <Link to="/kids" className={`${css.kpi} ${css.kGreen}`}>
+          <span>{edu.child.nickname}今日打卡</span>
+          <b className="num">{kp.done}<em> / {kp.total}</em></b>
+          <Bar pct={kp.pct} color="#8FC4AC" />
+          <small>今天 +{starsOn(edu, t)} ★ · 共 {starBalance(edu)} ★</small>
+        </Link>
+        <Link to={`/review?m=${prev}`} className={`${css.kpi} ${css.kLilac}`}>
+          <span>{pm}月总结</span>
+          <b className="num">{prevProgress.pct}%</b>
+          <small>日记 {diaryInMonth(wb, prev).length} 篇 · 目标 {prevProgress.done}/{prevProgress.total}</small>
+        </Link>
+        <Link to="/wealth" className={css.kpi}>
+          <span>财商评分</span>
+          {hasFin
+            ? <b className="num" style={{ color: light.color }}>{metrics.iqScore}<em> · {light.label}</em></b>
+            : <b className={css.kEmpty}>未录入</b>}
+          <small>{hasFin ? `应急金可撑 ${metrics.emergencyMonths.toFixed(1)} 个月` : '去财智录入数据'}</small>
+        </Link>
+        <Link to="/calendar" className={`${css.kpi} ${nextDue && dueDays(nextDue.date, t) <= 7 ? css.kPink : ''}`}>
+          <span>下一笔还款</span>
+          {nextDue
+            ? <b className="num">{dueDays(nextDue.date, t) === 0 ? '今天' : <>{dueDays(nextDue.date, t)}<em> 天后</em></>}</b>
+            : <b className={css.kEmpty}>本月无</b>}
+          <small title={nextDue?.title}>{nextDue ? `${formatMonthDay(nextDue.date)} ${nextDue.title}` : '本月账单都处理好了'}</small>
+        </Link>
+      </nav>
     </>
   );
 }
