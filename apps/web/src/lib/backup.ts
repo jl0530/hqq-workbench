@@ -9,14 +9,24 @@ export interface BackupFile {
   fin: AppState;
 }
 
-export function downloadBackup(wb: WorkbenchState, fin: AppState) {
+export function backupJson(wb: WorkbenchState, fin: AppState) {
   const data: BackupFile = { app: 'hqq-workbench', version: 1, exportedAt: new Date().toISOString(), wb, fin };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const d = new Date();
-  const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  return JSON.stringify(data, null, 2);
+}
+
+const p2 = (n: number) => String(n).padStart(2, '0');
+
+/** hqq-backup-20261210.json；withTime 时为 hqq-backup-20261210-1430.json */
+export function backupFileName(d = new Date(), withTime = false) {
+  const day = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`;
+  return `hqq-backup-${day}${withTime ? `-${p2(d.getHours())}${p2(d.getMinutes())}` : ''}.json`;
+}
+
+export function downloadBackup(wb: WorkbenchState, fin: AppState) {
+  const blob = new Blob([backupJson(wb, fin)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `hqq-backup-${stamp}.json`;
+  a.download = backupFileName();
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

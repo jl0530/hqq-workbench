@@ -1,0 +1,200 @@
+import { useEffect, useState } from 'react';
+import { Icon } from '../components/Icon';
+import { downloadBackup, readBackup, type BackupFile } from '../lib/backup';
+import {
+  grantPermission, nextDueAt, pickFolder, requestPersistentStorage, runBackup, setEnabled, setIntervalDays,
+  supportsFolderBackup, useBackup,
+} from '../store/autoBackup';
+import { useStore } from '../store/useStore';
+import css from './Settings.module.css';
+
+const fmtTime = (iso?: string | number) =>
+  iso ? new Date(iso).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+
+export default function Settings() {
+  return (
+    <>
+      <header className="page-head">
+        <div>
+          <div className="page-sub">红旗工作台 · HQQ Workbench</div>
+          <h1 className="page-title">设置</h1>
+        </div>
+      </header>
+      <div className={css.cols}>
+        <AutoBackupCard />
+        <div className={css.side}>
+          <ManualBackupCard />
+          <StorageCard />
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ---------- 自动备份 ---------- */
+
+function AutoBackupCard() {
+  const { settings, folder, folderName, running } = useBackup();
+  const [busy, setBusy] = useState(false);
+  const [flash, setFlash] = useState('');
+  const supported = supportsFolderBackup();
+  const due = nextDueAt(settings);
+
+  const act = async (fn: () => Promise<boolean>, okText: string) => {
+    setBusy(true);
+    setFlash('');
+    const ok = await fn();
+    setBusy(false);
+    if (ok) setFlash(okText);
+  };
+
+  return (
+    <section className="card">
+      <div className="card-head">
+        <span className="card-title">自动备份</span>
+        <label className={css.switch}>
+          <input type="checkbox" role="switch" checked={settings.enabled} onChange={(e) => void setEnabled(e.target.checked)} />
+          <span aria-hidden="true" />
+          {settings.enabled ? '已开启' : '已关闭'}
+        </label>
+      </div>
+      <p className={css.desc}>
+        按设定的周期，把工作台和财智的全部数据保存成一个备份文件，放到你选择的文件夹里。
+        建议选网盘同步的文件夹（如 OneDrive、坚果云），这样电脑出问题也不会丢。
+      </p>
+
+      {!supported ? (
+        <div className={css.warn}>
+          当前浏览器不支持写入指定文件夹。请用 Chrome 或 Edge 打开（安装到桌面后的窗口也可以），或者使用右侧的「导出备份」手动保存。
+        </div>
+      ) : (
+        <>
+          <div className={css.step}>
+            <span className={`num ${css.stepNo}`}>1</span>
+            <div className={css.stepBody}>
+              <div className={css.stepTitle}>备份文件存放位置</div>
+              {folder === 'none' && <div className={css.stepHint}>还没有选择。选好后会立即做第一次备份。</div>}
+              {folder !== 'none' && (
+                <div className={css.folder}>
+                  <Icon name="folder" size={18} />
+                  <b>{folderName}</b>
+                  {folder === 'granted' && <span className="pill tone-blue">可以写入</span>}
+                  {folder === 'needs-permission' && <span className="pill tone-yellow">需要重新允许访问</span>}
+                </div>
+              )}
+              <p className={css.small}>出于安全原因，浏览器只显示文件夹名称，不显示完整路径。</p>
+              <div className={css.btnRow}>
+                <button type="button" className={`btn ${folder === 'none' ? 'primary' : ''}`} disabled={busy} onClick={() => void act(pickFolder, '已选好文件夹，并完成第一次备份。')}>
+                  {folder === 'none' ? '选择文件夹…' : '更换文件夹…'}
+                </button>
+                {folder === 'needs-permission' && (
+                  <button type="button" className="btn primary" disabled={busy} onClick={() => void act(grantPermission, '已重新允许访问。')}>允许访问</button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className={css.step}>
+            <span className={`num ${css.stepNo}`}>2</span>
+            <div className={css.stepBody}>
+              <div className={css.stepTitle} id="interval-label">备份周期</div>
+              <div className={css.days} role="radiogroup" aria-labelledby="interval-label">
+                {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+                  <button key={d} type="button" role="radio" aria-checked={settings.intervalDays === d}
+                    className={settings.intervalDays === d ? css.dayOn : undefined} onClick={() => void setIntervalDays(d)}>
+                    {d === 1 ? '每天' : `${d} 天`}
+                  </button>
+                ))}
+              </div>
+              <p className={css.small}>同一天的自动备份会覆盖成一个文件，文件名如 hqq-backup-20261210.json；旧文件不会被删除。</p>
+            </div>
+          </div>
+
+          <div className={css.status} role="status">
+            <div><span>上次备份</span><b>{settings.lastSuccessAt ? `${fmtTime(settings.lastSuccessAt)} · ${settings.lastFile}` : '还没有'}</b></div>
+            <div><span>下次备份</span><b>{!settings.enabled ? '自动备份已关闭' : folder !== 'granted' ? '选好文件夹并允许访问后开始' : due <= Date.now() ? '马上' : fmtTime(due)}</b></div>
+            {settings.lastError && <div className={css.error}><span>上次失败</span><b>{fmtTime(settings.lastErrorAt)} · {settings.lastError}</b></div>}
+          </div>
+
+          <div className={css.btnRow}>
+            {flash && <span className={css.ok}>{flash}</span>}
+            <button type="button" className="btn" disabled={folder !== 'granted' || running || busy}
+              onClick={() => void act(() => runBackup('manual'), '已备份到文件夹。')}>{running ? '正在备份…' : '立即备份一次'}</button>
+          </div>
+          <p className={css.small}>应用打开时会按周期自动备份（每 30 分钟检查一次）。关闭应用期间不会备份，下次打开时补上。</p>
+        </>
+      )}
+    </section>
+  );
+}
+
+/* ---------- 手动备份与恢复 ---------- */
+
+function ManualBackupCard() {
+  const wb = useStore((s) => s.wb);
+  const fin = useStore((s) => s.fin);
+  const importBackup = useStore((s) => s.importBackup);
+  const [pending, setPending] = useState<BackupFile | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const onFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      setPending(await readBackup(file));
+      setMsg(null);
+    } catch (e) {
+      setPending(null);
+      setMsg({ ok: false, text: e instanceof Error ? e.message : '读取失败' });
+    }
+  };
+
+  return (
+    <section className="card">
+      <div className="card-head"><span className="card-title">手动备份与恢复</span></div>
+      <p className={css.desc}>导出的文件保存到浏览器的下载文件夹。恢复会覆盖现在的全部数据。</p>
+      <div className={css.btnRow} style={{ justifyContent: 'flex-start' }}>
+        <button type="button" className="btn" onClick={() => { downloadBackup(wb, fin); setMsg({ ok: true, text: '备份文件已下载。' }); }}>导出备份</button>
+        <label className="btn">
+          从备份恢复…
+          <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
+        </label>
+      </div>
+      {pending && (
+        <div className={css.confirm} role="alert">
+          <div>这个备份导出于 <b>{new Date(pending.exportedAt).toLocaleString('zh-CN')}</b>，包含 {pending.wb.diary.length} 篇日记、{pending.fin.expenses.length} 笔记账。恢复后会<b>覆盖</b>现在的全部数据。</div>
+          <div className={css.btnRow}>
+            <button type="button" className="btn" onClick={() => setPending(null)}>取消</button>
+            <button type="button" className="btn primary" onClick={() => { importBackup({ wb: pending.wb, fin: pending.fin }); setPending(null); setMsg({ ok: true, text: '已恢复备份。' }); }}>确认恢复</button>
+          </div>
+        </div>
+      )}
+      {msg && <p className={msg.ok ? css.ok : css.errText} role="status">{msg.text}</p>}
+    </section>
+  );
+}
+
+/* ---------- 本机存储 ---------- */
+
+function StorageCard() {
+  const [persisted, setPersisted] = useState<boolean | null>(null);
+  const [usage, setUsage] = useState<string>('');
+  useEffect(() => {
+    void navigator.storage?.persisted?.().then(setPersisted);
+    void navigator.storage?.estimate?.().then((e) => { if (e.usage != null) setUsage(`${(e.usage / 1024 / 1024).toFixed(1)} MB`); });
+  }, []);
+  return (
+    <section className="card">
+      <div className="card-head"><span className="card-title">本机存储</span></div>
+      <div className={css.status}>
+        <div><span>防清理保护</span><b>{persisted == null ? '浏览器不支持' : persisted ? '已开启' : '未开启'}</b></div>
+        {usage && <div><span>已用空间</span><b className="num">{usage}</b></div>}
+      </div>
+      <p className={css.small}>开启后，浏览器在磁盘紧张时不会自动清理本应用的数据。安装到桌面后通常会直接批准。</p>
+      {persisted === false && (
+        <div className={css.btnRow} style={{ justifyContent: 'flex-start' }}>
+          <button type="button" className="btn" onClick={() => void requestPersistentStorage().then((v) => setPersisted(Boolean(v)))}>开启防清理保护</button>
+        </div>
+      )}
+    </section>
+  );
+}

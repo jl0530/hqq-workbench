@@ -8,6 +8,7 @@ import './styles/global.css';
 import { Layout } from './components/Layout';
 import { Home } from './pages/Home';
 import { hydrate } from './store/useStore';
+import { requestPersistentStorage, startAutoBackup } from './store/autoBackup';
 
 const Diary = lazy(() => import('./pages/Diary'));
 const Study = lazy(() => import('./pages/Study'));
@@ -16,6 +17,7 @@ const Review = lazy(() => import('./pages/Review'));
 const Calendar = lazy(() => import('./pages/Calendar'));
 const Wealth = lazy(() => import('./pages/Wealth'));
 const FinanceEdit = lazy(() => import('./pages/FinanceEdit'));
+const Settings = lazy(() => import('./pages/Settings'));
 
 const wrap = (el: React.ReactNode) => <Suspense fallback={null}>{el}</Suspense>;
 
@@ -32,12 +34,16 @@ const router = createBrowserRouter([
       { path: 'calendar', element: wrap(<Calendar />) },
       { path: 'wealth', element: wrap(<Wealth />) },
       { path: 'wealth/edit', element: wrap(<FinanceEdit />) },
+      { path: 'settings', element: wrap(<Settings />) },
       { path: '*', element: <Home /> },
     ],
   },
 ]);
 
 void hydrate().finally(() => {
+  // 数据读好之后再启动自动备份，保证备份的是真实数据而不是初始演示数据
+  void startAutoBackup();
+  void requestPersistentStorage();
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <RouterProvider router={router} />

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useBackup } from '../store/autoBackup';
 import { PwaToast } from './PwaToast';
 import { Icon, type IconName } from './Icon';
 import css from './Layout.module.css';
@@ -12,6 +13,7 @@ export const NAV: { to: string; name: string; icon: IconName; gap?: boolean }[] 
   { to: '/review', name: '月度总结', icon: 'review' },
   { to: '/calendar', name: '日历总览', icon: 'calendar' },
   { to: '/wealth', name: '财智 WealthIQ', icon: 'wealth', gap: true },
+  { to: '/settings', name: '设置', icon: 'settings' },
 ];
 
 export function Layout() {
@@ -40,6 +42,7 @@ export function Layout() {
       </aside>
       <main className={css.main}>
         <div className={css.inner}>
+          <BackupNotice />
           <Outlet />
         </div>
       </main>
@@ -68,5 +71,23 @@ function InstallButton() {
     <button type="button" className={`btn ${css.install}`} onClick={async () => { await evt.prompt(); await evt.userChoice; setEvt(null); }}>
       安装到桌面
     </button>
+  );
+}
+
+/** 自动备份需要用户处理时，在页面顶部提示（设置页本身不提示） */
+function BackupNotice() {
+  const { settings, folder } = useBackup();
+  const { pathname } = useLocation();
+  const [hidden, setHidden] = useState(false);
+  if (hidden || pathname === '/settings' || !settings.enabled || folder === 'unsupported' || folder === 'granted') return null;
+  const text = folder === 'none'
+    ? '自动备份已开启，但还没有选择备份文件夹。'
+    : '浏览器需要你重新允许访问备份文件夹，自动备份才能继续。';
+  return (
+    <div className={css.notice} role="status">
+      <span>{text}</span>
+      <Link to="/settings" className="btn primary">{folder === 'none' ? '去选择文件夹' : '去允许访问'}</Link>
+      <button type="button" className={css.noticeClose} aria-label="暂时关闭提示" onClick={() => setHidden(true)}><Icon name="close" size={16} /></button>
+    </div>
   );
 }

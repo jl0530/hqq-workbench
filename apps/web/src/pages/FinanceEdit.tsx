@@ -9,7 +9,6 @@ import { Bar } from '../components/Ring';
 import { ConfirmButton, ItemForm } from '../components/Form';
 import { MARKET_FIELDS, PROFILE_FIELDS, SECTIONS, type Section } from '../lib/finSchema';
 import { fmtYuan, fmtYuan2, hasFinanceData, isDemoFinance, wealthOverview } from '../lib/wealth';
-import { downloadBackup, readBackup, type BackupFile } from '../lib/backup';
 import { today, uid, useStore } from '../store/useStore';
 import css from './FinanceEdit.module.css';
 
@@ -19,7 +18,7 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'income', label: '收入与现金' },
   { key: 'expense', label: '日常记账' },
   ...SECTIONS.map((s) => ({ key: s.key as TabKey, label: s.title })),
-  { key: 'settings', label: '参数与备份' },
+  { key: 'settings', label: '参数与重置' },
 ];
 
 
@@ -330,26 +329,9 @@ function ExpensePanel() {
 
 function SettingsPanel() {
   const fin = useStore((s) => s.fin);
-  const wb = useStore((s) => s.wb);
   const updateMarket = useStore((s) => s.updateMarket);
   const setIncludeSavingsPolicy = useStore((s) => s.setIncludeSavingsPolicy);
   const resetFinance = useStore((s) => s.resetFinance);
-  const importBackup = useStore((s) => s.importBackup);
-  const [pending, setPending] = useState<BackupFile | null>(null);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-
-  const onFile = async (file: File | undefined) => {
-    if (!file) return;
-    try {
-      const data = await readBackup(file);
-      setPending(data);
-      setMsg(null);
-    } catch (e) {
-      setPending(null);
-      setMsg({ ok: false, text: e instanceof Error ? e.message : '读取失败' });
-    }
-  };
-
   return (
     <>
       <section className="card">
@@ -363,25 +345,8 @@ function SettingsPanel() {
       </section>
 
       <section className="card">
-        <div className="card-head"><span className="card-title">备份与恢复</span></div>
-        <p className={css.desc}>数据只在这台电脑的浏览器里，清理浏览器数据会丢失。建议定期导出备份文件，妥善保存，不要发给别人。</p>
-        <div className={css.btnRow}>
-          <button type="button" className="btn primary" onClick={() => { downloadBackup(wb, fin); setMsg({ ok: true, text: '备份文件已下载（含工作台和财智全部数据）。' }); }}>导出备份</button>
-          <label className="btn">
-            选择备份文件恢复…
-            <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
-          </label>
-        </div>
-        {pending && (
-          <div className={css.confirmBox} role="alert">
-            <div>这个备份导出于 <b>{new Date(pending.exportedAt).toLocaleString('zh-CN')}</b>，包含 {pending.wb.diary.length} 篇日记、{pending.fin.expenses.length} 笔记账。恢复后会<b>覆盖</b>现在的全部数据。</div>
-            <div className={css.btnRow}>
-              <button type="button" className="btn" onClick={() => setPending(null)}>取消</button>
-              <button type="button" className="btn primary" onClick={() => { importBackup({ wb: pending.wb, fin: pending.fin }); setPending(null); setMsg({ ok: true, text: '已恢复备份。' }); }}>确认恢复</button>
-            </div>
-          </div>
-        )}
-        {msg && <p className={msg.ok ? css.okText : css.errText} role="status">{msg.text}</p>}
+        <div className="card-head"><span className="card-title">备份与恢复</span><Link to="/settings" className="card-link">去设置 ›</Link></div>
+        <p className={css.desc}>自动备份、手动导出和从备份恢复都在「设置」页。</p>
       </section>
 
       <section className="card">
