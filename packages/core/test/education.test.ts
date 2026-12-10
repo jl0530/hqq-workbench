@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  createEducationSeed, createEmptyEducation, dayItems, createEmptyWorkbench, dayProgress, eduDayItems, eduStreak, eduWeek, readingStreak, scoreSummary,
+  createEducationSeed, createEmptyEducation, dayItems, createEmptyWorkbench, dayProgress, eduDayItems, eduMonthSummary, eduStreak, eduWeek, readingStreak, scoreSummary,
   starBalance, starsEarned, type EduState,
 } from '../src/index.js';
 
@@ -70,5 +70,18 @@ describe('子女教育', () => {
     expect(eduDayItems(createEmptyEducation(), T)).toEqual([]);
     const all = dayItems(createEmptyWorkbench(), T, [], (d) => eduDayItems(s, d));
     expect(all.filter((x) => x.kind === 'kids')).toHaveLength(2);
+  });
+
+  it('月度汇总：只统计到今天，空月份标记为空', () => {
+    const s = createEducationSeed(NOW);
+    const m = eduMonthSummary(s, '2026-12', T);
+    expect(m.days).toBe(10);
+    expect(m.homework).toEqual({ total: 5, done: 3, checked: 2 });
+    expect(m.checkin.starsIn).toBeGreaterThan(0);
+    expect(m.checkin.goodDays).toBeLessThanOrEqual(10);
+    expect(m.scores.every((x) => x.date.startsWith('2026-12'))).toBe(true);
+    expect(m.checkin.perTask[0]!.pct).toBeGreaterThanOrEqual(m.checkin.perTask.at(-1)!.pct);
+    expect(eduMonthSummary(s, '2026-06', T).empty).toBe(true);
+    expect(eduMonthSummary(createEmptyEducation(), '2026-12', T).empty).toBe(true);
   });
 });

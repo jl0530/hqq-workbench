@@ -10,6 +10,7 @@ import { today, useStore } from '../store/useStore';
 import { MOOD_STYLE } from '../lib/ui';
 import { fmtYuan, wealthMonth } from '../lib/wealth';
 import css from './Review.module.css';
+import { KidsReviewCard, useKidsMonth } from './KidsReviewCard';
 
 const CAT_TONE: Record<GoalCategory, Tone> = { 健康: 'blue', 学习: 'lilac', 财务: 'pink', 生活: 'yellow' };
 const EMPTY_DAY = '#FBF8F7';
@@ -70,6 +71,7 @@ export default function Review() {
     : { label: '固定支出 · 财智', big: fmtYuan(fixed.grandTotal), sub: ' 还款与保单' };
 
   const review = wb.reviews.find((r) => r.month === ym);
+  const kids = useKidsMonth(ym);
 
   const headline = diary.length + studyDays + progress.total === 0
     ? `${m}月还没有留下记录`
@@ -79,6 +81,7 @@ export default function Review() {
     const text = [
       `${formatYm(ym)} 月度总结`,
       `日记 ${diary.length} 篇 · 学习打卡 ${studyDays} 天（${studyHours} 小时）· 目标完成 ${progress.done}/${progress.total}`,
+      kids.sum.empty ? '' : `${kids.edu.child.nickname}：打卡达标 ${kids.sum.checkin.goodDays} 天 · 作业完成 ${kids.sum.homework.done}/${kids.sum.homework.total} · 阅读 ${kids.sum.reading.days} 天（${kids.sum.reading.minutes} 分钟）· 得星星 ${kids.sum.checkin.starsIn} 颗`,
       top ? `最常见的心情：${MOOD_LABEL[top]}` : '',
       review ? `\n做得好的：\n${review.good}\n\n可以更好的：\n${review.improve}\n\n下个月最想做的：\n${review.next}` : '',
       review?.keywords.length ? `\n关键词：${review.keywords.join('、')}` : '',
@@ -124,6 +127,10 @@ export default function Review() {
           <Link to="/plan" className={css.tile}>
             <div>目标完成</div>
             <p><b className="num" style={{ color: 'var(--yellow-ink)' }}>{progress.done}</b><span> / {progress.total} 个 · 完成度 {progress.pct}%</span></p>
+          </Link>
+          <Link to="/kids" className={css.tile}>
+            <div>{kids.edu.child.nickname} · 打卡达标</div>
+            <p><b className="num" style={{ color: '#3D7259' }}>{kids.sum.checkin.goodDays}</b><span> 天 · 得 {kids.sum.checkin.starsIn} 颗星星</span></p>
           </Link>
           <Link to="/wealth" className={css.tile}>
             <div>{money.label}</div>
@@ -175,6 +182,8 @@ export default function Review() {
           {goals.length === 0 && <p className={css.empty}>{m}月没有设定目标。<Link to="/plan" className="card-link">去计划页看看 ›</Link></p>}
         </section>
       </div>
+
+      <KidsReviewCard ym={ym} />
 
       <ReviewNotes key={ym} ym={ym} next={next} review={review} />
     </>

@@ -89,3 +89,20 @@
 @media print {
   .tools, .arrow, .iconBtn, .kwAdd, .cta { display: none !important; }
 }
+
+/* 子女教育 */
+.kidStats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 1100px) { .kidStats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.kidStats > div { background: #F5FBF8; border: 1px solid #D3EADF; border-radius: var(--r-inner); padding: 8px 12px; display: flex; flex-direction: column; gap: 1px; }
+.kidStats span { font-size: 12px; color: var(--sub); }
+.kidStats b { font-size: 20px; color: #3D7259; }
+.kidStats small { font-size: 12px; color: var(--sub); font-weight: 600; }
+.kidStats em { font-style: normal; font-size: 11.5px; color: var(--muted); }
+.kidCols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--gap); }
+.kidTask { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 13.5px; padding: 4px 0; }
+.kidTask > :last-child { grid-column: 1 / -1; }
+.kidTask b { font-size: 12.5px; color: var(--sub); }
+.kidScore { display: flex; align-items: center; gap: 8px; font-size: 13.5px; padding: 5px 0; border-top: 1px solid var(--line-soft); }
+.kidScore small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.kidNote { margin: 4px 0; font-size: 13px; line-height: 1.6; display: flex; gap: 6px; align-items: baseline; }
+.kidNote .pill { flex: none; }
