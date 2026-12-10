@@ -1,4 +1,5 @@
 import { addDays, weekOf, type Ymd } from '../workbench/dates.js';
+import type { DayItem } from '../workbench/stats.js';
 import type { EduState, Subject } from './types.js';
 
 export const tasksDoneOn = (s: EduState, date: Ymd) => new Set(s.taskLogs.filter((l) => l.date === date).map((l) => l.taskId));
@@ -77,4 +78,22 @@ export function scoreSummary(s: EduState, subject: Subject, last = 5) {
 
 export function homeworkOn(s: EduState, date: Ymd) {
   return s.homework.filter((h) => h.date === date);
+}
+
+/** 日历用：某天的孩子作业和打卡情况 */
+export function eduDayItems(s: EduState, date: Ymd): DayItem[] {
+  const out: DayItem[] = [];
+  const hw = homeworkOn(s, date);
+  if (hw.length) {
+    const done = hw.filter((h) => h.done).length;
+    const checked = hw.filter((h) => h.checked).length;
+    out.push({
+      kind: 'kids',
+      title: `作业 ${done}/${hw.length}`,
+      note: `${hw.map((h) => `${h.subject}：${h.content}${h.done ? '' : '（未完成）'}`).join('；')}${checked === hw.length ? ' · 家长已检查' : ''}`,
+    });
+  }
+  const p = dayProgress(s, date);
+  if (p.done > 0) out.push({ kind: 'kids', title: `孩子打卡 ${p.done}/${p.total}`, note: `得到 ${starsOn(s, date)} 颗星星` });
+  return out;
 }

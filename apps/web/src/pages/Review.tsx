@@ -110,7 +110,7 @@ export default function Review() {
         </div>
       </header>
 
-      <section className="card lilac" style={{ padding: '20px 22px', gap: 14 }}>
+      <section className="card lilac" style={{ padding: '14px 18px', gap: 14 }}>
         <h2 className={css.hero}>{headline}</h2>
         <div className={css.tiles}>
           <Link to="/diary" className={css.tile}>
@@ -155,7 +155,7 @@ export default function Review() {
           </div>
         </section>
 
-        <section className="card" style={{ padding: '18px 20px', gap: 0 }}>
+        <section className="card" style={{ padding: '12px 16px', gap: 0 }}>
           <div className="card-head" style={{ paddingBottom: 8 }}>
             <span className="card-title">{m}月目标完成情况</span>
             <span className={css.meta}>{progress.done} 完成 · {progress.total - progress.done} 未完成</span>
@@ -233,7 +233,7 @@ function ReviewNotes({ ym, next, review }: { ym: Ym; next: Ym; review: MonthRevi
     <>
       <div className={css.qs}>
         {QUESTIONS.map((q) => (
-          <section key={q.key} className="card" style={{ padding: '18px 20px', gap: 10 }}>
+          <section key={q.key} className="card" style={{ padding: '12px 16px', gap: 10 }}>
             <div className={css.qHead}>
               <span className={`num tone-${q.tone} ${css.qNum}`}>{q.n}</span>
               <label htmlFor={`rv-${q.key}`} style={{ flex: 1 }} className="card-title">{q.title}</label>

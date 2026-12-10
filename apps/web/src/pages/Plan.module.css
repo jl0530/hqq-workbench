@@ -12,7 +12,7 @@
 
 .summary {
   background: var(--yellow); border: 1px solid var(--yellow-line); border-radius: var(--r-card); padding: 18px 22px;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
 }
 .sumText { flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 .sumSub { font-size: 13px; color: var(--yellow-ink); }
@@ -28,10 +28,10 @@
 .catSums > div > div { font-size: 12px; }
 .catSums b { font-size: 20px; }
 
-.layout { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
-.main { flex: 999 1 560px; display: flex; flex-direction: column; gap: 16px; }
-.cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-.side { flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px; }
+.layout { display: flex; flex-wrap: wrap; gap: var(--gap); align-items: flex-start; }
+.main { flex: 999 1 560px; display: flex; flex-direction: column; gap: var(--gap); }
+.cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--gap); }
+.side { flex: 1 1 320px; display: flex; flex-direction: column; gap: var(--gap); }
 
 .catCard { padding: 18px 20px; gap: 0; }
 .catHead { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; }

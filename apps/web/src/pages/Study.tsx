@@ -89,7 +89,7 @@ export default function Study() {
         </div>
       </header>
 
-      {managing && <div style={{ marginBottom: 20 }}><StudyManager onClose={() => setManaging(false)} /></div>}
+      {managing && <div style={{ marginBottom: 'var(--gap)' }}><StudyManager onClose={() => setManaging(false)} /></div>}
       <div className={css.grid}>
         <section className="card blue" style={{ gap: 16 }}>
           <div className="card-title">连续打卡</div>
@@ -105,7 +105,7 @@ export default function Study() {
           <div className={css.dashed}>{encourage}</div>
         </section>
 
-        <section className="card" style={{ padding: '18px 20px', gap: 0 }}>
+        <section className="card" style={{ padding: '12px 16px', gap: 0 }}>
           <div className="card-head" style={{ paddingBottom: 8 }}>
             <span className="card-title">今日打卡</span>
             <span className={css.meta}>{doneItems} / {items.length} 已完成</span>
@@ -187,7 +187,7 @@ export default function Study() {
           </div>
         </section>
 
-        <section ref={projectsRef} className="card" style={{ padding: '18px 20px', gap: 0 }}>
+        <section ref={projectsRef} className="card" style={{ padding: '12px 16px', gap: 0 }}>
           <div className="card-head" style={{ paddingBottom: 8 }}>
             <span className="card-title">学习项目</span>
             <span className={css.meta}>{activeProjects} 个进行中</span>

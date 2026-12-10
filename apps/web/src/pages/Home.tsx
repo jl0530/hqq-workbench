@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   addDays, addMonths, diaryInMonth, formatMonthDay, goalPct, goalsInMonth, habitWeek, hasDiary, longestStreak,
   MOOD_LABEL, MOOD_ORDER, monthGrid, monthProgress, studyLevel, studyMinutesOn, studyDaysInMonth, studyStreak,
-  todayItems, todosOn, WEEK_LABELS, ymOf, dayItems, type Ymd,
+  todayItems, todosOn, WEEK_LABELS, ymOf, dayItems, eduDayItems, type Ymd,
 } from '@hqq/core';
 import { Icon } from '../components/Icon';
 import { Bar, Ring } from '../components/Ring';
@@ -10,12 +10,14 @@ import { today, useStore } from '../store/useStore';
 import { HEAT, KIND_COLOR, MOOD_STYLE, TAG_TONE, greeting, longDate } from '../lib/ui';
 import { hasFinanceData, scoreLight, wealthDues, wealthOverview } from '../lib/wealth';
 import css from './Home.module.css';
+import { KidsTodayCard } from './KidsTodayCard';
 
 const BAR_COLORS = ['var(--blue-strong)', 'var(--lilac-strong)', 'var(--pink-strong)', 'var(--yellow-strong)'];
 
 export function Home() {
   const wb = useStore((s) => s.wb);
   const fin = useStore((s) => s.fin);
+  const edu = useStore((s) => s.edu);
   const toggleTodo = useStore((s) => s.toggleTodo);
   const toggleHabit = useStore((s) => s.toggleHabit);
   const navigate = useNavigate();
@@ -47,7 +49,7 @@ export function Home() {
   // 日历
   const dues = wealthDues(fin, ym, t);
   const cells = monthGrid(ym).map((c) => {
-    const first = c.date ? dayItems(wb, c.date, dues)[0] : undefined;
+    const first = c.date ? dayItems(wb, c.date, dues, (d) => eduDayItems(edu, d))[0] : undefined;
     return { ...c, dot: first ? KIND_COLOR[first.kind].dot : 'transparent' };
   });
 
@@ -130,7 +132,7 @@ export function Home() {
           </div>
         </section>
 
-        <section className="card" style={{ padding: '18px 20px', gap: 4 }}>
+        <section className="card" style={{ padding: '12px 16px', gap: 4 }}>
           <div className="card-head" style={{ paddingBottom: 6 }}><span className="card-title">今日待办</span><Link to="/plan" className="card-link">全部</Link></div>
           {todos.map((x) => (
             <label key={x.id} className={css.todo}>
@@ -142,6 +144,8 @@ export function Home() {
           ))}
           {todos.length === 0 && <p className={css.empty}>今天还没有待办</p>}
         </section>
+
+        <KidsTodayCard t={t} />
 
         <section className="card pink" style={{ gap: 14 }}>
           <div className="card-head"><span className="card-title">日记本</span><Link to="/diary" className="card-link">本月 {monthDiary.length} 篇 ›</Link></div>

@@ -13,7 +13,7 @@
   font-size: 14px; color: var(--lilac-ink);
 }
 
-.layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; align-items: start; }
+.layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: var(--gap); align-items: start; }
 .tabs {
   position: sticky; top: 20px; display: flex; flex-direction: column; gap: 2px;
   background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 10px;
@@ -25,7 +25,7 @@
 .tabs button:hover { background: #FBF5F4; }
 .tabs small { font-size: 12px; color: var(--muted); }
 .tabs .tabOn, .tabs .tabOn:hover { background: var(--pink); color: var(--pink-ink); font-weight: 600; }
-.panel { display: flex; flex-direction: column; gap: 20px; }
+.panel { display: flex; flex-direction: column; gap: var(--gap); }
 
 .desc { margin: -4px 0 0; font-size: 13px; color: var(--sub); }
 .calc {

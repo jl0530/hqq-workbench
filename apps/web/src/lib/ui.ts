@@ -22,6 +22,7 @@ export const KIND_COLOR = {
   diary: { dot: 'var(--pink-strong)', bg: 'var(--pink)', fg: 'var(--pink-ink)', label: '日记' },
   study: { dot: 'var(--blue-strong)', bg: 'var(--blue)', fg: 'var(--blue-ink)', label: '学习' },
   plan: { dot: 'var(--yellow-strong)', bg: 'var(--yellow)', fg: 'var(--yellow-ink)', label: '计划' },
+  kids: { dot: '#8FC4AC', bg: '#E8F4EE', fg: '#3D7259', label: '孩子' },
   wealth: { dot: 'var(--pink-ink)', bg: 'var(--lilac)', fg: 'var(--lilac-ink)', label: '财智还款' },
 } as const;
 

@@ -165,7 +165,7 @@ export default function Plan() {
         </div>
 
         <div className={css.side}>
-          <section className="card" style={{ padding: '18px 20px', gap: 4 }}>
+          <section className="card" style={{ padding: '12px 16px', gap: 4 }}>
             <div className="card-head" style={{ paddingBottom: 6 }}>
               <span className="card-title">今日待办</span>
               <span className={css.meta}>{todos.filter((x) => x.done).length} / {todos.length}</span>
@@ -185,7 +185,7 @@ export default function Plan() {
             <TodoForm onAdd={(text, tag) => addTodo({ date: t, text, tag })} />
           </section>
 
-          <section className="card" style={{ padding: '18px 20px', gap: 10 }}>
+          <section className="card" style={{ padding: '12px 16px', gap: 10 }}>
             <div className="card-head">
               <span className="card-title">习惯追踪 · 本周</span>
               <button type="button" className={css.manageBtn} aria-expanded={habitEdit} onClick={() => setHabitEdit((v) => !v)}>{habitEdit ? '完成' : '管理'}</button>
@@ -202,7 +202,7 @@ export default function Plan() {
             )}
           </section>
 
-          <section className="card" style={{ padding: '18px 20px', gap: 0 }}>
+          <section className="card" style={{ padding: '12px 16px', gap: 0 }}>
             <div className="card-head" style={{ paddingBottom: 8 }}>
               <span className="card-title">重要事项</span>
               <Link to="/calendar" className="card-link yellow">在日历中查看</Link>

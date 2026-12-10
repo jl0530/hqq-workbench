@@ -32,7 +32,8 @@
   --lilac-strong: #B9A6CC;
   --lilac-ink: #8A5577;
 
-  --r-card: 22px;
+  --r-card: 18px;
+  --gap: 14px;
   --r-inner: 14px;
   --r-btn: 14px;
 
@@ -54,7 +55,7 @@ h1, h2, h3 { margin: 0; }
 
 .card {
   background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card);
-  padding: 20px; display: flex; flex-direction: column; gap: 12px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
 }
 .card.pink { background: var(--pink); border-color: var(--pink-line); }
 .card.yellow { background: var(--yellow); border-color: var(--yellow-line); }
@@ -69,7 +70,7 @@ h1, h2, h3 { margin: 0; }
 .card-link.lilac { color: var(--lilac-ink); }
 
 .btn {
-  height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line);
+  height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
   background: var(--card); font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
 }
 .btn.primary { background: var(--pink-line); border-color: #E8B5BF; color: var(--pink-deep); font-weight: 600; }
@@ -87,14 +88,14 @@ h1, h2, h3 { margin: 0; }
 
 .input {
   width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
-  padding: 10px 12px; outline: none;
+  padding: 8px 12px; outline: none;
 }
 .input:focus { border-color: var(--pink-strong); }
 
-.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .page-sub { font-size: 13px; color: var(--sub); }
-.page-title { margin-top: 4px; font-size: 28px; font-weight: 700; }
+.page-title { margin-top: 2px; font-size: 24px; font-weight: 700; }
 
-.grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--gap); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; }

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   addDays, addMonths, diaryInMonth, formatMonthDay, formatYm, monthCalendar, parseYmd, studyDaysInMonth,
-  WEEK_LABELS, weekdayLabel, weekOf, ymOf, dayItems, type DayItem, type DayKind, type Ymd,
+  WEEK_LABELS, weekdayLabel, weekOf, ymOf, dayItems, eduDayItems, type DayItem, type DayKind, type Ymd,
 } from '@hqq/core';
 import { Icon } from '../components/Icon';
 import { today, useStore } from '../store/useStore';
@@ -10,8 +10,8 @@ import { KIND_COLOR } from '../lib/ui';
 import { fmtYuan2, wealthDues, wealthMonth } from '../lib/wealth';
 import css from './Calendar.module.css';
 
-const KINDS: DayKind[] = ['diary', 'study', 'plan', 'wealth'];
-const SHORT: Record<DayKind, string> = { diary: '日记', study: '学习', plan: '计划', wealth: '还款' };
+const KINDS: DayKind[] = ['diary', 'study', 'plan', 'kids', 'wealth'];
+const SHORT: Record<DayKind, string> = { diary: '日记', study: '学习', plan: '计划', kids: '孩子', wealth: '还款' };
 type View = 'month' | 'week' | 'day';
 const VIEWS: { id: View; label: string }[] = [{ id: 'month', label: '月' }, { id: 'week', label: '周' }, { id: 'day', label: '日' }];
 
@@ -37,15 +37,17 @@ export default function Calendar() {
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
 
+  const edu = useStore((s) => s.edu);
+  const kids = (d: Ymd) => eduDayItems(edu, d);
   const visible = (items: DayItem[]) => items.filter((x) => !hidden.has(x.kind));
 
   const dues = wealthDues(fin, ym, t);
-  const cells = monthCalendar(wb, ym, dues);
+  const cells = monthCalendar(wb, ym, dues, kids);
   const wm = wealthMonth(fin, ym, t);
 
   // 选中日（可能在其他月份）
   const selDues = ymOf(sel) === ym ? dues : wealthDues(fin, ymOf(sel), t);
-  const selItems = visible(dayItems(wb, sel, selDues));
+  const selItems = visible(dayItems(wb, sel, selDues, kids));
 
   // 本月统计
   const planCount = cells.reduce((n, c) => n + c.items.filter((x) => x.kind === 'plan').length, 0);
@@ -142,7 +144,7 @@ export default function Calendar() {
             <section className={css.board} aria-label="周视图">
               <div className={css.weekCols}>
                 {weekOf(sel).map((d, i) => {
-                  const items = visible(dayItems(wb, d, ymOf(d) === ym ? dues : wealthDues(fin, ymOf(d), t)));
+                  const items = visible(dayItems(wb, d, ymOf(d) === ym ? dues : wealthDues(fin, ymOf(d), t), kids));
                   return (
                     <div key={d} className={`${css.weekCol} ${d === sel ? css.sel : ''}`}>
                       <button className={css.weekColHead} onClick={() => pick(d)} aria-pressed={d === sel}>
@@ -233,7 +235,7 @@ function ItemList({ items }: { items: DayItem[] }) {
         <li key={i}>
           <span className={css.badge} style={{ background: KIND_COLOR[x.kind].bg, color: KIND_COLOR[x.kind].fg }}>{SHORT[x.kind]}</span>
           <span className={css.itemText}>
-            <span>{x.title}</span>
+            <span>{x.kind === 'kids' ? <Link to={x.title.startsWith('作业') ? '/kids?t=homework' : '/kids'} className={css.kidsLink}>{x.title}</Link> : x.title}</span>
             <span className={css.meta}>{x.kind === 'wealth' ? `财智 · ${x.note ?? ''}` : x.note}</span>
           </span>
           {x.amount !== undefined && <b className={`num ${css.amount}`}>{fmtYuan2(x.amount)}</b>}

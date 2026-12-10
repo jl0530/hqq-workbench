@@ -40,8 +40,8 @@
 }
 .tipBar b { color: var(--pink-ink); font-size: 13px; flex: none; }
 
-.cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.stack { display: flex; flex-direction: column; gap: 20px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.stack { display: flex; flex-direction: column; gap: var(--gap); }
 @media (max-width: 1000px) { .cols { grid-template-columns: 1fr; } }
 
 .meta { font-size: 12.5px; color: var(--sub); }
@@ -123,7 +123,7 @@
 .bars14 i { display: block; width: 100%; border-radius: 5px 5px 2px 2px; min-height: 2px; }
 
 /* 成绩 */
-.subjects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.subjects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
 @media (max-width: 900px) { .subjects { grid-template-columns: 1fr; } }
 .avg { display: flex; align-items: baseline; gap: 8px; }
 .avg b { font-size: 32px; }
@@ -151,8 +151,8 @@
 .note p { margin: 6px 0 0; font-size: 14px; line-height: 1.7; }
 
 /* 家长指南 */
-.guide { columns: 2 380px; column-gap: 20px; }
-.guide > section { break-inside: avoid; margin-bottom: 20px; }
+.guide { columns: 2 380px; column-gap: var(--gap); }
+.guide > section { break-inside: avoid; margin-bottom: var(--gap); }
 .guideList { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.7; color: var(--ink); }
 .disclaimer { margin: 0; font-size: 12.5px; color: var(--muted); text-align: center; }
 .addRow select { width: 92px; flex: none; }

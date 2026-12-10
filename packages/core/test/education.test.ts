@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  createEducationSeed, createEmptyEducation, dayProgress, eduStreak, eduWeek, readingStreak, scoreSummary,
+  createEducationSeed, createEmptyEducation, dayItems, createEmptyWorkbench, dayProgress, eduDayItems, eduStreak, eduWeek, readingStreak, scoreSummary,
   starBalance, starsEarned, type EduState,
 } from '../src/index.js';
 
@@ -60,5 +60,15 @@ describe('子女教育', () => {
     expect(p.done).toBe(4);
     expect(readingStreak(s, T)).toBeGreaterThan(0);
     expect(starBalance(s)).toBeGreaterThan(0);
+  });
+
+  it('日历条目：作业和打卡汇总成两条', () => {
+    const s = createEducationSeed(NOW);
+    const items = eduDayItems(s, T);
+    expect(items.map((x) => x.title)).toEqual(['作业 1/3', '孩子打卡 4/9']);
+    expect(eduDayItems(s, '2026-12-09')[0]!.note).toContain('家长已检查');
+    expect(eduDayItems(createEmptyEducation(), T)).toEqual([]);
+    const all = dayItems(createEmptyWorkbench(), T, [], (d) => eduDayItems(s, d));
+    expect(all.filter((x) => x.kind === 'kids')).toHaveLength(2);
   });
 });

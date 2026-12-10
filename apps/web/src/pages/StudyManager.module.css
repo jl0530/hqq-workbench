@@ -1,6 +1,6 @@
 .panel { border-color: var(--blue-line); }
 .desc { margin: -4px 0 0; font-size: 13px; color: var(--sub); }
-.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: var(--gap); }
 .col { display: flex; flex-direction: column; gap: 10px; }
 .colHead { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14.5px; }
 .formBox { background: #F8FBFE; border: 1px solid var(--blue-line); border-radius: 18px; padding: 16px; list-style: none; }

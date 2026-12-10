@@ -62,3 +62,19 @@
 .stats b { font-size: 22px; }
 
 .due { background: var(--pink); border: 1px solid var(--pink-line); border-radius: var(--r-inner); padding: 10px 12px; font-size: 13.5px; color: var(--pink-ink); }
+
+/* 孩子的今天 */
+.kidsTop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13.5px; color: var(--sub); }
+.kidsTop b { font-size: 16px; color: #3D7259; }
+.kidsStar { display: inline-flex; align-items: center; gap: 4px; color: var(--yellow-ink); font-size: 12.5px; }
+.kidsTodo { display: flex; flex-wrap: wrap; gap: 6px; }
+.kidsChip {
+  height: 28px; padding: 0 10px; border-radius: 999px; border: 1px dashed #8FC4AC; background: #F5FBF8;
+  color: #3D7259; font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px;
+}
+.kidsChip:hover { background: #E8F4EE; border-style: solid; }
+.kidsMore { font-size: 12.5px; color: var(--sub); align-self: center; }
+.kidsHwHead { font-size: 12.5px; color: var(--sub); border-top: 1px solid var(--line-soft); padding-top: 8px; }
+.kidsHw { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+.kidsBtn, .kidsBtnOn { height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; flex: none; border: 1px solid var(--line); background: var(--card); color: var(--sub); }
+.kidsBtnOn { background: #E8F4EE; border-color: #B9DCCB; color: #3D7259; font-weight: 600; }

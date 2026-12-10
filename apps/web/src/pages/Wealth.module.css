@@ -10,14 +10,14 @@
 .alertText { flex: 1; font-size: 13.5px; }
 .alertLink { font-size: 13px; }
 
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--gap); }
 .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
 .kpiLabel { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sub); }
 .kpiLabel > span { width: 8px; height: 8px; border-radius: 999px; }
 .kpiValue { font-size: 26px; line-height: 1.2; }
 .kpiNote { font-size: 12.5px; color: var(--sub); }
 
-.row { display: flex; flex-wrap: wrap; gap: 20px; }
+.row { display: flex; flex-wrap: wrap; gap: var(--gap); }
 .narrow { flex: 1 1 340px; }
 .wide { flex: 999 1 460px; }
 .hint { font-size: 12.5px; color: var(--sub); }

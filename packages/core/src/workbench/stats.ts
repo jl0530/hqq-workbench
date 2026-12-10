@@ -123,7 +123,7 @@ export function habitWeek(s: WorkbenchState, today: Ymd) {
 
 /* ---------- 日历 ---------- */
 
-export type DayKind = 'diary' | 'study' | 'plan' | 'wealth';
+export type DayKind = 'diary' | 'study' | 'plan' | 'kids' | 'wealth';
 
 export interface DayItem {
   kind: DayKind;
@@ -139,7 +139,8 @@ export interface WealthDue {
   note: string;
 }
 
-export function dayItems(s: WorkbenchState, date: Ymd, wealth: WealthDue[] = []): DayItem[] {
+/** 某天的日程条目；传入 kids（子女教育的当天条目函数）时一起列出 */
+export function dayItems(s: WorkbenchState, date: Ymd, wealth: WealthDue[] = [], kids?: (date: Ymd) => DayItem[]): DayItem[] {
   const out: DayItem[] = [];
   for (const e of s.events) if (e.date === date) out.push({ kind: 'plan', title: e.title, note: e.note });
   for (const t of s.todos) if (t.date === date && t.tag === '计划') out.push({ kind: 'plan', title: t.text, note: t.done ? '已完成' : '待办' });
@@ -148,12 +149,13 @@ export function dayItems(s: WorkbenchState, date: Ymd, wealth: WealthDue[] = [])
     const names = s.checkins.filter((c) => c.date === date).map((c) => s.studyItems.find((i) => i.id === c.itemId)?.title ?? '学习');
     out.push({ kind: 'study', title: names.join('、'), note: `学习 ${mins} 分钟` });
   }
+  if (kids) out.push(...kids(date));
   const d = s.diary.find((e) => e.date === date);
   if (d) out.push({ kind: 'diary', title: d.title, note: '日记' });
   for (const w of wealth) if (w.date === date) out.push({ kind: 'wealth', title: w.title, note: w.note, amount: w.amount });
   return out;
 }
 
-export function monthCalendar(s: WorkbenchState, ym: Ym, wealth: WealthDue[] = []) {
-  return monthGrid(ym).map((cell) => ({ ...cell, items: cell.date ? dayItems(s, cell.date, wealth) : [] }));
+export function monthCalendar(s: WorkbenchState, ym: Ym, wealth: WealthDue[] = [], kids?: (date: Ymd) => DayItem[]) {
+  return monthGrid(ym).map((cell) => ({ ...cell, items: cell.date ? dayItems(s, cell.date, wealth, kids) : [] }));
 }
