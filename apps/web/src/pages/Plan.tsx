@@ -89,6 +89,7 @@ export default function Plan() {
   // 待办 / 习惯
   const todos = todosOn(wb, t);
   const habits = habitWeek(wb, t);
+  const [habitEdit, setHabitEdit] = useState(false);
 
   return (
     <>
@@ -185,13 +186,20 @@ export default function Plan() {
           </section>
 
           <section className="card" style={{ padding: '18px 20px', gap: 10 }}>
-            <div className="card-head"><span className="card-title">习惯追踪 · 本周</span></div>
-            <div className={css.habits}>
-              <span />{WEEK_LABELS.map((w) => <span key={w}>{w}</span>)}
-              {habits.map((h) => (
-                <HabitRow key={h.id} name={h.name} days={h.days} onToggle={(d) => toggleHabit(h.id, d)} />
-              ))}
+            <div className="card-head">
+              <span className="card-title">习惯追踪 · 本周</span>
+              <button type="button" className={css.manageBtn} aria-expanded={habitEdit} onClick={() => setHabitEdit((v) => !v)}>{habitEdit ? '完成' : '管理'}</button>
             </div>
+            {habitEdit ? <HabitManager /> : habits.length === 0 ? (
+              <p className={css.empty} style={{ padding: '8px 0' }}>还没有习惯 · <button type="button" className={css.linkBtn} onClick={() => setHabitEdit(true)}>添加一个</button></p>
+            ) : (
+              <div className={css.habits}>
+                <span />{WEEK_LABELS.map((w) => <span key={w}>{w}</span>)}
+                {habits.map((h) => (
+                  <HabitRow key={h.id} name={h.name} days={h.days} onToggle={(d) => toggleHabit(h.id, d)} />
+                ))}
+              </div>
+            )}
           </section>
 
           <section className="card" style={{ padding: '18px 20px', gap: 0 }}>
@@ -320,5 +328,38 @@ function HabitRow({ name, days, onToggle }: { name: string; days: { date: Ymd; d
           className={`${css.dot} ${d.done ? css.dotOn : ''} ${d.future ? css.dotFuture : ''}`} />
       ))}
     </>
+  );
+}
+
+/** 习惯的新建、改名、删除 */
+function HabitManager() {
+  const habits = useStore((s) => s.wb.habits);
+  const addHabit = useStore((s) => s.addHabit);
+  const renameHabit = useStore((s) => s.renameHabit);
+  const deleteHabit = useStore((s) => s.deleteHabit);
+  const [name, setName] = useState('');
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const v = name.trim();
+    if (!v) return;
+    addHabit(v);
+    setName('');
+  };
+  return (
+    <div className={css.habitManage}>
+      {habits.map((h) => (
+        <div key={h.id} className={css.habitEditRow}>
+          <input className="input" defaultValue={h.name} aria-label={`习惯名称：${h.name}`} maxLength={20}
+            onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== h.name) renameHabit(h.id, v); else e.target.value = h.name; }}
+            onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+          <ConfirmButton ariaLabel={`删除习惯 ${h.name}`} onConfirm={() => deleteHabit(h.id)} />
+        </div>
+      ))}
+      <form className={css.habitEditRow} onSubmit={submit}>
+        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="新习惯，如：早睡、喝 8 杯水" aria-label="新习惯名称" maxLength={20} />
+        <button type="submit" className={css.round} aria-label="添加习惯" disabled={!name.trim()}><Icon name="plus" size={16} stroke={2} /></button>
+      </form>
+      <p className={css.hint}>改名后按回车或点别处保存。删除习惯会一起删除它的打卡记录。</p>
+    </div>
   );
 }

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import {
   createDemoState,
   createEmptyFinanceState,
+  createEmptyWorkbench,
   createWorkbenchSeed,
   deleteExpense as opDeleteExpense,
   removeItem,
@@ -15,6 +16,8 @@ import {
   type AppState,
   type DiaryEntry,
   type Goal,
+  type StudyItem,
+  type StudyProject,
   type MonthReview,
   type Todo,
   type WorkbenchState,
@@ -35,6 +38,15 @@ interface Actions {
   // 学习
   toggleCheckin: (itemId: string, date: Ymd) => void;
   addStudyNote: (projectId: string, text: string, date: Ymd) => void;
+  upsertProject: (p: StudyProject) => void;
+  /** 删除项目及其每日打卡项；历史打卡记录和笔记保留 */
+  deleteProject: (id: string) => void;
+  upsertStudyItem: (it: StudyItem) => void;
+  deleteStudyItem: (id: string) => void;
+  addHabit: (name: string) => void;
+  renameHabit: (id: string, name: string) => void;
+  /** 删除习惯及其打卡记录 */
+  deleteHabit: (id: string) => void;
   // 计划
   addGoal: (g: Omit<Goal, 'id'>) => void;
   updateGoal: (id: string, patch: Partial<Goal>) => void;
@@ -59,6 +71,8 @@ interface Actions {
   /** 'empty'：清空财智数据开始录入；'demo'：恢复演示数据 */
   resetFinance: (to: 'empty' | 'demo') => void;
   // 数据
+  /** 'empty'：清空工作台（日记、学习、计划、总结、日程）；'demo'：恢复演示数据 */
+  resetWorkbench: (to: 'empty' | 'demo') => void;
   resetDemo: () => Promise<void>;
   importBackup: (data: { wb: WorkbenchState; fin: AppState }) => void;
 }
@@ -73,6 +87,10 @@ type Set = (fn: (s: Store) => Partial<Store>) => void;
 
 /** 修改工作台数据的小工具 */
 const wbUpdate = (set: Set, fn: (wb: WorkbenchState) => Partial<WorkbenchState>) => set((s) => ({ wb: { ...s.wb, ...fn(s.wb) } }));
+
+function upsertById<T extends { id: string }>(list: T[], item: T): T[] {
+  return list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
+}
 
 const finUpdate = (set: Set, fn: (fin: AppState) => AppState) => set((s) => ({ fin: fn(s.fin) }));
 
@@ -100,6 +118,20 @@ export const useStore = create<Store>((set, get) => ({
     }),
   addStudyNote: (projectId, text, date) =>
     wbUpdate(set, (wb) => ({ studyNotes: [{ id: uid('sn'), projectId, text, date }, ...wb.studyNotes] })),
+
+  upsertProject: (p) => wbUpdate(set, (wb) => ({ projects: upsertById(wb.projects, p) })),
+  deleteProject: (id) => wbUpdate(set, (wb) => ({
+    projects: wb.projects.filter((p) => p.id !== id),
+    studyItems: wb.studyItems.filter((i) => i.projectId !== id),
+  })),
+  upsertStudyItem: (it) => wbUpdate(set, (wb) => ({ studyItems: upsertById(wb.studyItems, it) })),
+  deleteStudyItem: (id) => wbUpdate(set, (wb) => ({ studyItems: wb.studyItems.filter((i) => i.id !== id) })),
+  addHabit: (name) => wbUpdate(set, (wb) => ({ habits: [...wb.habits, { id: uid('hb'), name }] })),
+  renameHabit: (id, name) => wbUpdate(set, (wb) => ({ habits: wb.habits.map((h) => (h.id === id ? { ...h, name } : h)) })),
+  deleteHabit: (id) => wbUpdate(set, (wb) => {
+    const { [id]: _drop, ...logs } = wb.habitLogs;
+    return { habits: wb.habits.filter((h) => h.id !== id), habitLogs: logs };
+  }),
 
   addGoal: (g) => wbUpdate(set, (wb) => ({ goals: [...wb.goals, { ...g, id: uid('g') }] })),
   updateGoal: (id, patch) => wbUpdate(set, (wb) => ({ goals: wb.goals.map((g) => (g.id === id ? { ...g, ...patch } : g)) })),
@@ -136,6 +168,7 @@ export const useStore = create<Store>((set, get) => ({
   resetFinance: (to) => set(() => ({ fin: to === 'empty' ? createEmptyFinanceState() : createDemoState() })),
   importBackup: (data) => set(() => ({ wb: data.wb, fin: data.fin })),
 
+  resetWorkbench: (to) => set(() => ({ wb: to === 'empty' ? createEmptyWorkbench() : createWorkbenchSeed() })),
   resetDemo: async () => {
     await clearAll();
     set(() => ({ wb: createWorkbenchSeed(), fin: createDemoState() }));

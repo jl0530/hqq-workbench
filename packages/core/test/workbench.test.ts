@@ -95,3 +95,17 @@ describe('workbench stats（基于演示数据）', () => {
     expect(other.todos.every((t) => t.date === '2027-03-05')).toBe(true);
   });
 });
+
+describe('空白工作台', () => {
+  it('所有统计在空数据上都能算，不报错', async () => {
+    const { createEmptyWorkbench, monthProgress, moodCounts, studyStreak, longestStreak, monthCalendar, habitWeek, todayItems } = await import('../src/index.js');
+    const s = createEmptyWorkbench();
+    expect(studyStreak(s, TODAY)).toBe(0);
+    expect(longestStreak(s)).toBe(0);
+    expect(monthProgress(s, '2026-12')).toEqual({ pct: 0, done: 0, total: 0 });
+    expect(Object.values(moodCounts(s, '2026-12')).every((n) => n === 0)).toBe(true);
+    expect(monthCalendar(s, '2026-12').every((c) => c.items.length === 0)).toBe(true);
+    expect(habitWeek(s, TODAY)).toEqual([]);
+    expect(todayItems(s, TODAY)).toEqual([]);
+  });
+});

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ConfirmButton } from '../components/Form';
 import { Icon } from '../components/Icon';
 import { downloadBackup, readBackup, type BackupFile } from '../lib/backup';
 import {
@@ -24,6 +25,7 @@ export default function Settings() {
         <AutoBackupCard />
         <div className={css.side}>
           <ManualBackupCard />
+          <DemoDataCard />
           <StorageCard />
         </div>
       </div>
@@ -169,6 +171,38 @@ function ManualBackupCard() {
         </div>
       )}
       {msg && <p className={msg.ok ? css.ok : css.errText} role="status">{msg.text}</p>}
+    </section>
+  );
+}
+
+/* ---------- 演示数据 ---------- */
+
+function DemoDataCard() {
+  const wb = useStore((s) => s.wb);
+  const resetWorkbench = useStore((s) => s.resetWorkbench);
+  const [msg, setMsg] = useState('');
+  // 演示数据使用固定编号（如 dy-1、sp-en），用户新建的编号带时间戳
+  const isDemo = wb.diary.some((d) => d.id === 'dy-1') || wb.projects.some((p) => p.id === 'sp-en');
+  const isEmpty = wb.diary.length + wb.projects.length + wb.studyItems.length + wb.goals.length + wb.habits.length + wb.todos.length + wb.events.length + wb.reviews.length === 0;
+  return (
+    <section className="card">
+      <div className="card-head"><span className="card-title">工作台数据</span></div>
+      <p className={css.desc}>
+        {isDemo ? '现在显示的日记、学习打卡、计划、总结和日程都是演示用的示例。' : isEmpty ? '工作台是空的，可以开始记录了。' : '工作台里是你自己的数据。'}
+        清空后从零开始；财智的数据在「财智录入 → 参数与重置」里单独清空。
+      </p>
+      <p className={css.small}>操作前建议先点上面的「导出备份」留一份。</p>
+      <div className={css.btnRow} style={{ justifyContent: 'flex-start' }}>
+        {!isEmpty && (
+          <ConfirmButton className="btn" label="清空工作台数据" confirmLabel="确认清空？再点一次"
+            onConfirm={() => { resetWorkbench('empty'); setMsg('已清空工作台，可以开始记录自己的内容了。'); }} />
+        )}
+        {!isDemo && (
+          <ConfirmButton className="btn" label="换回演示数据" confirmLabel={isEmpty ? '确认换回？再点一次' : '会覆盖你的数据，确认？'}
+            onConfirm={() => { resetWorkbench('demo'); setMsg('已换回演示数据。'); }} />
+        )}
+      </div>
+      {msg && <p className={css.ok} role="status">{msg}</p>}
     </section>
   );
 }

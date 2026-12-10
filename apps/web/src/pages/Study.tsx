@@ -8,6 +8,7 @@ import { Bar } from '../components/Ring';
 import { today, useStore } from '../store/useStore';
 import { HEAT, TONE_BAR } from '../lib/ui';
 import css from './Study.module.css';
+import { StudyManager } from './StudyManager';
 
 /** 热力格子：0 级（已过去但没学）用浅蓝底，1–3 级用 HEAT */
 const HEAT_FG = ['var(--sub)', 'var(--blue-deep)', 'var(--blue-deep)', '#1F3550'];
@@ -64,6 +65,7 @@ export default function Study() {
   const [noteText, setNoteText] = useState('');
   const noteRef = useRef<HTMLTextAreaElement>(null);
   const projectsRef = useRef<HTMLElement>(null);
+  const [managing, setManaging] = useState(false);
   const project = wb.projects.some((p) => p.id === noteProject) ? noteProject : wb.projects[0]?.id ?? '';
 
   const submitNote = (e: { preventDefault: () => void }) => {
@@ -82,11 +84,12 @@ export default function Study() {
           <h1 className="page-title">学习打卡</h1>
         </div>
         <div className={css.tools}>
-          <button className="btn" onClick={() => projectsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>查看项目</button>
+          <button className="btn" aria-expanded={managing} onClick={() => setManaging((v) => !v)}>管理项目和打卡项</button>
           <button className={`btn ${css.blueBtn}`} onClick={() => noteRef.current?.focus()}>+ 记学习笔记</button>
         </div>
       </header>
 
+      {managing && <div style={{ marginBottom: 20 }}><StudyManager onClose={() => setManaging(false)} /></div>}
       <div className={css.grid}>
         <section className="card blue" style={{ gap: 16 }}>
           <div className="card-title">连续打卡</div>
@@ -124,7 +127,9 @@ export default function Study() {
               </button>
             </div>
           ))}
-          {items.length === 0 && <p className={css.empty}>还没有每日打卡项</p>}
+          {items.length === 0 && (
+            <p className={css.empty}>还没有每日打卡项 · <button type="button" className={css.linkBtn} onClick={() => setManaging(true)}>去添加</button></p>
+          )}
         </section>
 
         <section className="card">
@@ -202,7 +207,9 @@ export default function Study() {
               </div>
             );
           })}
-          {wb.projects.length === 0 && <p className={css.empty}>还没有学习项目</p>}
+          {wb.projects.length === 0 && (
+            <p className={css.empty}>还没有学习项目 · <button type="button" className={css.linkBtn} onClick={() => setManaging(true)}>新建一个</button></p>
+          )}
         </section>
 
         <section className="card yellow" style={{ gap: 10 }}>

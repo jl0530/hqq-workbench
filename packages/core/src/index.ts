@@ -7,4 +7,4 @@ export { createDemoState } from './data/demoSeed.js';
 export * from './workbench/dates.js';
 export * from './workbench/types.js';
 export * from './workbench/stats.js';
-export { createWorkbenchSeed } from './workbench/seed.js';
+export { createEmptyWorkbench, createWorkbenchSeed } from './workbench/seed.js';

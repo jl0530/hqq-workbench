@@ -100,4 +100,12 @@ How it behaves:
 
 ## Demo data
 
-On first launch, demo data is generated relative to today's date. To start over, clear this site's data in the browser and reload.
+On first launch, demo data is generated relative to today's date.
+
+- **Workbench data** (diary, study, plans, reviews, events): clear or restore it with 设置 → 工作台数据. Both actions ask you to click a second time to confirm.
+- **Finance data:** clear it separately in 财智录入 → 参数与重置.
+
+Once the workbench is cleared, you can create everything yourself:
+
+- **Study projects and daily check-in items:** 学习打卡 → 「管理项目和打卡项」. Deleting a project also deletes its items, but past check-ins and notes are kept.
+- **Habits:** 月度计划 → 习惯追踪 → 「管理」. Deleting a habit also deletes its check-ins.

@@ -83,3 +83,5 @@
 .note { background: var(--card); border: 1px solid var(--yellow-line); border-radius: var(--r-inner); padding: 12px 14px; }
 .note > div { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--yellow-ink); }
 .note > p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; }
+
+.linkBtn { border: 0; background: none; padding: 0; color: var(--blue-ink); font: inherit; text-decoration: underline; cursor: pointer; }

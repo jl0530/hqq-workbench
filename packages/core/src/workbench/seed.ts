@@ -155,3 +155,21 @@ export function createWorkbenchSeed(now: Date = new Date()): WorkbenchState {
     monthKeywords: { [month]: '稳住节奏，好好睡觉' },
   };
 }
+
+/** 空白工作台：用户清空演示数据、开始自己使用时的初始状态 */
+export function createEmptyWorkbench(): WorkbenchState {
+  return {
+    diary: [],
+    projects: [],
+    studyItems: [],
+    checkins: [],
+    studyNotes: [],
+    goals: [],
+    habits: [],
+    habitLogs: {},
+    todos: [],
+    events: [],
+    reviews: [],
+    monthKeywords: {},
+  };
+}

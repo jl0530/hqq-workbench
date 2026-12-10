@@ -10,6 +10,8 @@ export interface Field {
   label: string;
   type: 'text' | 'number' | 'select' | 'bool' | 'ym' | 'date';
   options?: readonly string[];
+  /** 下拉框显示文字与保存值不同时使用（优先于 options） */
+  choices?: readonly { value: string; label: string }[];
   required?: boolean;
   min?: number;
   max?: number;

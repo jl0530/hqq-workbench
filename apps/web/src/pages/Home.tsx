@@ -112,7 +112,9 @@ export function Home() {
               <Bar pct={goalPct(g)} color={BAR_COLORS[i % 4]!} />
             </div>
           ))}
-          {goals.length === 0 && <p className={css.empty}>本月目标都完成啦</p>}
+          {goals.length === 0 && (
+            <p className={css.empty}>{progress.total > 0 ? '本月目标都完成啦' : <>这个月还没有目标 · <Link to="/plan">去定一个 ›</Link></>}</p>
+          )}
         </section>
 
         <section className="card" style={{ padding: '18px 16px', gap: 10 }}>
@@ -160,13 +162,15 @@ export function Home() {
         </section>
 
         <section className="card">
-          <div className="card-head"><span className="card-title">习惯追踪 · 本周</span><Link to="/plan" className="card-link yellow">编辑</Link></div>
-          <div className={css.habits}>
-            <span />{WEEK_LABELS.map((w) => <span key={w}>{w}</span>)}
-            {habits.map((h) => (
-              <HabitRow key={h.id} name={h.name} days={h.days} onToggle={(d) => toggleHabit(h.id, d)} />
-            ))}
-          </div>
+          <div className="card-head"><span className="card-title">习惯追踪 · 本周</span><Link to="/plan" className="card-link yellow">{habits.length ? '编辑' : '添加'}</Link></div>
+          {habits.length === 0 ? <p className={css.empty}>还没有习惯，到「月度计划」里添加</p> : (
+            <div className={css.habits}>
+              <span />{WEEK_LABELS.map((w) => <span key={w}>{w}</span>)}
+              {habits.map((h) => (
+                <HabitRow key={h.id} name={h.name} days={h.days} onToggle={(d) => toggleHabit(h.id, d)} />
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="card lilac">

@@ -97,7 +97,7 @@ export function ItemForm<T>({
               <div className={`${css.control} ${err ? css.bad : ''}`}>
                 {f.type === 'select' ? (
                   <select id={id} value={String(draft[f.key])} onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}>
-                    {f.options!.map((o) => <option key={o}>{o}</option>)}
+                    {(f.choices ?? (f.options ?? []).map((o) => ({ value: o, label: o }))).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                   </select>
                 ) : (
                   <input
