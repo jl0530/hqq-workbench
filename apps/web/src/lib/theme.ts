@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from 'react';
 
-/** 界面风格：默认（清爽圆角）/ 手账风（日式手账，内部 key 仍叫 sketch，兼容已保存的选择）。只是显示偏好，存在 localStorage，不进备份。 */
+/** 界面风格：手账风（默认，日式手账，内部 key 仍叫 sketch，兼容已保存的选择）/ 清爽（圆角卡片）。只是显示偏好，存在 localStorage，不进备份。 */
 export type Theme = 'default' | 'sketch';
 export const THEMES: { key: Theme; name: string; desc: string }[] = [
-  { key: 'default', name: '清爽', desc: '圆角卡片、柔和配色' },
   { key: 'sketch', name: '手账风', desc: '和纸胶带、小兔小猫、猫爪印章' },
+  { key: 'default', name: '清爽', desc: '圆角卡片、柔和配色' },
 ];
 
 const KEY = 'hqq-theme';
@@ -12,9 +12,9 @@ const listeners = new Set<() => void>();
 
 function read(): Theme {
   try {
-    return localStorage.getItem(KEY) === 'sketch' ? 'sketch' : 'default';
+    return localStorage.getItem(KEY) === 'default' ? 'default' : 'sketch';
   } catch {
-    return 'default';
+    return 'sketch';
   }
 }
 
@@ -40,6 +40,6 @@ export function useTheme(): Theme {
   return useSyncExternalStore(
     (l) => { listeners.add(l); return () => listeners.delete(l); },
     read,
-    () => 'default',
+    () => 'sketch',
   );
 }
