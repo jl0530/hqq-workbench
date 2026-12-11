@@ -24,7 +24,7 @@ export function KidsTodayCard({ t }: { t: string }) {
     <section className="card">
       <div className="card-head">
         <span className="card-title">{edu.child.nickname}的今天</span>
-        <Link to="/kids" className="card-link" style={{ color: 'var(--green-ink)' }}>子女教育 ›</Link>
+        <Link to="/kids" className={`card-link ${css.kidsCardLink}`}>子女教育 ›</Link>
       </div>
       <div className={css.kidsTop}>
         <span>打卡 <b className="num">{p.done} / {p.total}</b></span>
@@ -48,14 +48,14 @@ export function KidsTodayCard({ t }: { t: string }) {
       {hw.slice(0, 4).map((h) => (
         <div key={h.id} className={css.kidsHw}>
           <span className={`pill ${SUBJECT_TONE[h.subject]}`}>{h.subject}</span>
-          <span className={h.done ? css.done : undefined} style={{ flex: 1 }} title={h.content}>{h.content}</span>
+          <span className={h.done ? `${css.grow} ${css.done}` : css.grow} title={h.content}>{h.content}</span>
           {!h.done
             ? <button type="button" className={css.kidsBtn} onClick={() => flip(h.id, 'done')} aria-label={`${h.content} 完成`}>完成</button>
             : <button type="button" className={h.checked ? css.kidsBtnOn : css.kidsBtn} aria-pressed={h.checked} onClick={() => flip(h.id, 'checked')}
                 aria-label={h.checked ? `${h.content} 已检查，点击取消` : `${h.content} 检查`}>{h.checked ? '已检查' : '检查'}</button>}
         </div>
       ))}
-      {hw.length === 0 && <p className={css.empty}>今天还没登记作业 · <Link to="/kids" style={{ textDecoration: 'underline' }}>去登记</Link></p>}
+      {hw.length === 0 && <p className={css.empty}>今天还没登记作业 · <Link to="/kids">去登记</Link></p>}
     </section>
   );
 }
@@ -69,7 +69,7 @@ export function KidsScoresCard() {
     <section className="card">
       <div className="card-head">
         <span className="card-title">{edu.child.nickname}的成绩趋势</span>
-        <Link to="/kids?t=scores" className="card-link" style={{ color: 'var(--green-ink)' }}>全部成绩 ›</Link>
+        <Link to="/kids?t=scores" className={`card-link ${css.kidsCardLink}`}>全部成绩 ›</Link>
       </div>
       {edu.scores.length === 0 ? <p className={css.empty}>还没有成绩记录 · <Link to="/kids?t=scores">去记录 ›</Link></p> : (
         <div>

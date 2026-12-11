@@ -66,6 +66,19 @@ export default defineConfig({
   ],
   // 本机 OCR 在 Web Worker 里运行，worker 需要 ES 模块格式（里面有按需加载）
   worker: { format: 'es' },
+  // 把很少变化的第三方库拆成单独文件：页面代码更新时浏览器仍可复用缓存里的库，首屏主文件也更小
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|cookie|set-cookie-parser)[\\/]/ },
+            { name: 'dexie', test: /node_modules[\\/]dexie[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   // 开发和正式预览固定同一个地址；端口被占用时直接报错而不是换端口（数据是按地址存的）
   server: { port: 5777, strictPort: true, host: '127.0.0.1' },
   preview: { port: 5777, strictPort: true, host: '127.0.0.1' },

@@ -4,6 +4,12 @@
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: var(--gap); align-items: start; }
 .projList { display: flex; flex-direction: column; }
 .noteList { display: flex; flex-direction: column; gap: 10px; }
+.managerWrap { margin-bottom: var(--gap); }
+/* 卡片内距与间距：类名叠写以压过全局 .card */
+.streakCard.streakCard { gap: 16px; }
+.listCard.listCard { padding: 12px 16px; gap: 0; }
+.listHead { padding-bottom: 8px; }
+.notesCard.notesCard { gap: 10px; }
 
 /*
  * 宽屏：四栏一屏排下。上排 连续打卡 / 今日打卡 / 本周时长，下排 热力图 + 学习项目（两列），

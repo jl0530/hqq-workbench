@@ -38,7 +38,7 @@
 
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .cell {
-  height: clamp(80px, calc((100dvh - 400px) / 5), 108px); border: 0; border-right: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft);
+  height: 100px; border: 0; border-right: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft);
   background: var(--card); padding: 8px; display: flex; flex-direction: column; align-items: stretch; gap: 4px;
   text-align: left; overflow: hidden; color: var(--ink);
 }
@@ -124,6 +124,12 @@ button.cell:hover { background: var(--surface-hover); }
 .stats span { font-size: 12px; color: var(--sub); }
 .stats b { font-size: 20px; }
 
+/* 标题与右栏卡片：类名叠写以压过全局 .page-title / .card */
+.title.title { margin-top: 0; }
+.dayCard.dayCard { padding: 18px; gap: 8px; }
+.dayHead { font-size: 16px; font-weight: 600; }
+.statCard.statCard { padding: 18px; gap: 10px; }
+
 /* 本月还款：放在日历下方，横向排开 */
 .pay { padding: 14px 18px 16px; gap: 10px; }
 .payHead { display: flex; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; }
@@ -152,18 +158,18 @@ button.cell:hover { background: var(--surface-hover); }
 }
 .payBtnOn { background: var(--pink-line); border-color: var(--pink-strong); color: var(--pink-deep); }
 
+.kidsLink { position: relative; }
+.kidsLink::before { content: ''; position: absolute; inset: -6px -2px; }
 .kidsLink { color: var(--green-ink); text-decoration: underline; text-decoration-color: var(--green-line); text-underline-offset: 3px; }
 
 /* 桌面窗口够高时：日历格子按行等分，把本月还款以上的空间全部用上 */
-@media (min-width: 861px) and (min-height: 640px) {
-  @container workspace (min-width: 881px) {
-    .layout { align-items: stretch; }
-    /* 基准高度取 0，由剩余空间决定格子高度，避免格子里的事项把整行撑高 */
-    .board { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-    .grid { flex: 1 1 0; min-height: 0; grid-auto-rows: minmax(80px, 1fr); }
-    .cell { height: auto; min-height: 80px; }
-    /* 右栏不撑高整行：高度跟随日历，内容多时在栏内滚动 */
-    .side { height: 0; min-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
-    .side > :last-child { flex-grow: 1; }
-  }
+@container workspace (min-width: 881px) {
+  [data-screen] .layout { align-items: stretch; }
+  /* 基准高度取 0，由剩余空间决定格子高度，避免格子里的事项把整行撑高 */
+  [data-screen] .board { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  [data-screen] .grid { flex: 1 1 0; min-height: 0; grid-auto-rows: minmax(80px, 1fr); }
+  [data-screen] .cell { height: auto; min-height: 80px; }
+  /* 右栏不撑高整行：高度跟随日历，内容多时在栏内滚动 */
+  [data-screen] .side { height: 0; min-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  [data-screen] .side > :last-child { flex-grow: 1; }
 }

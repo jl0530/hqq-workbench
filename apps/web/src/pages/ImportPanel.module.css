@@ -4,7 +4,10 @@
 .err { margin: 0; font-size: 13px; color: var(--pink-ink); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .errText { font-size: 13px; color: var(--pink-ink); margin-right: auto; }
 
+/* 卡片标题栏可换行；类名叠写以压过全局 .card-head / .btn */
+.wrapHead.wrapHead { flex-wrap: wrap; gap: 8px; }
 .uploadHeadBtns { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.addMoreBtn.addMoreBtn { height: 30px; font-size: 12.5px; }
 .compactSummary {
   font-size: 12.5px; color: var(--sub); background: var(--surface-soft); border: 1px dashed var(--line);
   border-radius: 12px; padding: 8px 12px;

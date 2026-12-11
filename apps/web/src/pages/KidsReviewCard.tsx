@@ -6,7 +6,6 @@ import { today, useStore } from '../store/useStore';
 import { SUBJECT_TONE } from './EducationGuide';
 import css from './Review.module.css';
 
-const GREEN = '#3D7259';
 const KIND_TONE = { 成长: 'tone-pink', 老师沟通: 'tone-blue', 需关注: 'tone-yellow' } as const;
 
 export function useKidsMonth(ym: Ym) {
@@ -24,8 +23,8 @@ export function KidsReviewCard({ ym }: { ym: Ym }) {
 
   if (sum.empty) {
     return (
-      <section className="card" style={{ gap: 6 }}>
-        <div className="card-head"><span className="card-title">{name}的{m}月</span><Link to="/kids" className="card-link" style={{ color: GREEN }}>子女教育 ›</Link></div>
+      <section className={`card ${css.kidsEmptyCard}`}>
+        <div className="card-head"><span className="card-title">{name}的{m}月</span><Link to="/kids" className={`card-link ${css.kidsLink}`}>子女教育 ›</Link></div>
         <p className={css.empty}>{m}月还没有{name}的打卡、作业或阅读记录。</p>
       </section>
     );
@@ -37,12 +36,12 @@ export function KidsReviewCard({ ym }: { ym: Ym }) {
   const highlights = notes.slice(0, 3);
 
   return (
-    <section className="card" style={{ gap: 12 }}>
+    <section className={`card ${css.kidsCard}`}>
       <div className="card-head">
         <span className="card-title">{name}的{m}月 · 子女教育</span>
         <span className={css.kidHeadLinks}>
           <button type="button" className={css.kidToggle} aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? '收起明细' : '展开明细'}</button>
-          <Link to="/kids" className="card-link" style={{ color: GREEN }}>查看详情 ›</Link>
+          <Link to="/kids" className={`card-link ${css.kidsLink}`}>查看详情 ›</Link>
         </span>
       </div>
 
@@ -63,7 +62,7 @@ export function KidsReviewCard({ ym }: { ym: Ym }) {
           ))}
           {best.length === 0 && <p className={css.empty}>这个月还没有打卡</p>}
           {weak.length > 0 && <>
-            <div className={css.subhead} style={{ marginTop: 10 }}>下个月可以加把劲</div>
+            <div className={`${css.subhead} ${css.subheadSpaced}`}>下个月可以加把劲</div>
             {weak.map((x) => (
               <div key={x.id} className={css.kidTask}><span>{x.name}</span><b className="num">{x.days} 天</b><Bar pct={x.pct} color="var(--yellow-strong)" /></div>
             ))}
@@ -75,14 +74,14 @@ export function KidsReviewCard({ ym }: { ym: Ym }) {
           {scores.map((x) => (
             <div key={x.id} className={css.kidScore}>
               <span className={`pill ${SUBJECT_TONE[x.subject]}`}>{x.subject}</span>
-              <span style={{ flex: 1 }}>{x.name}<small> · {formatMonthDay(x.date)}</small></span>
+              <span className={css.grow}>{x.name}<small> · {formatMonthDay(x.date)}</small></span>
               <b className="num">{x.score}<small> / {x.full}</small></b>
             </div>
           ))}
           {scores.length === 0 && <p className={css.empty}>这个月没有记录成绩</p>}
 
           {highlights.length > 0 && <>
-            <div className={css.subhead} style={{ marginTop: 10 }}>成长记录</div>
+            <div className={`${css.subhead} ${css.subheadSpaced}`}>成长记录</div>
             {highlights.map((n) => (
               <p key={n.id} className={css.kidNote}><span className={`pill ${KIND_TONE[n.kind]}`}>{n.kind}</span>{n.text}</p>
             ))}

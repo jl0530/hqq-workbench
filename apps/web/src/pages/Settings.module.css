@@ -36,6 +36,7 @@
 .error b, .error span { color: var(--pink-ink); }
 
 .btnRow { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+.btnRow.btnRowStart { justify-content: flex-start; }
 .ok { font-size: 13px; color: var(--blue-ink); margin: 0 auto 0 0; }
 .errText { font-size: 13px; color: var(--pink-ink); margin: 0; }
 .confirm { background: var(--pink); border: 1px solid var(--pink-line); border-radius: var(--r-inner); padding: 14px; display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; }
@@ -63,7 +64,5 @@
 .petBreed { font-size: 13.5px; color: var(--sub); }
 
 /* 桌面窗口够高时：三栏等高，每栏最后一张卡拉伸到底 */
-@media (min-width: 861px) and (min-height: 640px) {
-  .cols { align-items: stretch; }
-  .side > :last-child { flex-grow: 1; }
-}
+[data-screen] .cols { align-items: stretch; }
+[data-screen] .side > :last-child { flex-grow: 1; }

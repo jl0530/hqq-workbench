@@ -86,7 +86,7 @@ export default function Calendar() {
     <>
       <header className={css.head}>
         <div className={css.group}>
-          <h1 className="page-title" style={{ marginTop: 0 }}>日历总览</h1>
+          <h1 className={`page-title ${css.title}`}>日历总览</h1>
           <div className={css.switcher}>
             <button type="button" aria-label={prevLabel} onClick={() => shiftMonth(-1)}><Icon name="left" size={16} stroke={2.2} /></button>
             <span className="num" aria-live="polite">{headLabel}</span>
@@ -212,9 +212,9 @@ export default function Calendar() {
         </div>
 
         <aside className={css.side}>
-          <section className="card" style={{ padding: 18, gap: 8 }}>
+          <section className={`card ${css.dayCard}`}>
             <div className="card-head">
-              <span style={{ fontSize: 16, fontWeight: 600 }}>{dayTitle(sel, t)}</span>
+              <span className={css.dayHead}>{dayTitle(sel, t)}</span>
               <button type="button" className={`card-link blue ${css.linkBtn}`} aria-expanded={adding} onClick={() => setAdding((a) => !a)}>{adding ? '收起' : '+ 添加'}</button>
             </div>
             {adding && (
@@ -230,7 +230,7 @@ export default function Calendar() {
             {view === 'day' && selItems.length > 0 && <div className={css.hint}>共 {selItems.length} 项，已在日视图中完整展开</div>}
           </section>
 
-          <section className="card yellow" style={{ padding: 18, gap: 10 }}>
+          <section className={`card yellow ${css.statCard}`}>
             <div className="card-title">{month}月统计</div>
             <div className={css.stats}>
               {stats.map((s) => (

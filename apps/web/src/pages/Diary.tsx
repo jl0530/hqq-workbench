@@ -126,6 +126,14 @@ export default function Diary() {
   const tagCounts = Object.entries(
     monthEntries.flatMap((e) => e.tags).reduce<Record<string, number>>((acc, tag) => ({ ...acc, [tag]: (acc[tag] ?? 0) + 1 }), {}),
   ).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  // 全部日记里最常用的标签，阅读时一键给这篇加上，写日记时一键填入
+  const commonTags = useMemo(() => Object.entries(
+    wb.diary.flatMap((e) => e.tags).reduce<Record<string, number>>((acc, tag) => ({ ...acc, [tag]: (acc[tag] ?? 0) + 1 }), {}),
+  ).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([tag]) => tag), [wb.diary]);
+  const addTag = (e: DiaryEntry, tag: string) => {
+    if (e.tags.includes(tag)) return;
+    saveDiary({ ...e, tags: [...e.tags, tag] });
+  };
 
   const remove = (e: DiaryEntry) => {
     deleteDiary(e.id);
@@ -220,6 +228,7 @@ export default function Diary() {
               entry={editing ?? null}
               date={editing?.date ?? t}
               initialMood={isMood(paramMood) ? paramMood : undefined}
+              commonTags={commonTags}
               onCancel={closeEditor}
               onSave={(e) => {
                 const id = saveDiary(e);
@@ -232,22 +241,13 @@ export default function Diary() {
               <div className={css.readerBar}>
                 <span className={css.readerDate}>{fullDate(selected.date)} · 已自动保存</span>
                 <div className={css.actions}>
+                  <button type="button" className="btn primary" onClick={openNew}>{todayEntry ? '写今天' : '写日记'}</button>
                   <button type="button" className={css.iconBtn} aria-label="编辑这篇日记" onClick={() => openEdit(selected.id)}><Icon name="edit" size={18} /></button>
                   <ConfirmButton label="删除" confirmLabel="确认删除？" ariaLabel="删除这篇日记" onConfirm={() => remove(selected)} />
-                  <button type="button" className="btn primary" onClick={openNew}>{todayEntry ? '写今天' : '写日记'}</button>
                 </div>
               </div>
               <article className={css.article}>
-                <div className={css.moodRead} aria-label={`当天心情：${MOOD_LABEL[selected.mood]}`}>
-                  <span>心情</span>
-                  <span
-                    className={css.moodBadge}
-                    style={{ background: MOOD_ON_BG[selected.mood], borderColor: MOOD_DOT[selected.mood], color: MOOD_STYLE[selected.mood].fg }}
-                  >
-                    <i style={{ background: MOOD_DOT[selected.mood] }} aria-hidden="true" />
-                    {MOOD_LABEL[selected.mood]}
-                  </span>
-                </div>
+                {/* 阅读时不显示心情（列表里已有心情圆点），开始写时心情选择在同一位置弹出 */}
                 <h2 className={css.h2}>{selected.title}</h2>
                 <p className={css.body}>{selected.body}</p>
                 {selected.joys.some((j) => j.trim()) && (
@@ -258,10 +258,16 @@ export default function Diary() {
                     ))}
                   </div>
                 )}
-                {selected.tags.length > 0 && (
+                {(selected.tags.length > 0 || commonTags.length > 0) && (
                   <div className={css.tags}>
                     {selected.tags.map((tag) => (
                       <button key={tag} type="button" className={css.tag} onClick={() => setQ(tag)} aria-label={`搜索标签 ${tag}`}>#{tag}</button>
+                    ))}
+                    {commonTags.filter((tag) => !selected.tags.includes(tag)).length > 0 && (
+                      <span className={css.tagSuggest}>常用</span>
+                    )}
+                    {commonTags.filter((tag) => !selected.tags.includes(tag)).map((tag) => (
+                      <button key={tag} type="button" className={`${css.tag} ${css.tagAdd}`} onClick={() => addTag(selected, tag)} aria-label={`给这篇日记加上标签 ${tag}`}>+ #{tag}</button>
                     ))}
                   </div>
                 )}
@@ -344,9 +350,9 @@ export default function Diary() {
   );
 }
 
-function MoodPills({ value, onPick }: { value: Mood; onPick: (m: Mood) => void }) {
+function MoodPills({ value, onPick, pop }: { value: Mood; onPick: (m: Mood) => void; pop?: boolean }) {
   return (
-    <div className={css.moods} role="group" aria-label="心情">
+    <div className={`${css.moods} ${pop ? css.moodsPop : ''}`} role="group" aria-label="心情">
       <span>心情</span>
       {MOOD_ORDER.map((m) => {
         const on = m === value;
@@ -361,8 +367,8 @@ function MoodPills({ value, onPick }: { value: Mood; onPick: (m: Mood) => void }
   );
 }
 
-function Editor({ entry, date, initialMood, onCancel, onSave }: {
-  entry: DiaryEntry | null; date: Ymd; initialMood?: Mood;
+function Editor({ entry, date, initialMood, commonTags, onCancel, onSave }: {
+  entry: DiaryEntry | null; date: Ymd; initialMood?: Mood; commonTags: string[];
   onCancel: () => void; onSave: (e: Omit<DiaryEntry, 'id'> & { id?: string }) => void;
 }) {
   const initMood = initialMood ?? entry?.mood ?? 'calm';
@@ -404,6 +410,12 @@ function Editor({ entry, date, initialMood, onCancel, onSave }: {
     return () => window.removeEventListener('beforeunload', onUnload);
   }, [isDirty]);
 
+  const splitTags = (s: string) => [...new Set(s.split(/[,，、\s]+/).map((x) => x.replace(/^#/, '').trim()).filter(Boolean))];
+  const tagList = splitTags(tags);
+  const toggleTag = (tag: string) => {
+    setTags((tagList.includes(tag) ? tagList.filter((x) => x !== tag) : [...tagList, tag]).join('，'));
+  };
+
   const submit = (ev: FormEvent) => {
     ev.preventDefault();
     if (!canSave) return;
@@ -415,7 +427,7 @@ function Editor({ entry, date, initialMood, onCancel, onSave }: {
       title: title.trim() || body.trim().split('\n')[0]!.slice(0, 20),
       body: body.trim(),
       joys: joys.map((j) => j.trim()).filter(Boolean),
-      tags: [...new Set(tags.split(/[,，、\s]+/).map((s) => s.replace(/^#/, '').trim()).filter(Boolean))],
+      tags: tagList,
     });
   };
 
@@ -449,7 +461,7 @@ function Editor({ entry, date, initialMood, onCancel, onSave }: {
         />
       )}
       <div className={`${css.article} ${css.editArticle}`}>
-        <MoodPills value={mood} onPick={setMood} />
+        <MoodPills value={mood} onPick={setMood} pop />
         <label>
           <span className="sr-only">标题</span>
           <input className={css.titleInput} placeholder="给今天起个标题" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
@@ -473,6 +485,13 @@ function Editor({ entry, date, initialMood, onCancel, onSave }: {
             <span>标签</span>
             <input className="input" placeholder="用逗号分隔，例如：学习，家人" value={tags} onChange={(e) => setTags(e.target.value)} />
           </label>
+          {commonTags.length > 0 && (
+            <div className={css.tagPicks} role="group" aria-label="常用标签">
+              {commonTags.map((tag) => (
+                <button key={tag} type="button" className={css.tag} aria-pressed={tagList.includes(tag)} onClick={() => toggleTag(tag)}>#{tag}</button>
+              ))}
+            </div>
+          )}
           <VoiceInput className={css.voice} target={bodyRef} value={body} onChange={setBody} />
         </div>
       </div>

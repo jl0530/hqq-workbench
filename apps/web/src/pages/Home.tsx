@@ -98,7 +98,7 @@ export function Home() {
               <label key={x.id} className={css.todo}>
                 <input type="checkbox" className="sr-only" checked={x.done} onChange={() => toggleTodo(x.id)} />
                 <span className={`${css.box} ${x.done ? css.boxOn : ''}`} data-slot="check-circle" aria-hidden="true">{x.done && <Icon name="check" size={11} stroke={2.6} />}</span>
-                <span className={x.done ? css.done : undefined} style={{ flex: 1 }}>{x.text}</span>
+                <span className={x.done ? `${css.grow} ${css.done}` : css.grow}>{x.text}</span>
                 <span className={`pill tone-${TAG_TONE[x.tag]}`}>{x.tag}</span>
               </label>
             ))}
@@ -111,7 +111,7 @@ export function Home() {
           <div className={css.list}>
             {items.map((it) => (
               <div key={it.id} className={css.todo}>
-                <span className={it.done ? css.done : undefined} style={{ flex: 1 }}>{it.title}<small className={css.sub}> · {it.minutes} 分钟</small></span>
+                <span className={it.done ? `${css.grow} ${css.done}` : css.grow}>{it.title}<small className={css.sub}> · {it.minutes} 分钟</small></span>
                 <button type="button" className={it.done ? css.chkOn : css.chk} aria-pressed={it.done}
                   aria-label={it.done ? `${it.title} 已打卡，点击取消` : `${it.title} 打卡`} onClick={() => toggleCheckin(it.id, t)}>
                   {it.done ? <><Icon name="check" size={11} stroke={2.6} />已打卡</> : '打卡'}
@@ -139,7 +139,7 @@ export function Home() {
 
         <section className="card">
           <div className="card-head"><span className="card-title">{m}月计划 · 进行中</span><Link to="/plan" className="card-link yellow">查看 ›</Link></div>
-          <div className={css.list} style={{ gap: 8 }}>
+          <div className={`${css.list} ${css.planList}`}>
             {goals.map((g, i) => (
               <div key={g.id} className={css.goal}>
                 <div><span>{g.name}</span><b className="num">{g.unit === '%' ? `${goalPct(g)}%` : `${g.current}/${g.target}`}</b></div>
@@ -199,7 +199,7 @@ export function Home() {
         </Link>
         <Link to="/plan" className={css.kpi} data-slot="kpi">
           <span>{m}月计划</span>
-          <b className="num" style={{ color: 'var(--yellow-ink)' }}>{progress.pct}%</b>
+          <b className={`num ${css.planPct}`}>{progress.pct}%</b>
           <Bar pct={progress.pct} color="var(--yellow-strong)" />
           <small>{progress.done} / {progress.total} 个目标完成</small>
         </Link>

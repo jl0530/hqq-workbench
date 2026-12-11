@@ -244,12 +244,12 @@ export default function ImportPanel() {
   return (
     <>
       <section className="card">
-        <div className="card-head" style={{ flexWrap: 'wrap', gap: 8 }}>
+        <div className={`card-head ${css.wrapHead}`}>
           <span className="card-title">上传导入</span>
           <div className={css.uploadHeadBtns}>
             {hasContentBelow && !showAi && (
               <>
-                <button type="button" className="btn" style={{ height: 30, fontSize: 12.5 }} onClick={() => inputRef.current?.click()}>
+                <button type="button" className={`btn ${css.addMoreBtn}`} onClick={() => inputRef.current?.click()}>
                   + 继续添加文件
                 </button>
                 <button type="button" className="card-link" onClick={() => setUploadExpanded((v) => !v)} aria-expanded={showFullUpload}>
@@ -420,7 +420,7 @@ export default function ImportPanel() {
 
       {drafts.length > 0 && (
         <section className="card">
-          <div className="card-head" style={{ flexWrap: 'wrap', gap: 8 }}>
+          <div className={`card-head ${css.wrapHead}`}>
             <span className="card-title">预览确认 · 共 {drafts.length} 条</span>
             <span className={css.muted}>已选 <b className="num">{chosen.length}</b> 条 · 合计 <b className="num">{fmtYuan2(chosenTotal)}</b></span>
           </div>

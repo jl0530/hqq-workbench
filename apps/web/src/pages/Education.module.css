@@ -54,6 +54,12 @@
 .errText { margin: 8px 0 0; font-size: 13px; color: var(--pink-ink); }
 .formBox { background: #FFFBFA; border: 1px solid var(--pink-line); border-radius: 18px; padding: 16px; }
 
+/* 卡片内间距：类名叠写以压过全局 .card */
+.cardGap8.cardGap8 { gap: 8px; }
+.cardGap10.cardGap10 { gap: 10px; }
+.cardGap12.cardGap12 { gap: 12px; }
+.loggedNote.loggedNote { color: var(--green-ink); }
+
 .small {
   height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card);
   font-size: 12.5px; color: var(--sub); flex: none;
@@ -160,6 +166,9 @@
 .guideList { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.7; color: var(--ink); }
 .disclaimer { margin: 0; font-size: 12.5px; color: var(--muted); text-align: center; }
 .addRow select { width: 92px; flex: none; }
+/* 数字输入框定宽，压过全局 .input 的 100% */
+.minutesInput.minutesInput { width: 90px; }
+.costInput.costInput { width: 80px; }
 
 /* ---------- 宽屏一屏排版 ---------- */
 .taskGroups { display: block; }
@@ -182,11 +191,6 @@
   /* 阅读：阅读打卡 / 推荐书单 / 书架 三栏并排 */
   .cols3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cols3 > .stack { display: contents; }
-  /* 推荐书单较长：窗口够高时在卡片里滚动 */
-  @media (min-height: 640px) {
-    .logList { max-height: calc(100dvh - 590px); min-height: 160px; overflow-y: auto; overscroll-behavior: contain; margin-right: -8px; padding-right: 8px; }
-    .recList { max-height: calc(100dvh - 400px); overflow-y: auto; overscroll-behavior: contain; margin-right: -8px; padding-right: 8px; }
-  }
   /* 成绩：左侧学科概览竖排，右侧记录两列 */
   .scoresWrap { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); align-items: start; }
   .scoresWrap > .subjects { grid-template-columns: 1fr; }
@@ -198,18 +202,18 @@
 }
 
 /* 桌面窗口够高时：各栏卡片拉伸到页面底部 */
-@media (min-width: 861px) and (min-height: 640px) {
-  @container workspace (min-width: 1100px) {
-    .cols, .scoresWrap { align-items: stretch; }
-    .stack > :last-child { flex-grow: 1; }
-    .scoresWrap > .subjects { grid-auto-rows: 1fr; }
-  }
+@container workspace (min-width: 1100px) {
+  [data-screen] .cols, [data-screen] .scoresWrap { align-items: stretch; }
+  [data-screen] .stack > :last-child { flex-grow: 1; }
+  [data-screen] .scoresWrap > .subjects { grid-auto-rows: 1fr; }
+  /* 阅读：推荐书单、最近阅读较长，占满所在卡片的剩余高度并在卡片里滚动（不写死窗口扣减值） */
+  [data-screen] .cols3 { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  [data-screen] .cols3 > .stack > *, [data-screen] .cols3 > * { min-height: 0; }
+  [data-screen] .recList, [data-screen] .logList { flex: 1 1 0; min-height: 120px; overflow-y: auto; overscroll-behavior: contain; margin-right: -8px; padding-right: 8px; }
 }
 /* 家长指南：窗口高时改三栏、字号放大，读起来更舒服，也不在下方留大片空白 */
-@media (min-width: 861px) and (min-height: 1000px) {
-  @container workspace (min-width: 1100px) {
-    .guide { columns: 3 340px; }
-    .guide > section { padding: 14px 18px; }
-    .guideList { gap: 7px; font-size: 14.5px; line-height: 1.75; }
-  }
+@container workspace (min-width: 1100px) {
+  [data-screen='tall'] .guide { columns: 3 340px; }
+  [data-screen='tall'] .guide > section { padding: 14px 18px; }
+  [data-screen='tall'] .guideList { gap: 7px; font-size: 14.5px; line-height: 1.75; }
 }

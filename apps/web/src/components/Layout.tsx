@@ -5,6 +5,7 @@ import { flushPendingSaves, useStore } from '../store/useStore';
 import { PwaToast } from './PwaToast';
 import { Icon, type IconName } from './Icon';
 import { setTheme, useTheme } from '../lib/theme';
+import { useScreenFit } from '../lib/screenFit';
 import { Mascot } from './Mascot';
 import { Pets } from './Pets';
 import css from './Layout.module.css';
@@ -41,11 +42,6 @@ export function Layout() {
   const moreBtnRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
 
-  const hydrateError = useStore((s) => s.hydrateError);
-  const saveError = useStore((s) => s.saveError);
-  const backupVisible = useBackupNoticeVisible();
-  const hasTopNotice = Boolean(hydrateError || saveError || backupVisible);
-
   // 统一提升 beforeinstallprompt 状态，桌面侧栏与手机顶栏/更多抽屉共享同一次安装机会
   useEffect(() => {
     const onPrompt = (e: Event) => { e.preventDefault(); setInstallEvt(e as InstallPromptEvent); };
@@ -57,6 +53,8 @@ export function Layout() {
       window.removeEventListener('appinstalled', onInstalled);
     };
   }, []);
+
+  const screenFit = useScreenFit();
 
   // 跟踪 860px 桌面/移动切换，窄屏卸载浮动宠物以节省观察器开销并自动收起抽屉
   useEffect(() => {
@@ -197,9 +195,8 @@ export function Layout() {
       <main
         className={css.main}
         data-slot="main"
-        style={{ '--notice-space': hasTopNotice ? '76px' : '0px' } as React.CSSProperties}
       >
-        <div className={css.inner}>
+        <div className={css.inner} data-screen={screenFit}>
           <StorageNotice />
           <BackupNotice />
           <Outlet />
@@ -286,7 +283,7 @@ export function Layout() {
       <PwaToast />
 
       {/* 手账风用：给边框加一点抖动，像铅笔画的线 */}
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
+      <svg width="0" height="0" className={css.svgDefs} aria-hidden="true" focusable="false">
         <filter id="hqq-rough" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n" />
           <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" />
@@ -316,12 +313,6 @@ function StorageNotice() {
       )}
     </div>
   );
-}
-
-function useBackupNoticeVisible() {
-  const { settings, folder } = useBackup();
-  const { pathname } = useLocation();
-  return pathname !== '/settings' && settings.enabled && folder !== 'unsupported' && folder !== 'granted';
 }
 
 /** 自动备份需要用户处理时，在页面顶部提示（设置页本身不提示） */

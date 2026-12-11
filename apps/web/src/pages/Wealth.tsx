@@ -161,7 +161,7 @@ export default function Wealth() {
 
       <div className={css.board}>
       <div className={css.row}>
-        <section className={`card ${css.narrow} ${css.aScore}`} style={{ gap: 14 }}>
+        <section className={`card ${css.narrow} ${css.aScore} ${css.scoreCard}`}>
           <div className="card-head">
             <span className="card-title">财商健康评分</span>
             {ready && <span className={`pill tone-${tone}`}>{light.label} · {metrics.iqGradeLabel}</span>}
@@ -185,7 +185,7 @@ export default function Wealth() {
         </section>
 
         <section className={`card ${css.wide} ${css.aTrend}`}>
-          <div className="card-head" style={{ flexWrap: 'wrap', gap: 8 }}>
+          <div className={`card-head ${css.wrapHead}`}>
             <span className="card-title">未来 13 个月还款趋势</span>
             <span className={css.hint}>
               {firstUp ? `${firstUp.fullLabel}起月供上升，建议提前预留差额` : '贷款月供与信用卡待还合计（不含保单）'}
@@ -223,8 +223,8 @@ export default function Wealth() {
             ))}
           </div>
           <div className={css.legend}>
-            <span><i style={{ background: 'var(--blue-line)' }} />常规贷款+信用卡待还</span>
-            <span><i style={{ background: 'var(--pink-strong)' }} />月供上升后</span>
+            <span><i className={css.legendBase} />常规贷款+信用卡待还</span>
+            <span><i className={css.legendUp} />月供上升后</span>
           </div>
         </section>
       </div>
@@ -247,7 +247,7 @@ export default function Wealth() {
         </section>
 
         <section className={`${css.wide} ${css.adviceCol} ${css.aAdv}`}>
-          <div className="card-head" style={{ padding: '0 4px', flexWrap: 'wrap' }}>
+          <div className={`card-head ${css.adviceColHead}`}>
             <span className="card-title">财商顾问说</span>
             <span className={css.hint}>建议仅供参考，不构成投资建议</span>
           </div>
@@ -256,7 +256,7 @@ export default function Wealth() {
             return (
               <div key={a.id} className={css.advice}>
                 <span className={css.adviceDot} style={{ background: TONE_DOT[at], borderColor: `var(--${at})` }} />
-                <div style={{ flex: 1 }}>
+                <div className={css.grow}>
                   <div className={css.adviceHead}>
                     <span className={`pill tone-${at}`}>{a.badge}</span>
                     <span className={css.adviceCat}>{a.category}</span>
@@ -271,7 +271,7 @@ export default function Wealth() {
           {advice.length === 0 && (
             <div className={css.advice}>
               <span className={css.adviceDot} style={{ background: TONE_DOT.blue, borderColor: 'var(--blue)' }} />
-              <div style={{ flex: 1 }}>
+              <div className={css.grow}>
                 <div className={css.adviceTitle}>目前没有需要注意的地方</div>
                 <div className={css.adviceText}>各项指标都在健康线内，继续保持现在的节奏就好。</div>
               </div>
@@ -281,8 +281,8 @@ export default function Wealth() {
       </div>
 
       <div className={css.row}>
-        <section className={`card ${css.wide} ${css.aRepay}`} style={{ gap: 4 }}>
-          <div className="card-head" style={{ paddingBottom: 8 }}>
+        <section className={`card ${css.wide} ${css.aRepay} ${css.repayCard}`}>
+          <div className={`card-head ${css.listHead}`}>
             <span className="card-title">{curMonth}月还款清单</span>
             <Link to="/calendar" className="card-link">还款日历 ›</Link>
           </div>
@@ -305,8 +305,8 @@ export default function Wealth() {
           {events.length === 0 && <p className={css.empty}>本月没有需要还的款项</p>}
           <div className={css.totals}>
             <div><span>本月应还合计</span><b className="num">{fmtYuan2(month.grandTotal)}</b></div>
-            <div><span>公积金对冲</span><b className="num" style={{ color: 'var(--blue-ink)' }}>- {fmtYuan2(month.gjjTotal)}</b></div>
-            <div><span>实际现金支出</span><b className="num" style={{ color: 'var(--pink-ink)' }}>{fmtYuan2(month.cashOutOfPocket)}</b></div>
+            <div><span>公积金对冲</span><b className={`num ${css.gjjNum}`}>- {fmtYuan2(month.gjjTotal)}</b></div>
+            <div><span>实际现金支出</span><b className={`num ${css.cashNum}`}>{fmtYuan2(month.cashOutOfPocket)}</b></div>
             <div><span>已标记还款</span><b className="num">{fmtYuan2(paidTotal)}</b></div>
           </div>
         </section>

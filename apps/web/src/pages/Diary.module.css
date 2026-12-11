@@ -188,14 +188,12 @@ label.joy :global(.input) { border-color: var(--yellow-line); padding: 8px 12px;
   .layout[data-right='chat'] .side, .layout[data-right='stats'] .chat { display: none; }
   .side { display: flex; flex-direction: column; }
   .chat { height: auto; min-height: 480px; }
-  @media (min-height: 600px) {
-    .wrap { height: calc(100dvh - var(--shell-pad-y, 40px) - var(--notice-space, 0px)); min-height: 540px; }
-    .layout { height: 100%; }
-    .listPane, .reader, .side, .chat { min-height: 0; height: 100%; }
-    .list { max-height: none; flex: 1; }
-    .reader, .side { overflow-y: auto; overscroll-behavior: contain; }
-    .side { padding: 4px 6px 10px 2px; }
-  }
+  [data-screen] .wrap { flex: 1 1 0; min-height: 540px; display: flex; flex-direction: column; }
+  [data-screen] .layout { flex: 1 1 0; min-height: 0; }
+  [data-screen] .listPane, [data-screen] .reader, [data-screen] .side, [data-screen] .chat { min-height: 0; height: 100%; }
+  [data-screen] .list { max-height: none; flex: 1; }
+  [data-screen] .reader, [data-screen] .side { overflow-y: auto; overscroll-behavior: contain; }
+  [data-screen] .side { padding: 4px 6px 10px 2px; }
 }
 
 /* 宽屏（≥1280px）：列表 / 阅读 / 统计 / 心情树洞 四栏，整页一屏，各栏在自己里面滚动 */
@@ -208,15 +206,14 @@ label.joy :global(.input) { border-color: var(--yellow-line); padding: 8px 12px;
   }
   .chat { height: auto; min-height: 560px; }
   .side { display: flex; flex-direction: column; align-content: start; }
-  @media (min-height: 640px) {
-    .wrap { height: calc(100dvh - var(--shell-pad-y, 40px) - var(--notice-space, 0px)); min-height: 540px; }
-    .layout { height: 100%; grid-template-rows: minmax(0, 1fr); }
-    .listPane, .reader, .side, .chat { min-height: 0; height: 100%; }
-    .list { max-height: none; flex: 1; }
-    .reader, .side { overflow-y: auto; overscroll-behavior: contain; }
-    .side { padding: 14px 6px 10px 2px; }
-    .side > :last-child { flex-grow: 1; }
-  }
+  /* 高度由内容区的剩余空间决定（内容区已铺满一屏），不再按窗口高度写死扣减值 */
+  [data-screen] .wrap { flex: 1 1 0; min-height: 540px; display: flex; flex-direction: column; }
+  [data-screen] .layout { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  [data-screen] .listPane, [data-screen] .reader, [data-screen] .side, [data-screen] .chat { min-height: 0; height: 100%; }
+  [data-screen] .list { max-height: none; flex: 1; }
+  [data-screen] .reader, [data-screen] .side { overflow-y: auto; overscroll-behavior: contain; }
+  [data-screen] .side { padding: 14px 6px 10px 2px; }
+  [data-screen] .side > :last-child { flex-grow: 1; }
 }
 
 :global([data-theme='sketch']) .listPane { border: 2px solid var(--ink-line); border-radius: var(--wob-a); box-shadow: 3px 4px 0 var(--ink-soft); }
@@ -239,3 +236,20 @@ label.joy :global(.input) { border-color: var(--yellow-line); padding: 8px 12px;
 .editFoot { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
 .editFoot > .tagField { flex: 1 1 260px; }
 .editFoot > .voice { flex: 1 1 220px; margin-top: 0; }
+
+/* 阅读时的常用标签：虚线小签，点一下给这篇日记加上 */
+.tagSuggest { align-self: center; font-size: 12px; color: var(--muted); margin-left: 4px; }
+.tagAdd { border-style: dashed; color: var(--muted); }
+/* 写日记时：标签输入框下方的常用标签，点一下加入/移除 */
+.tagPicks { flex: 1 1 100%; display: flex; gap: 6px; flex-wrap: wrap; order: 1; }
+.tagPicks .tag { height: 26px; font-size: 12px; padding: 0 9px; }
+.tagPicks .tag[aria-pressed='true'] { background: var(--pink); border-color: var(--pink-line); color: var(--pink-ink); }
+/* 开始写时，心情选择在原来显示心情的位置弹出 */
+.moodsPop { animation: moodPop .28s cubic-bezier(.3, 1.5, .5, 1) both; transform-origin: left center; }
+.moodsPop button { animation: moodPop .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+.moodsPop button:nth-of-type(2) { animation-delay: .03s; }
+.moodsPop button:nth-of-type(3) { animation-delay: .06s; }
+.moodsPop button:nth-of-type(4) { animation-delay: .09s; }
+.moodsPop button:nth-of-type(5) { animation-delay: .12s; }
+@keyframes moodPop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .moodsPop, .moodsPop button { animation: none; } }

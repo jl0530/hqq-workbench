@@ -138,7 +138,7 @@ function TaskCard({ t }: { t: string }) {
   }));
 
   return (
-    <section className="card" style={{ gap: 12 }}>
+    <section className={`card ${css.cardGap12}`}>
       <div className="card-head">
         <span className="card-title">今日打卡</span>
         <button type="button" className={css.small} aria-expanded={manage} onClick={() => { setManage((v) => !v); setEditing(null); setDraft(null); }}>{manage ? '完成' : '管理打卡项'}</button>
@@ -209,7 +209,7 @@ function TodayHomework({ t }: { t: string }) {
   const done = list.filter((h) => h.done).length;
 
   return (
-    <section className="card yellow" style={{ gap: 10 }}>
+    <section className={`card yellow ${css.cardGap10}`}>
       <div className="card-head">
         <span className="card-title">今日作业</span>
         <span className={css.meta}>{done} / {list.length} 完成 · {list.filter((h) => h.checked).length} 已检查</span>
@@ -244,7 +244,7 @@ function ScreenCard({ t }: { t: string }) {
   const set = (n: number) => updateEdu((e) => ({ screen: { ...e.screen, [t]: Math.max(0, Math.min(600, n)) } }));
   const over = v > limit;
   return (
-    <section className="card" style={{ gap: 10 }}>
+    <section className={`card ${css.cardGap10}`}>
       <div className="card-head">
         <span className="card-title">屏幕时间</span>
         <span className={css.meta}>上限 {limit} 分钟 · 就寝 {edu.child.bedtime}</span>
@@ -267,7 +267,7 @@ function WeekCard({ t }: { t: string }) {
   const edu = useStore((s) => s.edu);
   const week = eduWeek(edu, t);
   return (
-    <section className="card" style={{ gap: 10 }}>
+    <section className={`card ${css.cardGap10}`}>
       <div className="card-head"><span className="card-title">本周打卡</span><span className={css.meta}>每天完成比例</span></div>
       <div className={css.week} role="img" aria-label={`本周打卡完成率：${week.map((d, i) => `周${WEEK_LABELS[i]} ${d.future ? '未到' : `${d.pct}%`}`).join('，')}`}>
         {week.map((d, i) => (

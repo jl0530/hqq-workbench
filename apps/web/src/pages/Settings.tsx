@@ -165,7 +165,7 @@ function ManualBackupCard() {
     <section className="card">
       <div className="card-head"><span className="card-title">手动备份与恢复</span></div>
       <p className={css.desc}>导出的文件保存到浏览器的下载文件夹。恢复会覆盖现在的全部数据。</p>
-      <div className={css.btnRow} style={{ justifyContent: 'flex-start' }}>
+      <div className={`${css.btnRow} ${css.btnRowStart}`}>
         <button type="button" className="btn" onClick={() => { downloadBackup(wb, fin, edu); setMsg({ ok: true, text: '备份文件已下载。' }); }}>导出备份</button>
         <label className="btn">
           从备份恢复…
@@ -203,7 +203,7 @@ function DemoDataCard() {
         清空后从零开始；财智的数据在「财智录入 → 参数与重置」里单独清空。
       </p>
       <p className={css.small}>操作前建议先点上面的「导出备份」留一份。</p>
-      <div className={css.btnRow} style={{ justifyContent: 'flex-start' }}>
+      <div className={`${css.btnRow} ${css.btnRowStart}`}>
         {!isEmpty && (
           <ConfirmButton className="btn" label="清空工作台数据" confirmLabel="确认清空？再点一次"
             onConfirm={() => { resetWorkbench('empty'); setMsg('已清空工作台，可以开始记录自己的内容了。'); }} />
@@ -236,7 +236,7 @@ function StorageCard() {
       </div>
       <p className={css.small}>开启后，浏览器在磁盘紧张时不会自动清理本应用的数据。安装到桌面后通常会直接批准。</p>
       {persisted === false && (
-        <div className={css.btnRow} style={{ justifyContent: 'flex-start' }}>
+        <div className={`${css.btnRow} ${css.btnRowStart}`}>
           <button type="button" className="btn" onClick={() => void requestPersistentStorage().then((v) => setPersisted(Boolean(v)))}>开启防清理保护</button>
         </div>
       )}

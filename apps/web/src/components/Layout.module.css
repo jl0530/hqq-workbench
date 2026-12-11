@@ -48,11 +48,9 @@
   max-width: 2200px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--gap);
   container: workspace / inline-size;
 }
-/* 桌面：内容区至少铺满一屏，页面主体（最后一块）把剩余高度吃掉，不在底部留大片空白 */
-@media (min-width: 861px) and (min-height: 640px) {
-  .inner { min-height: calc(100dvh - var(--shell-pad-y, 40px)); }
-  .inner > :last-child:not([data-nofill]), .inner > [data-fill] { flex-grow: 1; }
-}
+/* 桌面且窗口够高（判断见 lib/screenFit.ts）：内容区至少铺满一屏，页面主体（最后一块）把剩余高度吃掉 */
+.inner[data-screen] { min-height: calc(100dvh - var(--shell-pad-y, 40px)); }
+.inner[data-screen] > :last-child:not([data-nofill]), .inner[data-screen] > [data-fill] { flex-grow: 1; }
 
 .notice {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -199,6 +197,9 @@
 :global([data-theme='sketch']) .themeSwitch input:checked + span { background: var(--hqq-red-deep); }
 .themeSwitch input:checked + span::after { transform: translateX(14px); }
 .themeSwitch input:focus-visible + span { outline: 2px solid var(--blue-strong); outline-offset: 2px; }
+
+/* 手账滤镜定义用的隐形 svg，不占位 */
+.svgDefs { position: absolute; }
 
 @media (prefers-reduced-motion: reduce) {
   .bottomBar, .tabIcon, .themeSwitch span, .themeSwitch span::after { transition: none; }

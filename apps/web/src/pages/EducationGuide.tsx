@@ -98,7 +98,7 @@ export function GuideTab() {
     <>
       <div className={css.guide}>
         {SECTIONS.map((s) => (
-          <section key={s.title} className={`card ${s.tone === 'blue' || s.tone === 'yellow' || s.tone === 'lilac' ? s.tone : ''}`} style={{ gap: 8 }}>
+          <section key={s.title} className={`card ${s.tone === 'blue' || s.tone === 'yellow' || s.tone === 'lilac' ? s.tone : ''} ${css.cardGap8}`}>
             <div className="card-title">{s.title}</div>
             <ul className={css.guideList}>{s.items.map((x) => <li key={x}>{x}</li>)}</ul>
           </section>

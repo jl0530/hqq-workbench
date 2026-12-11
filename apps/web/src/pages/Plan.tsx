@@ -95,7 +95,7 @@ export default function Plan() {
     <>
       <header className={css.head}>
         <div className={css.headLeft}>
-          <h1 className="page-title" style={{ marginTop: 0 }}>月度计划</h1>
+          <h1 className={`page-title ${css.pageTitle}`}>月度计划</h1>
           <div className={css.switcher}>
             <button aria-label="上个月" onClick={() => setYm(addMonths(ym, -1))}><Icon name="left" size={16} stroke={2.2} /></button>
             <span className="num">{formatYm(ym)}</span>
@@ -148,7 +148,7 @@ export default function Plan() {
                       <Bar pct={goalPct(g)} color={st.bar} />
                       <div className={css.goalOps}>
                         {g.linkedToWealth && <Link to="/wealth" className={`pill tone-lilac ${css.linked}`}>来自财智</Link>}
-                        <span style={{ flex: 1 }} />
+                        <span className={css.grow} />
                         <button className={css.small} aria-label={`${g.name} 减少`} disabled={g.current <= 0}
                           onClick={() => updateGoal(g.id, { current: Math.max(0, g.current - (g.unit === '%' ? 5 : 1)) })}>−</button>
                         <button className={css.small} aria-label={`${g.name} 增加`}
@@ -164,8 +164,8 @@ export default function Plan() {
           </div>
 
           <div className={css.bottomRow}>
-            <section className={`card ${css.events}`} style={{ padding: '12px 16px', gap: 0 }}>
-              <div className="card-head" style={{ paddingBottom: 8 }}>
+            <section className={`card ${css.events}`}>
+              <div className={`card-head ${css.listHead}`}>
                 <span className="card-title">重要事项</span>
                 <Link to="/calendar" className="card-link yellow">在日历中查看</Link>
               </div>
@@ -176,13 +176,13 @@ export default function Plan() {
                 return (
                   <Link key={e.id} to={`/calendar?d=${e.date}`} className={css.event}>
                     <span className="num" style={{ background: tone.bg, color: tone.fg }}>{Number(e.date.slice(5, 7))}/{Number(e.date.slice(8))}</span>
-                    <span style={{ flex: 1 }}>{e.title}</span>
+                    <span className={css.grow}>{e.title}</span>
                     <span className={css.meta}>{n === 0 ? '今天' : n > 0 ? `还有 ${n} 天` : formatMonthDay(e.date)}</span>
                   </Link>
                 );
               })}
               </div>
-              {events.length === 0 && <p className={css.empty} style={{ borderTop: '1px solid var(--line-soft)', paddingTop: 12 }}>本月没有待办的重要事项</p>}
+              {events.length === 0 && <p className={`${css.empty} ${css.eventsEmpty}`}>本月没有待办的重要事项</p>}
             </section>
             <Link to="/wealth" className={`card pink ${css.budget}`}>
               <span className={css.budgetHead}><span>{m}月日常花销预算</span><span>财智 ›</span></span>
@@ -195,8 +195,8 @@ export default function Plan() {
         </div>
 
         <div className={css.side}>
-          <section className="card" style={{ padding: '12px 16px', gap: 4 }}>
-            <div className="card-head" style={{ paddingBottom: 6 }}>
+          <section className={`card ${css.todoCard}`}>
+            <div className={`card-head ${css.todoHead}`}>
               <span className="card-title">今日待办</span>
               <span className={css.meta}>{todos.filter((x) => x.done).length} / {todos.length}</span>
             </div>
@@ -205,23 +205,23 @@ export default function Plan() {
                 <label className={css.todoLabel}>
                   <input type="checkbox" className="sr-only" checked={x.done} onChange={() => toggleTodo(x.id)} />
                   <span className={`${css.box} ${x.done ? css.boxOn : ''}`} data-slot="check-circle" aria-hidden="true">{x.done && <Icon name="check" size={12} stroke={2.6} />}</span>
-                  <span className={x.done ? css.done : undefined} style={{ flex: 1 }}>{x.text}</span>
+                  <span className={x.done ? `${css.grow} ${css.done}` : css.grow}>{x.text}</span>
                   <span className={`pill tone-${TAG_TONE[x.tag]}`}>{x.tag}</span>
                 </label>
                 <button className={css.small} aria-label={`删除待办 ${x.text}`} onClick={() => deleteTodo(x.id)}><Icon name="close" size={14} /></button>
               </div>
             ))}
-            {todos.length === 0 && <p className={css.empty} style={{ padding: '8px 0' }}>今天还没有待办</p>}
+            {todos.length === 0 && <p className={`${css.empty} ${css.emptyPad}`}>今天还没有待办</p>}
             <TodoForm onAdd={(text, tag) => addTodo({ date: t, text, tag })} />
           </section>
 
-          <section className="card" style={{ padding: '12px 16px', gap: 10 }}>
+          <section className={`card ${css.habitCard}`}>
             <div className="card-head">
               <span className="card-title">习惯追踪 · 本周</span>
               <button type="button" className={css.manageBtn} aria-expanded={habitEdit} onClick={() => setHabitEdit((v) => !v)}>{habitEdit ? '完成' : '管理'}</button>
             </div>
             {habitEdit ? <HabitManager /> : habits.length === 0 ? (
-              <p className={css.empty} style={{ padding: '8px 0' }}>还没有习惯 · <button type="button" className={css.linkBtn} onClick={() => setHabitEdit(true)}>添加一个</button></p>
+              <p className={`${css.empty} ${css.emptyPad}`}>还没有习惯 · <button type="button" className={css.linkBtn} onClick={() => setHabitEdit(true)}>添加一个</button></p>
             ) : (
               <div className={css.habits}>
                 <span />{WEEK_LABELS.map((w) => <span key={w}>{w}</span>)}
@@ -282,7 +282,7 @@ function GoalForm({ cat, setCat, onAdd, onCancel }: {
             {GOAL_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
           </select>
         </label>
-        <label className={css.field} style={{ flex: '3 1 200px' }}><span>目标名称</span>
+        <label className={`${css.field} ${css.nameField}`}><span>目标名称</span>
           <input className="input" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="例如：每周跑步 3 次" />
         </label>
         <label className={css.field}><span>目标数</span>

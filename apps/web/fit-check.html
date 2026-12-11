@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>一屏适配检查 · 红旗旗工作台（开发用）</title>
+<style>
+  body { font: 14px/1.6 system-ui, 'Microsoft YaHei', sans-serif; margin: 24px; color: #3a3033; background: #fbf7f0; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.tip { margin: 0 0 16px; color: #7a6d70; }
+  fieldset { border: 1px solid #e3d7d2; border-radius: 10px; padding: 8px 14px; margin: 0 0 12px; background: #fff; }
+  legend { padding: 0 4px; color: #7a6d70; }
+  label { margin-right: 16px; white-space: nowrap; }
+  button { font: inherit; padding: 6px 18px; border-radius: 999px; border: 1px solid #c9726b; background: #e2574c; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { margin-left: 12px; color: #7a6d70; }
+  table { border-collapse: collapse; margin-top: 16px; background: #fff; }
+  th, td { border: 1px solid #e3d7d2; padding: 5px 12px; text-align: center; }
+  th:first-child, td:first-child { text-align: left; }
+  td.ok { background: #e7f4e4; color: #2f6b2a; }
+  td.warn { background: #fff4d6; color: #8a6412; }
+  td.bad { background: #fde3e0; color: #a3352c; }
+  .legend span { display: inline-block; padding: 0 8px; margin-right: 8px; border-radius: 6px; }
+  #frames { position: fixed; left: -100000px; top: 0; }
+  #frames iframe { border: 0; display: block; }
+</style>
+</head>
+<body>
+<h1>一屏适配检查</h1>
+<p class="tip">
+  只在开发服务器（npm run dev）里打开：<code>http://127.0.0.1:5777/fit-check.html</code>。
+  按浏览器最大化后的可视区域逐页检查：是否要上下滚动、是否横向溢出、底部是否留了大片空白。
+  每个尺寸用一个看不见的窗口载入页面，读的是本机同一份数据，不会写入任何内容。
+</p>
+
+<fieldset id="sizes"><legend>窗口尺寸（显示器 · Windows 缩放）</legend></fieldset>
+<fieldset id="routes"><legend>页面</legend></fieldset>
+<button id="run" type="button">开始检查</button><span id="status"></span>
+<p class="legend">
+  <span style="background:#e7f4e4">铺满一屏</span>
+  <span style="background:#fff4d6">底部空白 &gt; 40px</span>
+  <span style="background:#fde3e0">要下拉 / 横向溢出</span>
+</p>
+<div id="result"></div>
+<div id="frames"></div>
+
+<script type="module">
+const SIZES = [
+  { w: 1920, h: 945, name: '1080P · 100%（有书签栏）', on: true },
+  { w: 1920, h: 1032, name: '1080P · 100%（应用窗口）', on: true },
+  { w: 2560, h: 1305, name: '2K · 100%', on: true },
+  { w: 2048, h: 1020, name: '2K · 125%', on: false },
+  { w: 1707, h: 830, name: '4K · 225%（本机）', on: false },
+  { w: 1536, h: 730, name: '1080P · 125%', on: false },
+];
+const ROUTES = [
+  ['/', '工作台'], ['/diary', '日记本'], ['/diary?new=1', '写日记'], ['/study', '学习打卡'], ['/plan', '月度计划'],
+  ['/review', '月度总结'], ['/calendar', '日历总览'], ['/kids', '子女教育·今日'], ['/kids?t=homework', '子女教育·作业'],
+  ['/kids?t=reading', '子女教育·阅读'], ['/kids?t=scores', '子女教育·成绩'], ['/kids?t=rewards', '子女教育·奖励'],
+  ['/kids?t=notes', '子女教育·成长记录'], ['/kids?t=guide', '子女教育·家长指南'], ['/wealth', '红旗财智'], ['/settings', '设置'],
+];
+const BLANK_WARN = 40;
+
+const $ = (s) => document.querySelector(s);
+const sizeBox = $('#sizes'), routeBox = $('#routes');
+SIZES.forEach((s, i) => sizeBox.insertAdjacentHTML('beforeend',
+  `<label><input type="checkbox" data-i="${i}" ${s.on ? 'checked' : ''}> ${s.w}×${s.h} ${s.name}</label>`));
+ROUTES.forEach(([p, n], i) => routeBox.insertAdjacentHTML('beforeend',
+  `<label><input type="checkbox" data-i="${i}" checked> ${n}</label>`));
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function loadFrame(size) {
+  return new Promise((resolve) => {
+    const f = document.createElement('iframe');
+    f.width = size.w; f.height = size.h;
+    f.onload = () => resolve(f);
+    f.src = '/';
+    $('#frames').append(f);
+  });
+}
+
+async function measure(f, path) {
+  const w = f.contentWindow;
+  w.history.pushState({}, '', path);
+  w.dispatchEvent(new w.PopStateEvent('popstate'));
+  // 等懒加载的页面代码和数据渲染完
+  for (let t = 0; t < 30; t++) {
+    await sleep(100);
+    if (w.document.querySelector('main > div > :last-child')) break;
+  }
+  await sleep(500);
+  const d = w.document.documentElement;
+  const over = d.scrollHeight - w.innerHeight;
+  const hOverflow = d.scrollWidth > w.innerWidth;
+  const inner = w.document.querySelector('main > div');
+  let blank = 0;
+  if (inner) {
+    let bottom = 0;
+    for (const el of inner.querySelectorAll(':scope > *, :scope > * > *')) bottom = Math.max(bottom, el.getBoundingClientRect().bottom);
+    blank = Math.round(inner.getBoundingClientRect().bottom - bottom);
+  }
+  return { over, hOverflow, blank };
+}
+
+function cell(r) {
+  if (r.hOverflow) return `<td class="bad">横向溢出</td>`;
+  if (r.over > 0) return `<td class="bad">超出 ${r.over}px</td>`;
+  if (r.blank > BLANK_WARN) return `<td class="warn">空白 ${r.blank}px</td>`;
+  return `<td class="ok">✓</td>`;
+}
+
+$('#run').addEventListener('click', async () => {
+  const sizes = [...sizeBox.querySelectorAll('input:checked')].map((x) => SIZES[+x.dataset.i]);
+  const routes = [...routeBox.querySelectorAll('input:checked')].map((x) => ROUTES[+x.dataset.i]);
+  if (!sizes.length || !routes.length) return;
+  $('#run').disabled = true;
+  $('#frames').innerHTML = '';
+  const results = routes.map(() => []);
+  let bad = 0;
+  for (const [si, size] of sizes.entries()) {
+    $('#status').textContent = `正在检查 ${size.w}×${size.h}…`;
+    const f = await loadFrame(size);
+    await sleep(800);
+    for (const [ri, [path]] of routes.entries()) {
+      const r = await measure(f, path);
+      results[ri][si] = r;
+      if (r.over > 0 || r.hOverflow) bad++;
+    }
+    f.remove();
+  }
+  $('#result').innerHTML = `<table><tr><th>页面</th>${sizes.map((s) => `<th>${s.w}×${s.h}<br><small>${s.name}</small></th>`).join('')}</tr>${
+    routes.map(([, n], ri) => `<tr><td>${n}</td>${results[ri].map(cell).join('')}</tr>`).join('')}</table>`;
+  $('#status').textContent = bad ? `完成：${bad} 处需要下拉或横向溢出` : '完成：全部一屏放下';
+  window.__fitResults = { sizes, routes, results };
+  $('#run').disabled = false;
+});
+</script>
+</body>
+</html>

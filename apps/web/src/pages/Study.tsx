@@ -95,9 +95,9 @@ export default function Study() {
         </div>
       </header>
 
-      {managing && <div style={{ marginBottom: 'var(--gap)' }}><StudyManager onClose={() => setManaging(false)} /></div>}
+      {managing && <div className={css.managerWrap}><StudyManager onClose={() => setManaging(false)} /></div>}
       <div className={css.grid} data-slot="card-grid">
-        <section className={`card blue ${css.aStreak}`} style={{ gap: 16 }}>
+        <section className={`card blue ${css.aStreak} ${css.streakCard}`}>
           <div className="card-title">连续打卡</div>
           <div className={css.big}>
             <span className="num">{streak}</span>
@@ -111,8 +111,8 @@ export default function Study() {
           <div className={css.dashed}>{encourage}</div>
         </section>
 
-        <section className={`card ${css.aToday}`} style={{ padding: '12px 16px', gap: 0 }}>
-          <div className="card-head" style={{ paddingBottom: 8 }}>
+        <section className={`card ${css.aToday} ${css.listCard}`}>
+          <div className={`card-head ${css.listHead}`}>
             <span className="card-title">今日打卡</span>
             <span className={css.meta}>{doneItems} / {items.length} 已完成</span>
           </div>
@@ -193,8 +193,8 @@ export default function Study() {
           </div>
         </section>
 
-        <section className={`card ${css.aProj}`} style={{ padding: '12px 16px', gap: 0 }}>
-          <div className="card-head" style={{ paddingBottom: 8 }}>
+        <section className={`card ${css.aProj} ${css.listCard}`}>
+          <div className={`card-head ${css.listHead}`}>
             <span className="card-title">学习项目</span>
             <span className={css.meta}>{activeProjects} 个进行中</span>
           </div>
@@ -220,7 +220,7 @@ export default function Study() {
           )}
         </section>
 
-        <section className={`card yellow ${css.aNotes}`} style={{ gap: 10 }}>
+        <section className={`card yellow ${css.aNotes} ${css.notesCard}`}>
           <div className="card-title">最近的学习笔记</div>
           <form className={css.noteForm} onSubmit={submitNote}>
             <div className={css.noteRow}>

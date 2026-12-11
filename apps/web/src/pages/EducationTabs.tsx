@@ -36,7 +36,7 @@ export function HomeworkTab({ t }: P) {
 
   return (
     <div className={css.cols}>
-      <section className="card yellow" style={{ gap: 10 }}>
+      <section className={`card yellow ${css.cardGap10}`}>
         <div className="card-head">
           <div className={css.switcher}>
             <button type="button" aria-label="前一天" onClick={() => setDay(addDays(day, -1))}><Icon name="left" size={16} stroke={2} /></button>
@@ -58,7 +58,7 @@ export function HomeworkTab({ t }: P) {
         <p className={css.hint}>建议流程：孩子独立做完 → 自己检查一遍 → 家长只圈出有错的题、不直接说答案 → 孩子自己改。</p>
       </section>
 
-      <section className="card" style={{ gap: 10 }}>
+      <section className={`card ${css.cardGap10}`}>
         <div className="card-head">
           <span className="card-title">错题本</span>
           <div className={css.seg} data-slot="pill-tabs" role="radiogroup" aria-label="显示哪些错题">
@@ -134,18 +134,18 @@ export function ReadingTab({ t }: P) {
   return (
     <div className={`${css.cols} ${css.cols3}`}>
       <div className={css.stack}>
-        <section className="card lilac" style={{ gap: 12 }}>
+        <section className={`card lilac ${css.cardGap12}`}>
           <div className="card-head"><span className="card-title">阅读打卡</span><span className={css.meta}>连续 {readingStreak(edu, t)} 天 · 近两周 {total14} 分钟</span></div>
           <form className={css.addRow} onSubmit={log}>
             <select className="input" value={bookId} onChange={(e) => setBookId(e.target.value)} aria-label="读的哪本书">
               <option value="">（不指定书）</option>
               {edu.books.filter((b) => b.status !== '读完').map((b) => <option key={b.id} value={b.id}>{b.title}</option>)}
             </select>
-            <input className="input" type="number" min={1} max={300} value={minutes} onChange={(e) => setMinutes(e.target.value)} aria-label="阅读分钟" style={{ width: 90 }} />
+            <input type="number" min={1} max={300} value={minutes} onChange={(e) => setMinutes(e.target.value)} aria-label="阅读分钟" className={`input ${css.minutesInput}`} />
             <span className={css.meta}>分钟</span>
             <button type="submit" className="btn primary">记一次</button>
           </form>
-          {loggedNote && <div className={css.meta} role="status" style={{ color: 'var(--green-ink)' }}>{loggedNote}</div>}
+          {loggedNote && <div className={`${css.meta} ${css.loggedNote}`} role="status">{loggedNote}</div>}
           <div className={css.bars14} role="img" aria-label={`近 14 天阅读分钟：${days.map((d) => `${formatMonthDay(d.date)} ${d.minutes}`).join('，')}`}>
             {days.map((d) => (
               <div key={d.date} title={`${formatMonthDay(d.date)} · ${d.minutes} 分钟`}>
@@ -174,7 +174,7 @@ export function ReadingTab({ t }: P) {
           <p className={css.hint}>每天 20 分钟就很好。读完可以问一句「最喜欢哪个人物？为什么？」，比让孩子写读后感更有用。</p>
         </section>
 
-        <section className="card" style={{ gap: 8 }}>
+        <section className={`card ${css.cardGap8}`}>
           <div className="card-head"><span className="card-title">三年级推荐书单</span><span className={css.meta}>仅供参考</span></div>
           <div className={css.recList}>
           {RECOMMENDED_BOOKS.map((b) => (
@@ -188,7 +188,7 @@ export function ReadingTab({ t }: P) {
         </section>
       </div>
 
-      <section className="card" style={{ gap: 10 }}>
+      <section className={`card ${css.cardGap10}`}>
         <div className="card-head">
           <span className="card-title">书架</span>
           <span className={css.meta}>读完 {edu.books.filter((b) => b.status === '读完').length} 本</span>
@@ -247,7 +247,7 @@ export function ScoresTab({ t }: P) {
         {SUBJECTS.filter((s) => s !== '其他').map((s: Subject) => {
           const sum = scoreSummary(edu, s);
           return (
-            <section key={s} className="card" style={{ gap: 8 }}>
+            <section key={s} className={`card ${css.cardGap8}`}>
               <div className="card-head"><span className={`pill ${SUBJECT_TONE[s]}`}>{s}</span><span className={css.meta}>最近 {sum.list.length} 次</span></div>
               <div className={css.avg}><b className="num">{sum.avg ?? '—'}</b><span>{sum.avg != null ? '平均得分率 %' : '还没有成绩'}</span></div>
               {sum.pcts.length >= 2 && <div className={sum.trend >= 0 ? css.up : css.down}>比上次 {sum.trend >= 0 ? '↑' : '↓'} {Math.abs(sum.trend)}</div>}
@@ -257,7 +257,7 @@ export function ScoresTab({ t }: P) {
         })}
       </div>
 
-      <section className="card" style={{ gap: 10 }}>
+      <section className={`card ${css.cardGap10}`}>
         <div className="card-head"><span className="card-title">测验与考试记录</span></div>
         {draft ? (
           <div className={css.formBox}>
@@ -307,7 +307,7 @@ export function RewardsTab({ t }: P) {
 
   return (
     <div className={css.cols}>
-      <section className="card yellow" style={{ gap: 12 }}>
+      <section className={`card yellow ${css.cardGap12}`}>
         <div className="card-head">
           <span className="card-title">兑换奖励</span>
           <button type="button" className={css.small} aria-expanded={manage} onClick={() => setManage((v) => !v)}>{manage ? '完成' : '管理奖励'}</button>
@@ -327,7 +327,7 @@ export function RewardsTab({ t }: P) {
         {manage && (
           <form className={css.addRow} onSubmit={add}>
             <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="奖励内容，如：周末去图书馆" aria-label="奖励内容" maxLength={30} />
-            <input className="input" type="number" min={1} step={1} value={cost} onChange={(e) => setCost(e.target.value)} aria-label="需要几颗星星" style={{ width: 80 }} />
+            <input className={`input ${css.costInput}`} type="number" min={1} step={1} value={cost} onChange={(e) => setCost(e.target.value)} aria-label="需要几颗星星" />
             <span className={css.meta}>颗</span>
             <button type="submit" className={css.round} aria-label="添加奖励" disabled={!name.trim()}><Icon name="plus" size={16} stroke={2} /></button>
           </form>
@@ -335,7 +335,7 @@ export function RewardsTab({ t }: P) {
         <p className={css.hint}>奖励尽量选陪伴和体验（一起玩、出去走走），少用零食和电子产品；和孩子一起商量定价，他会更有动力。</p>
       </section>
 
-      <section className="card" style={{ gap: 8 }}>
+      <section className={`card ${css.cardGap8}`}>
         <div className="card-head"><span className="card-title">兑换记录</span></div>
         {edu.redemptions.map((r) => (
           <div key={r.id} className={css.row}>
@@ -370,7 +370,7 @@ export function NotesTab({ t }: P) {
   };
 
   return (
-    <section className="card" style={{ gap: 12 }}>
+    <section className={`card ${css.cardGap12}`}>
       <div className="card-head">
         <span className="card-title">成长记录</span>
         <div className={css.seg} data-slot="pill-tabs" role="radiogroup" aria-label="筛选">

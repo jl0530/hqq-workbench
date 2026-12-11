@@ -101,7 +101,7 @@ export default function Review() {
     <>
       <header className={css.head}>
         <div className={css.title}>
-          <h1 className="page-title" style={{ marginTop: 0 }}>月度总结</h1>
+          <h1 className={`page-title ${css.pageTitle}`}>月度总结</h1>
           <div className={css.switcher}>
             <button className={css.arrow} aria-label="上一个月" onClick={() => goMonth(prev)}><Icon name="left" size={16} stroke={2} /></button>
             <span className={`num ${css.month}`}>{formatYm(ym)}</span>
@@ -115,35 +115,35 @@ export default function Review() {
         </div>
       </header>
 
-      <section className="card lilac" style={{ padding: '14px 18px', gap: 14 }}>
+      <section className={`card lilac ${css.heroCard}`}>
         <h2 className={css.hero}>{headline}</h2>
         <div className={css.tiles}>
           <Link to="/diary" className={css.tile} data-slot="tile">
             <div>写了日记</div>
-            <p><b className="num" style={{ color: 'var(--pink-ink)' }}>{diary.length}</b><span> 篇 · {diaryDelta === 0 ? '与上月持平' : `比上月 ${diaryDelta > 0 ? '+' : ''}${diaryDelta}`}</span></p>
+            <p><b className={`num ${css.diaryNum}`}>{diary.length}</b><span> 篇 · {diaryDelta === 0 ? '与上月持平' : `比上月 ${diaryDelta > 0 ? '+' : ''}${diaryDelta}`}</span></p>
           </Link>
           <Link to="/study" className={css.tile} data-slot="tile">
             <div>学习打卡</div>
-            <p><b className="num" style={{ color: 'var(--blue-ink)' }}>{studyDays}</b><span> 天 · 共 {studyHours} 小时</span></p>
+            <p><b className={`num ${css.studyNum}`}>{studyDays}</b><span> 天 · 共 {studyHours} 小时</span></p>
           </Link>
           <Link to="/plan" className={css.tile} data-slot="tile">
             <div>目标完成</div>
-            <p><b className="num" style={{ color: 'var(--yellow-ink)' }}>{progress.done}</b><span> / {progress.total} 个 · 完成度 {progress.pct}%</span></p>
+            <p><b className={`num ${css.goalNum}`}>{progress.done}</b><span> / {progress.total} 个 · 完成度 {progress.pct}%</span></p>
           </Link>
           <Link to="/kids" className={css.tile} data-slot="tile">
             <div>{kids.edu.child.nickname} · 打卡达标</div>
-            <p><b className="num" style={{ color: 'var(--green-ink)' }}>{kids.sum.checkin.goodDays}</b><span> 天 · 得 {kids.sum.checkin.starsIn} 颗星星</span></p>
+            <p><b className={`num ${css.kidsNum}`}>{kids.sum.checkin.goodDays}</b><span> 天 · 得 {kids.sum.checkin.starsIn} 颗星星</span></p>
           </Link>
           <Link to="/wealth" className={css.tile} data-slot="tile">
             <div>{money.label}</div>
-            <p><b className="num" style={{ color: 'var(--lilac-ink)' }}>{money.big}</b><span>{money.sub}</span></p>
+            <p><b className={`num ${css.moneyNum}`}>{money.big}</b><span>{money.sub}</span></p>
             {demoKind !== 'none' && <small>{demoKind === 'mixed' ? '含财智演示数据' : '财智演示数据'}</small>}
           </Link>
         </div>
       </section>
 
       <div className={css.board}>
-        <section className={`card ${css.aMood}`} style={{ gap: 14 }}>
+        <section className={`card ${css.aMood} ${css.moodCard}`}>
           <div className="card-head">
             <span className="card-title">心情分布</span>
             <span className={css.meta}>{moodTotal ? `记录了 ${moodTotal} 天${top ? ` · 最多是${MOOD_LABEL[top]}` : ''}` : '这个月还没有心情记录'}</span>
@@ -164,8 +164,8 @@ export default function Review() {
           </div>
         </section>
 
-        <section className={`card ${css.aGoals}`} style={{ padding: '12px 16px', gap: 0 }}>
-          <div className="card-head" style={{ paddingBottom: 8 }}>
+        <section className={`card ${css.aGoals} ${css.goalsCard}`}>
+          <div className={`card-head ${css.listHead}`}>
             <span className="card-title">{m}月目标完成情况</span>
             <span className={css.meta}>{progress.done} 完成 · {progress.total - progress.done} 未完成</span>
           </div>
@@ -264,10 +264,10 @@ function ReviewNotes({ ym, next, review }: { ym: Ym; next: Ym; review: MonthRevi
     <>
       <div className={css.qs}>
         {QUESTIONS.map((q) => (
-          <section key={q.key} className="card" style={{ padding: '12px 16px', gap: 10 }}>
+          <section key={q.key} className={`card ${css.qCard}`}>
             <div className={css.qHead}>
               <span className={`num tone-${q.tone} ${css.qNum}`}>{q.n}</span>
-              <label htmlFor={`rv-${q.key}`} style={{ flex: 1 }} className="card-title">{q.title}</label>
+              <label htmlFor={`rv-${q.key}`} className={`card-title ${css.grow}`}>{q.title}</label>
               {!editing && (
                 <button className={css.iconBtn} aria-label={`编辑：${q.title}`} onClick={() => startEdit(q.key)}>
                   <Icon name="edit" size={15} stroke={2} />
@@ -279,7 +279,7 @@ function ReviewNotes({ ym, next, review }: { ym: Ym; next: Ym; review: MonthRevi
                 ref={(el) => { refs.current[q.key] = el; }}
                 value={draft[q.key]} onChange={(e) => setDraft({ ...draft, [q.key]: e.target.value })} />
             ) : (
-              <div className={css.qText}>{review?.[q.key] || <span style={{ color: 'var(--muted)' }}>还没写</span>}</div>
+              <div className={css.qText}>{review?.[q.key] || <span className={css.notYet}>还没写</span>}</div>
             )}
           </section>
         ))}
