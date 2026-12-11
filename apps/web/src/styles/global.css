@@ -2,6 +2,8 @@
 :root {
   --bg: #FFFCFA;
   --card: #FFFFFF;
+  --surface-soft: #F7EFEE;
+  --surface-hover: #FBF5F4;
   --line: #EFE3E1;
   --line-soft: #F4ECEA;
   --ring: #E3D6D3;
@@ -32,6 +34,11 @@
   --lilac-strong: #B9A6CC;
   --lilac-ink: #8A5577;
 
+  --green: #EAF5EF;
+  --green-line: #C7E3D4;
+  --green-strong: #76B596;
+  --green-ink: #2E6A4F;
+
   --r-card: 18px;
   --gap: 14px;
   --r-inner: 14px;
@@ -51,7 +58,7 @@ button { cursor: pointer; }
 h1, h2, h3 { margin: 0; }
 
 /* ---------- 通用组件类 ---------- */
-.num { font-family: var(--num); font-weight: 800; }
+.num { font-family: var(--num); font-weight: 800; font-variant-numeric: tabular-nums; }
 
 .card {
   background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card);
@@ -72,8 +79,11 @@ h1, h2, h3 { margin: 0; }
 .btn {
   height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
   background: var(--card); font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background .15s, border-color .15s, filter .15s;
 }
+.btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--ring); }
 .btn.primary { background: var(--pink-line); border-color: #E8B5BF; color: var(--pink-deep); font-weight: 600; }
+.btn.primary:hover:not(:disabled) { background: #EEBCC6; border-color: var(--pink-strong); }
 .btn.block { border-radius: var(--r-btn); width: 100%; }
 .btn:disabled { opacity: .5; cursor: default; }
 
@@ -82,6 +92,7 @@ h1, h2, h3 { margin: 0; }
 .tone-yellow { background: var(--yellow); color: var(--yellow-ink); }
 .tone-blue { background: var(--blue); color: var(--blue-ink); }
 .tone-lilac { background: var(--lilac); color: var(--lilac-ink); }
+.tone-green { background: var(--green); color: var(--green-ink); }
 
 .bar { height: 6px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
 .bar > i { display: block; height: 100%; border-radius: 999px; }
@@ -90,12 +101,12 @@ h1, h2, h3 { margin: 0; }
   width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
   padding: 8px 12px; outline: none;
 }
-.input:focus { border-color: var(--pink-strong); }
+.input:focus { border-color: var(--pink-ink); box-shadow: 0 0 0 3px var(--pink); }
 
 .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .page-sub { font-size: 13px; color: var(--sub); }
 .page-title { margin-top: 2px; font-size: 24px; font-weight: 700; }
 
-.grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--gap); }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--gap); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; }

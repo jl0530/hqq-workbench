@@ -9,71 +9,74 @@
   --hqq-red-soft: #FBE1DD;
   --hqq-sun: #F6C453;
   --i-flag: url('../assets/hqq/flag.svg');
-  accent-color: var(--hqq-red);
+  accent-color: var(--hqq-red-deep);
 }
 [data-theme='sketch'] ::selection { background: rgba(228, 87, 77, .22); }
 
 /* ---------- 标志：小红旗 ---------- */
-[data-theme='sketch'] [class*='_logo_'] {
+[data-theme='sketch'] [data-slot='logo'] {
   font-size: 0; background: #FFF6EF var(--i-flag) center / 24px 24px no-repeat;
 }
-[data-theme='sketch'] [class*='_brandName_']::first-letter { color: var(--hqq-red); }
-[data-theme='sketch'] [class*='_brandEn_'] { color: var(--hqq-red-deep); }
+[data-theme='sketch'] [data-slot='brand-name']::first-letter { color: var(--hqq-red); }
+[data-theme='sketch'] [data-slot='brand-en'] { color: var(--hqq-red-deep); }
 
 /* ---------- 内容区顶上的彩旗串 ---------- */
-[data-theme='sketch'] main[class*='_main_'] { position: relative; padding-top: 38px; }
-[data-theme='sketch'] main[class*='_main_']::before {
+[data-theme='sketch'] main[data-slot='main'] { position: relative; padding-top: 38px; }
+[data-theme='sketch'] main[data-slot='main']::before {
   content: ''; position: absolute; top: 0; left: 0; right: 0; height: 26px; pointer-events: none;
   background: url('../assets/hqq/bunting.svg') left top / 200px 26px repeat-x;
 }
 
 /* ---------- 页面标题：旗旗红荧光笔 + 「旗」字印章 ---------- */
 [data-theme='sketch'] .page-title::after,
-[data-theme='sketch'] [class*='_hello_'] h1::after {
+[data-theme='sketch'] [data-slot='hello'] h1::after {
   content: ''; display: inline-block; width: 25px; height: 25px; margin-left: 8px; vertical-align: -4px; transform: rotate(-8deg);
   background: url('../assets/hqq/seal.svg') center / contain no-repeat;
 }
 
 /* ---------- 导航：在当前页插一面小旗 ---------- */
-[data-theme='sketch'] nav [class*='_link_'][class*='_active_'] { color: var(--hqq-red-deep); }
-[data-theme='sketch'] nav [class*='_link_'][class*='_active_']::after {
+[data-theme='sketch'] [data-slot='nav'] [data-slot='nav-link'][aria-current='page'] { color: var(--hqq-red-deep); }
+[data-theme='sketch'] [data-slot='nav'] [data-slot='nav-link'][aria-current='page']::after {
   content: ''; width: 18px; height: 18px; margin-left: auto; flex: none; transform: rotate(8deg);
   background: var(--i-flag) center / contain no-repeat;
 }
 
-/* ---------- 主按钮：旗旗红 ---------- */
-[data-theme='sketch'] .btn.primary { background: var(--hqq-red); color: #fff; }
-[data-theme='sketch'] .btn.primary::before { filter: brightness(0) invert(1); opacity: .9; }
+/* ---------- 主按钮：深旗旗红保证白字 5.52:1 对比度 ---------- */
+[data-theme='sketch'] .btn.primary { background: var(--hqq-red-deep); border-color: var(--ink-line); color: #fff; }
+[data-theme='sketch'] .btn.primary:hover:not(:disabled) { background: #A6352E; }
+[data-theme='sketch'] .btn.primary::before { filter: brightness(0) invert(1); opacity: .92; }
 
 /* ---------- 品牌胶带：HQQ ♡ ---------- */
 [data-theme='sketch'] .card:nth-child(6n+1)::before {
   width: 92px; background: url('../assets/hqq/washi-hqq.svg') 0 0 / 46px 18px repeat-x;
 }
 
-/* ---------- 今天：日历上用旗旗红圈出来 ---------- */
-html[data-theme='sketch'] [class*='_today_'] { background: var(--hqq-red); color: #fff; }
+/* ---------- 今天：日历上用深旗旗红圈出来 ---------- */
+html[data-theme='sketch'] [data-slot='today'] { background: var(--hqq-red-deep); color: #fff; }
 
 /* ---------- 今日全部完成：盖一枚「旗开得胜」 ---------- */
-[data-theme='sketch'] [class*='_kpi_'][data-win]::after {
+[data-theme='sketch'] [data-slot='kpi'][data-win]::after {
   top: 2px; right: 2px; width: 46px; height: 46px; transform: rotate(14deg);
   background: url('../assets/hqq/seal-win.svg') center / contain no-repeat;
   animation: hqq-stamp .35s cubic-bezier(.3, 1.6, .5, 1) both;
 }
 @keyframes hqq-stamp { from { opacity: 0; transform: rotate(14deg) scale(1.8); } }
 
-/* ---------- 侧栏底部：署名 ---------- */
-[data-theme='sketch'] [class*='_foot_']::after {
+/* ---------- 侧栏底部：署名（精确绑定侧栏页脚，不再误命中导入面板底部按钮栏） ---------- */
+[data-theme='sketch'] [data-slot='sidebar-foot']::after {
   content: '—— 旗旗的小手账 ♡'; order: -1; align-self: flex-end; transform: rotate(-3deg);
-  font-family: var(--font); font-size: 13.5px; font-weight: 700; color: var(--hqq-red);
+  font-family: var(--font); font-size: 13.5px; font-weight: 700; color: var(--hqq-red-deep);
 }
-[data-theme='sketch'] [class*='_foot_']::before { order: -2; }
+[data-theme='sketch'] [data-slot='sidebar-foot']::before { order: -2; }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-theme='sketch'] [class*='_kpi_'][data-win]::after { animation: none; }
+  [data-theme='sketch'] [data-slot='kpi'][data-win]::after { animation: none; }
 }
 
-/* 窄屏横向导航：不压缩导航项，小旗不会被挤出边框 */
-[data-theme='sketch'] nav[class*='_nav_'] > div { flex: none; }
-
-/* 页面底部给右下角的旗旗留出位置，滚到底时不挡内容 */
-@media (min-width: 761px) { [data-theme='sketch'] main[class*='_main_'] { padding-bottom: 72px; } }
+/* 桌面端页面底部给右下角的旗旗留出位置，并同步 --shell-pad-y 供日记一屏布局扣除 */
+@media (min-width: 861px) {
+  [data-theme='sketch'] main[data-slot='main'] {
+    --shell-pad-y: 110px;
+    padding-bottom: 72px;
+  }
+}

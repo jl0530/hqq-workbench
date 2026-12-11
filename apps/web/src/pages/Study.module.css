@@ -1,7 +1,7 @@
 .tools { display: flex; gap: 10px; flex-wrap: wrap; }
 .blueBtn { background: var(--blue-line); border-color: #A9C4E2; color: #1F3550; font-weight: 600; }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--gap); align-items: start; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: var(--gap); align-items: start; }
 
 .meta { font-size: 12.5px; color: var(--sub); }
 .empty { margin: 0; padding-top: 8px; font-size: 13px; color: var(--muted); }
@@ -80,8 +80,20 @@
 .textarea { resize: vertical; min-height: 64px; line-height: 1.6; font-size: 14px; border-color: var(--yellow-line); }
 .select:focus, .textarea:focus { border-color: var(--yellow-strong); }
 .saveBtn { background: var(--yellow-line); border-color: var(--yellow-strong); color: var(--yellow-ink); font-weight: 600; flex: none; }
-.note { background: var(--card); border: 1px solid var(--yellow-line); border-radius: var(--r-inner); padding: 12px 14px; }
-.note > div { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--yellow-ink); }
+.note { background: var(--card); border: 1px solid var(--yellow-line); border-radius: var(--r-inner); padding: 10px 14px; }
+.noteHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--yellow-ink); }
+.noteOps { display: inline-flex; align-items: center; gap: 6px; }
+.noteBtn {
+  height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card);
+  font-size: 12px; color: var(--sub);
+}
+.noteBtn:hover { color: var(--yellow-ink); border-color: var(--yellow-strong); }
+.noteEdit { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.noteEditBtns { display: flex; justify-content: flex-end; gap: 8px; }
+.moreNotes {
+  height: 34px; border-radius: 999px; border: 1px dashed var(--yellow-strong); background: rgba(255, 255, 255, .6);
+  color: var(--yellow-ink); font-size: 13px; font-weight: 600;
+}
 .note > p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; }
 
 .linkBtn { border: 0; background: none; padding: 0; color: var(--blue-ink); font: inherit; text-decoration: underline; cursor: pointer; }

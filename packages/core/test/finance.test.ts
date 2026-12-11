@@ -80,4 +80,15 @@ describe('calendarEngine', () => {
     expect(ics).toContain('TRIGGER:-P1D');
     expect(ics.endsWith('END:VCALENDAR')).toBe(true);
   });
+
+  it('短月（如 2 月）31 日还款自动落到当月最后一天且保留原 key', () => {
+    const state = createDemoState();
+    state.loans[0]!.dueDay = 31;
+    const feb = getNaturalMonthEvents('2027-02', state, '2026-12', new Date(2027, 1, 28));
+    const ev = feb.events.find((e) => e.id === `ev-${state.loans[0]!.id}`);
+    expect(ev).toBeDefined();
+    expect(ev!.day).toBe(28);
+    expect(ev!.daysLeft).toBe(0);
+    expect(ev!.key).toBe(`2027-02__ev-${state.loans[0]!.id}`);
+  });
 });

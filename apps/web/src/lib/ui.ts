@@ -3,8 +3,8 @@ import type { Mood, Tone, TodoTag } from '@hqq/core';
 export const MOOD_STYLE: Record<Mood, { bg: string; ring: string; fg: string }> = {
   happy: { bg: '#FDF4DA', ring: '#F3E0A6', fg: '#86651A' },
   calm: { bg: '#E6EFF8', ring: '#C7DAEE', fg: '#456A92' },
-  soso: { bg: '#FFFFFF', ring: '#E3D6D3', fg: '#73636A' },
-  tired: { bg: '#FFFFFF', ring: '#F2C9D0', fg: '#A8506A' },
+  soso: { bg: 'var(--card)', ring: '#E3D6D3', fg: '#73636A' },
+  tired: { bg: 'var(--card)', ring: '#F2C9D0', fg: '#A8506A' },
   low: { bg: '#F1ECF4', ring: '#DDD2E4', fg: '#6E5A80' },
 };
 
@@ -15,14 +15,14 @@ export const TONE_BAR: Record<Tone, string> = {
 };
 
 /** 学习热力 0–3 级的颜色 */
-export const HEAT = ['#FFFFFF', '#DCE8F3', '#B5CDE6', '#8FB1D6'];
+export const HEAT = ['var(--card)', '#DCE8F3', '#B5CDE6', '#8FB1D6'];
 
 /** 日历里 4 类事项的颜色 */
 export const KIND_COLOR = {
   diary: { dot: 'var(--pink-strong)', bg: 'var(--pink)', fg: 'var(--pink-ink)', label: '日记' },
   study: { dot: 'var(--blue-strong)', bg: 'var(--blue)', fg: 'var(--blue-ink)', label: '学习' },
   plan: { dot: 'var(--yellow-strong)', bg: 'var(--yellow)', fg: 'var(--yellow-ink)', label: '计划' },
-  kids: { dot: '#8FC4AC', bg: '#E8F4EE', fg: '#3D7259', label: '孩子' },
+  kids: { dot: 'var(--green-strong)', bg: 'var(--green)', fg: 'var(--green-ink)', label: '孩子' },
   wealth: { dot: 'var(--pink-ink)', bg: 'var(--lilac)', fg: 'var(--lilac-ink)', label: '财智还款' },
 } as const;
 

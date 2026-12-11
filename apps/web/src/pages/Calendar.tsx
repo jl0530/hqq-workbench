@@ -60,15 +60,15 @@ export default function Calendar() {
   const payTotal = wm.events.reduce((s, e) => s + e.amount, 0);
   const unpaid = wm.events.filter((e) => !e.paid).length;
 
-  const pick = (d: Ymd) => setParams((p) => { const n = new URLSearchParams(p); n.set('d', d); n.delete('m'); return n; });
+  const pick = (d: Ymd) => setParams((p) => { const n = new URLSearchParams(p); n.set('d', d); n.delete('m'); return n; }, { preventScrollReset: true });
   const shiftMonth = (k: number) => {
     if (view === 'month') {
-      setParams((p) => { const n = new URLSearchParams(p); n.set('m', addMonths(ym, k)); return n; });
+      setParams((p) => { const n = new URLSearchParams(p); n.set('m', addMonths(ym, k)); return n; }, { preventScrollReset: true });
     } else {
       pick(addDays(sel, (view === 'week' ? 7 : 1) * k));
     }
   };
-  const goToday = () => setParams(() => new URLSearchParams());
+  const goToday = () => setParams(() => new URLSearchParams(), { preventScrollReset: true });
   const toggleKind = (k: DayKind) => setHidden((h) => { const n = new Set(h); if (n.has(k)) n.delete(k); else n.add(k); return n; });
 
   const submit = (e: FormEvent) => {
@@ -88,16 +88,16 @@ export default function Calendar() {
         <div className={css.group}>
           <h1 className="page-title" style={{ marginTop: 0 }}>日历总览</h1>
           <div className={css.switcher}>
-            <button aria-label={prevLabel} onClick={() => shiftMonth(-1)}><Icon name="left" size={16} stroke={2.2} /></button>
+            <button type="button" aria-label={prevLabel} onClick={() => shiftMonth(-1)}><Icon name="left" size={16} stroke={2.2} /></button>
             <span className="num" aria-live="polite">{headLabel}</span>
-            <button aria-label={nextLabel} onClick={() => shiftMonth(1)}><Icon name="right" size={16} stroke={2.2} /></button>
+            <button type="button" aria-label={nextLabel} onClick={() => shiftMonth(1)}><Icon name="right" size={16} stroke={2.2} /></button>
           </div>
-          <button className={css.todayBtn} onClick={goToday}>今天</button>
+          <button type="button" className={css.todayBtn} onClick={goToday}>今天</button>
         </div>
         <div className={css.group}>
           <div className={css.legend}>
             {KINDS.map((k) => (
-              <button key={k} aria-pressed={!hidden.has(k)} onClick={() => toggleKind(k)} title={hidden.has(k) ? '点击显示' : '点击隐藏'}
+              <button key={k} type="button" aria-pressed={!hidden.has(k)} onClick={() => toggleKind(k)} title={hidden.has(k) ? '点击显示' : '点击隐藏'}
                 className={hidden.has(k) ? css.legendOff : undefined}>
                 <i style={{ background: KIND_COLOR[k].dot, borderRadius: k === 'wealth' ? 2 : 999 }} />{KIND_COLOR[k].label}
               </button>
@@ -105,7 +105,7 @@ export default function Calendar() {
           </div>
           <div role="tablist" aria-label="视图" className={css.tabs}>
             {VIEWS.map((v) => (
-              <button key={v.id} role="tab" aria-selected={view === v.id} className={view === v.id ? css.tabOn : undefined} onClick={() => setView(v.id)}>{v.label}</button>
+              <button key={v.id} type="button" role="tab" aria-selected={view === v.id} className={view === v.id ? css.tabOn : undefined} onClick={() => setView(v.id)}>{v.label}</button>
             ))}
           </div>
         </div>
@@ -114,9 +114,9 @@ export default function Calendar() {
       <div className={css.layout}>
         <div className={css.main}>
           {view === 'month' && (
-            <section className={css.board} aria-label={`${month}月月历`}>
+            <section className={css.board} data-slot="cal-board" aria-label={`${month}月月历`}>
               <div className={css.weekHead}>
-                {WEEK_LABELS.map((w, i) => <span key={w} className={i >= 5 ? css.weekend : undefined}>周{w}</span>)}
+                {WEEK_LABELS.map((w, i) => <span key={w} className={i >= 5 ? css.weekend : undefined}><em className={css.wkPrefix}>周</em>{w}</span>)}
               </div>
               <div className={css.grid}>
                 {cells.map((c, i) => {
@@ -125,14 +125,24 @@ export default function Calendar() {
                   const isSel = c.date === sel;
                   const isToday = c.date === t;
                   return (
-                    <button key={c.date} onClick={() => pick(c.date!)} aria-pressed={isSel}
-                      aria-label={`${formatMonthDay(c.date)}${isToday ? '（今天）' : ''}${items.length ? `，${items.length} 项` : ''}`}
+                    <button key={c.date} type="button" onClick={() => pick(c.date!)} aria-pressed={isSel}
+                      data-slot="cal-cell"
+                      aria-label={`${formatMonthDay(c.date)}${isToday ? '（今天）' : ''}${items.length ? `，${items.length} 项：${items.map((x) => x.title).join('、')}` : ''}`}
                       className={`${css.cell} ${isSel ? css.sel : ''}`}>
-                      <span className={`num ${css.dayNum} ${isToday ? css.today : c.weekday >= 5 ? css.weekend : ''}`}>{c.day}</span>
+                      <span className={`num ${css.dayNum} ${isToday ? css.today : c.weekday >= 5 ? css.weekend : ''}`} data-slot={isToday ? 'today' : undefined}>{c.day}</span>
+                      {/* 桌面/宽屏显示事项胶囊，窄屏自动切换为彩色圆点指示 */}
                       {items.slice(0, 2).map((x, j) => (
                         <span key={j} className={css.chip} style={{ background: KIND_COLOR[x.kind].bg, color: KIND_COLOR[x.kind].fg }}>{x.title}</span>
                       ))}
                       {items.length > 2 && <span className={css.more}>+{items.length - 2} 项</span>}
+                      {items.length > 0 && (
+                        <span className={css.dots} aria-hidden="true">
+                          {items.slice(0, 4).map((x, j) => (
+                            <i key={j} style={{ background: KIND_COLOR[x.kind].dot, borderRadius: x.kind === 'wealth' ? 2 : 999 }} />
+                          ))}
+                          {items.length > 4 && <small className="num">+{items.length - 4}</small>}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -141,22 +151,24 @@ export default function Calendar() {
           )}
 
           {view === 'week' && (
-            <section className={css.board} aria-label="周视图">
+            <section className={css.board} data-slot="cal-board" aria-label="周视图">
               <div className={css.weekCols}>
                 {weekOf(sel).map((d, i) => {
                   const items = visible(dayItems(wb, d, ymOf(d) === ym ? dues : wealthDues(fin, ymOf(d), t), kids));
                   return (
                     <div key={d} className={`${css.weekCol} ${d === sel ? css.sel : ''}`}>
-                      <button className={css.weekColHead} onClick={() => pick(d)} aria-pressed={d === sel}>
+                      <button type="button" className={css.weekColHead} onClick={() => pick(d)} aria-pressed={d === sel}>
                         <span className={i >= 5 ? css.weekend : undefined}>周{WEEK_LABELS[i]}</span>
-                        <span className={`num ${css.dayNum} ${d === t ? css.today : i >= 5 ? css.weekend : ''}`}>{parseYmd(d).getDate()}</span>
+                        <span className={`num ${css.dayNum} ${d === t ? css.today : i >= 5 ? css.weekend : ''}`} data-slot={d === t ? 'today' : undefined}>{parseYmd(d).getDate()}</span>
                       </button>
-                      {items.map((x, j) => (
-                        <span key={j} className={css.weekChip} style={{ background: KIND_COLOR[x.kind].bg, color: KIND_COLOR[x.kind].fg }}>
-                          {x.title}{x.amount !== undefined && <b className="num">{fmtYuan2(x.amount)}</b>}
-                        </span>
-                      ))}
-                      {items.length === 0 && <span className={css.weekEmpty}>空闲</span>}
+                      <div className={css.weekBody}>
+                        {items.map((x, j) => (
+                          <span key={j} className={css.weekChip} style={{ background: KIND_COLOR[x.kind].bg, color: KIND_COLOR[x.kind].fg }}>
+                            <span>{x.title}</span>{x.amount !== undefined && <b className="num">{fmtYuan2(x.amount)}</b>}
+                          </span>
+                        ))}
+                        {items.length === 0 && <span className={css.weekEmpty}>空闲</span>}
+                      </div>
                     </div>
                   );
                 })}
@@ -176,7 +188,7 @@ export default function Calendar() {
           <section className="card" style={{ padding: 18, gap: 8 }}>
             <div className="card-head">
               <span style={{ fontSize: 16, fontWeight: 600 }}>{dayTitle(sel, t)}</span>
-              <button className={`card-link blue ${css.linkBtn}`} aria-expanded={adding} onClick={() => setAdding((a) => !a)}>{adding ? '收起' : '+ 添加'}</button>
+              <button type="button" className={`card-link blue ${css.linkBtn}`} aria-expanded={adding} onClick={() => setAdding((a) => !a)}>{adding ? '收起' : '+ 添加'}</button>
             </div>
             {adding && (
               <form className={css.form} onSubmit={submit}>
@@ -188,7 +200,7 @@ export default function Calendar() {
               </form>
             )}
             {view !== 'day' && <ItemList items={selItems} />}
-            {view === 'day' && selItems.length > 0 && <div className={css.hint}>共 {selItems.length} 项，详情见左侧</div>}
+            {view === 'day' && selItems.length > 0 && <div className={css.hint}>共 {selItems.length} 项，已在日视图中完整展开</div>}
           </section>
 
           <section className="card yellow" style={{ padding: 18, gap: 10 }}>
@@ -214,7 +226,7 @@ export default function Calendar() {
                   <span className={e.paid ? css.paidText : undefined}>{e.day}日 {e.title}</span>
                   <span className={css.payMeta}><b className="num">{fmtYuan2(e.amount)}</b> · {e.category}</span>
                 </span>
-                <button className={`${css.payBtn} ${e.paid ? css.payBtnOn : ''}`} aria-pressed={e.paid} onClick={() => togglePaid(e.key)}
+                <button type="button" className={`${css.payBtn} ${e.paid ? css.payBtnOn : ''}`} aria-pressed={e.paid} onClick={() => togglePaid(e.key)}
                   aria-label={`${e.title} ${e.paid ? '已还，点击撤销' : '标记已还'}`}>
                   {e.paid ? <><Icon name="check" size={13} stroke={2.6} />已还</> : '标记已还'}
                 </button>

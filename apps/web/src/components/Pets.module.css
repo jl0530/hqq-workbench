@@ -113,7 +113,8 @@
   100% { opacity: 0; transform: translateY(-12px) scale(.9); }
 }
 
-@media (max-width: 760px) { .layer { display: none; } }
+@media (max-width: 860px) { .layer { display: none; } }
+@media print { .layer { display: none !important; } }
 @media (prefers-reduced-motion: reduce) {
   .pet[data-act] *, .seat[data-walking] .pet { animation: none !important; }
   .seat[data-walking] .walker { animation-duration: 1ms; }

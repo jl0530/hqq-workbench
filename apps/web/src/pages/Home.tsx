@@ -8,7 +8,7 @@ import { Icon } from '../components/Icon';
 import { Bar } from '../components/Ring';
 import { today, useStore } from '../store/useStore';
 import { HEAT, KIND_COLOR, MOOD_STYLE, TAG_TONE, greeting, longDate } from '../lib/ui';
-import { hasFinanceData, scoreLight, wealthDues, wealthOverview } from '../lib/wealth';
+import { hasFinanceData, scoreLight, wealthDues, wealthOverview, wealthUpcoming } from '../lib/wealth';
 import css from './Home.module.css';
 import { KidsScoresCard, KidsTodayCard } from './KidsTodayCard';
 
@@ -67,35 +67,37 @@ export function Home() {
   const hasFin = hasFinanceData(fin);
   const { metrics } = wealthOverview(fin, t);
   const light = scoreLight(metrics.iqScore);
-  const nextDue = dues.filter((d) => d.date >= t && d.note !== '已还').sort((a, b) => a.date.localeCompare(b.date))[0];
+  const nextDue = wealthUpcoming(fin, t, 35)[0];
 
   return (
     <>
       <header className={css.head}>
-        <div className={css.hello}>
+        <div className={css.hello} data-slot="hello">
           <h1>{greeting()}</h1>
           <span>{longDate(t)}</span>
         </div>
         <div className={css.tools}>
-          <label className={css.search}>
+          <label className={css.search} data-slot="search">
             <Icon name="search" size={15} stroke={2} />
             <input aria-label="搜索日记" placeholder="搜索日记…" onKeyDown={(e) => {
-              if (e.key === 'Enter') navigate(`/diary?q=${encodeURIComponent(e.currentTarget.value)}`);
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                navigate(`/diary?q=${encodeURIComponent(e.currentTarget.value)}`);
+              }
             }} />
           </label>
-          <button className="btn primary" onClick={() => navigate('/diary?new=1')}>+ 写日记</button>
+          <button type="button" className="btn primary" onClick={() => navigate('/diary?new=1')}>+ 写日记</button>
         </div>
       </header>
 
       {/* ---------- 主区域 ---------- */}
-      <div className={css.grid}>
+      <div className={css.grid} data-slot="card-grid">
         <section className="card">
           <div className="card-head"><span className="card-title">今日待办</span><Link to="/plan" className="card-link">全部 ›</Link></div>
           <div className={css.list}>
             {todos.map((x) => (
               <label key={x.id} className={css.todo}>
                 <input type="checkbox" className="sr-only" checked={x.done} onChange={() => toggleTodo(x.id)} />
-                <span className={`${css.box} ${x.done ? css.boxOn : ''}`} aria-hidden="true">{x.done && <Icon name="check" size={11} stroke={2.6} />}</span>
+                <span className={`${css.box} ${x.done ? css.boxOn : ''}`} data-slot="check-circle" aria-hidden="true">{x.done && <Icon name="check" size={11} stroke={2.6} />}</span>
                 <span className={x.done ? css.done : undefined} style={{ flex: 1 }}>{x.text}</span>
                 <span className={`pill tone-${TAG_TONE[x.tag]}`}>{x.tag}</span>
               </label>
@@ -127,8 +129,8 @@ export function Home() {
           <div className={css.cal}>
             {WEEK_LABELS.map((w, i) => <span key={w} className={css.wk} style={i >= 5 ? { color: 'var(--pink-ink)' } : undefined}>{w}</span>)}
             {cells.map((c, i) => (
-              <Link key={i} to={c.date ? `/calendar?d=${c.date}` : '/calendar'} className={css.cell} tabIndex={c.date ? 0 : -1} aria-label={c.date ? formatMonthDay(c.date) : undefined}>
-                <span className={`num ${c.date === t ? css.today : ''}`} style={!c.date ? undefined : c.weekday >= 5 && c.date !== t ? { color: 'var(--pink-ink)' } : undefined}>{c.day ?? ''}</span>
+              <Link key={i} to={c.date ? `/calendar?d=${c.date}` : '/calendar'} className={css.cell} data-slot="cal-cell" tabIndex={c.date ? 0 : -1} aria-label={c.date ? formatMonthDay(c.date) : undefined}>
+                <span className={`num ${c.date === t ? css.today : ''}`} data-slot={c.date === t ? 'today' : undefined} style={!c.date ? undefined : c.weekday >= 5 && c.date !== t ? { color: 'var(--pink-ink)' } : undefined}>{c.day ?? ''}</span>
                 <i style={{ background: c.dot }} />
               </Link>
             ))}
@@ -182,62 +184,58 @@ export function Home() {
       </div>
 
       {/* ---------- 信息栏（页面下方）：每格一个关键数字 ---------- */}
-      <nav className={css.kpis} aria-label="今日概览">
-        <Link to="/plan" className={`${css.kpi} ${css.kYellow}`} data-win={dayPct === 100 ? '' : undefined}>
+      <nav className={css.kpis} data-slot="kpis" aria-label="今日概览">
+        <Link to="/plan" className={`${css.kpi} ${css.kYellow}`} data-slot="kpi" data-win={dayPct === 100 ? '' : undefined}>
           <span>今日进度</span>
           <b className="num">{dayPct}%</b>
           <Bar pct={dayPct} color="var(--yellow-strong)" />
           <small>待办 {todos.filter((x) => x.done).length}/{todos.length} · 日记{wroteToday ? '已写' : '未写'}</small>
         </Link>
-        <Link to="/study" className={`${css.kpi} ${css.kBlue}`}>
+        <Link to="/study" className={`${css.kpi} ${css.kBlue}`} data-slot="kpi">
           <span>学习连续</span>
           <b className="num">{streak}<em> 天</em></b>
           <div className={css.heat} aria-hidden="true">{heat.map((c, i) => <i key={i} style={{ background: c }} />)}</div>
           <small>最长 {longestStreak(wb)} 天 · 近 7 天 {(weekMinutes / 60).toFixed(1)}h</small>
         </Link>
-        <Link to="/plan" className={css.kpi}>
+        <Link to="/plan" className={css.kpi} data-slot="kpi">
           <span>{m}月计划</span>
           <b className="num" style={{ color: 'var(--yellow-ink)' }}>{progress.pct}%</b>
           <Bar pct={progress.pct} color="var(--yellow-strong)" />
           <small>{progress.done} / {progress.total} 个目标完成</small>
         </Link>
-        <Link to="/diary" className={`${css.kpi} ${css.kPink}`}>
+        <Link to="/diary" className={`${css.kpi} ${css.kPink}`} data-slot="kpi">
           <span>{m}月日记</span>
           <b className="num">{monthDiary.length}<em> 篇</em></b>
           <small>{wroteToday ? '今天已经写了' : '今天还没写'}</small>
         </Link>
-        <Link to="/kids" className={`${css.kpi} ${css.kGreen}`}>
+        <Link to="/kids" className={`${css.kpi} ${css.kGreen}`} data-slot="kpi">
           <span>{edu.child.nickname}今日打卡</span>
           <b className="num">{kp.done}<em> / {kp.total}</em></b>
-          <Bar pct={kp.pct} color="#8FC4AC" />
+          <Bar pct={kp.pct} color="var(--green-strong)" />
           <small>今天 +{starsOn(edu, t)} ★ · 共 {starBalance(edu)} ★</small>
         </Link>
-        <Link to={`/review?m=${prev}`} className={`${css.kpi} ${css.kLilac}`}>
+        <Link to={`/review?m=${prev}`} className={`${css.kpi} ${css.kLilac}`} data-slot="kpi">
           <span>{pm}月总结</span>
           <b className="num">{prevProgress.pct}%</b>
           <small>日记 {diaryInMonth(wb, prev).length} 篇 · 目标 {prevProgress.done}/{prevProgress.total}</small>
         </Link>
-        <Link to="/wealth" className={css.kpi}>
+        <Link to="/wealth" className={css.kpi} data-slot="kpi">
           <span>财商评分</span>
           {hasFin
-            ? <b className="num" style={{ color: light.color }}>{metrics.iqScore}<em> · {light.label}</em></b>
+            ? <b className="num" style={{ color: light.textColor }}>{metrics.iqScore}<em> · {light.label}</em></b>
             : <b className={css.kEmpty}>未录入</b>}
           <small>{hasFin ? `应急金可撑 ${metrics.emergencyMonths.toFixed(1)} 个月` : '去财智录入数据'}</small>
         </Link>
-        <Link to="/calendar" className={`${css.kpi} ${nextDue && dueDays(nextDue.date, t) <= 7 ? css.kPink : ''}`}>
+        <Link to={nextDue ? `/calendar?d=${nextDue.date}` : '/calendar'} className={`${css.kpi} ${nextDue && nextDue.daysLeft <= 7 ? css.kPink : ''}`} data-slot="kpi">
           <span>下一笔还款</span>
           {nextDue
-            ? <b className="num">{dueDays(nextDue.date, t) === 0 ? '今天' : <>{dueDays(nextDue.date, t)}<em> 天后</em></>}</b>
-            : <b className={css.kEmpty}>本月无</b>}
-          <small title={nextDue?.title}>{nextDue ? `${formatMonthDay(nextDue.date)} ${nextDue.title}` : '本月账单都处理好了'}</small>
+            ? <b className="num">{nextDue.daysLeft === 0 ? '今天' : <>{nextDue.daysLeft}<em> 天后</em></>}</b>
+            : <b className={css.kEmpty}>近期无</b>}
+          <small title={nextDue?.title}>{nextDue ? `${formatMonthDay(nextDue.date)} ${nextDue.title}` : '近一个月账单都处理好了'}</small>
         </Link>
       </nav>
     </>
   );
-}
-
-function dueDays(date: Ymd, t: Ymd) {
-  return Math.round((new Date(date).getTime() - new Date(t).getTime()) / 86_400_000);
 }
 
 function HabitRow({ name, days, onToggle }: { name: string; days: { date: Ymd; done: boolean; future: boolean }[]; onToggle: (d: Ymd) => void }) {
@@ -245,8 +243,9 @@ function HabitRow({ name, days, onToggle }: { name: string; days: { date: Ymd; d
     <>
       <span className={css.habitName} title={name}>{name}</span>
       {days.map((d) => (
-        <button key={d.date} disabled={d.future} onClick={() => onToggle(d.date)} aria-pressed={d.done}
+        <button key={d.date} type="button" disabled={d.future} onClick={() => onToggle(d.date)} aria-pressed={d.done}
           aria-label={`${name} ${formatMonthDay(d.date)}${d.done ? ' 已完成' : ''}`}
+          data-slot="check-circle"
           className={`${css.dot} ${d.done ? css.dotOn : ''} ${d.future ? css.dotFuture : ''}`} />
       ))}
     </>

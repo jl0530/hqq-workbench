@@ -52,41 +52,81 @@ function draftView(draft: Draft): Record<string, unknown> {
 }
 
 export function ItemForm<T>({
-  fields, value, onSave, onCancel, saveLabel = '保存', title,
+  fields, value, onSave, onCancel, saveLabel = '保存', title, validate, autoFocus,
 }: {
-  fields: Field[]; value: T; onSave: (v: T) => void; onCancel?: () => void; saveLabel?: string; title?: string;
+  fields: Field[];
+  value: T;
+  onSave: (v: T) => void;
+  onCancel?: () => void;
+  saveLabel?: string;
+  title?: string;
+  validate?: (v: T) => Partial<Record<string, string>>;
+  autoFocus?: boolean;
 }) {
   const [draft, setDraft] = useState<Draft>(() => toDraft(fields, value));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
   const formId = useId();
   const firstRef = useRef<HTMLFormElement>(null);
+  const timerRef = useRef<number | undefined>(undefined);
 
-  useEffect(() => { setDraft(toDraft(fields, value)); setErrors({}); }, [value, fields]);
-  useEffect(() => { firstRef.current?.querySelector<HTMLElement>('input,select')?.focus(); }, []);
+  const clearSaved = () => {
+    if (timerRef.current !== undefined) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = undefined;
+    }
+    setSaved(false);
+  };
+
+  useEffect(() => () => { if (timerRef.current !== undefined) window.clearTimeout(timerRef.current); }, []);
+  useEffect(() => { setDraft(toDraft(fields, value)); setErrors({}); clearSaved(); }, [value, fields]);
+  // 仅在弹窗/内联新建编辑（带取消按钮或显式 autoFocus）时自动聚焦，避免常驻面板打开页面即抢滚动和弹起手机软键盘
+  useEffect(() => {
+    if (autoFocus ?? Boolean(onCancel)) {
+      firstRef.current?.querySelector<HTMLElement>('input:not([type="checkbox"]),select')?.focus();
+    }
+  }, [autoFocus, onCancel]);
+
+  const updateDraft = (key: string, nextVal: string | boolean) => {
+    clearSaved();
+    setDraft((prev) => ({ ...prev, [key]: nextVal }));
+  };
 
   const view = draftView(draft);
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    clearSaved();
     const r = fromDraft(fields, value, draft);
-    setErrors(r.errors);
-    if (Object.keys(r.errors).length) return;
+    const rawExtra = validate ? validate(r.value) : {};
+    const extraErrors: Record<string, string> = {};
+    for (const [k, msg] of Object.entries(rawExtra)) {
+      if (msg) extraErrors[k] = msg;
+    }
+    const mergedErrors = Object.keys(r.errors).length ? r.errors : extraErrors;
+    setErrors(mergedErrors);
+    const firstErrKey = fields.find((f) => mergedErrors[f.key])?.key ?? Object.keys(mergedErrors)[0];
+    if (firstErrKey) {
+      window.setTimeout(() => {
+        document.getElementById(`${formId}-${firstErrKey}`)?.focus();
+      }, 0);
+      return;
+    }
     onSave(r.value);
     setSaved(true);
-    window.setTimeout(() => setSaved(false), 1600);
+    timerRef.current = window.setTimeout(() => setSaved(false), 1600);
   };
 
   return (
     <form ref={firstRef} className={css.form} onSubmit={submit} noValidate aria-label={title}>
       {title && <div className={css.formTitle}>{title}</div>}
-      <div className={css.grid}>
+      <div className={css.grid} data-slot="form-grid">
         {fields.filter((f) => !f.showIf || f.showIf(view)).map((f) => {
           const id = `${formId}-${f.key}`;
           const err = errors[f.key];
           if (f.type === 'bool') {
             return (
               <label key={f.key} className={`${css.check} ${f.wide ? css.wide : ''}`}>
-                <input type="checkbox" checked={Boolean(draft[f.key])} onChange={(e) => setDraft({ ...draft, [f.key]: e.target.checked })} />
+                <input type="checkbox" checked={Boolean(draft[f.key])} onChange={(e) => updateDraft(f.key, e.target.checked)} />
                 <span>{f.label}{f.hint && <small>{f.hint}</small>}</span>
               </label>
             );
@@ -96,7 +136,7 @@ export function ItemForm<T>({
               <label htmlFor={id}>{f.label}{f.required && <span className={css.req} aria-hidden="true"> *</span>}</label>
               <div className={`${css.control} ${err ? css.bad : ''}`}>
                 {f.type === 'select' ? (
-                  <select id={id} value={String(draft[f.key])} onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}>
+                  <select id={id} value={String(draft[f.key])} onChange={(e) => updateDraft(f.key, e.target.value)}>
                     {(f.choices ?? (f.options ?? []).map((o) => ({ value: o, label: o }))).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                   </select>
                 ) : (
@@ -108,7 +148,7 @@ export function ItemForm<T>({
                     value={String(draft[f.key])}
                     aria-invalid={err ? true : undefined}
                     aria-describedby={err || f.hint ? `${id}-help` : undefined}
-                    onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}
+                    onChange={(e) => updateDraft(f.key, e.target.value)}
                   />
                 )}
                 {f.suffix && <span className={css.suffix}>{f.suffix}</span>}

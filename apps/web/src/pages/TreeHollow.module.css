@@ -149,6 +149,13 @@
 }
 .consentBtns { display: flex; justify-content: flex-end; gap: 6px; }
 
+.jumpBottom {
+  align-self: center; flex: none; height: 28px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--t-leaf-deep); background: var(--t-tree-bg); color: var(--t-tree-ink);
+  font-size: 12px; font-weight: 600; box-shadow: 0 2px 6px rgba(63, 90, 49, .14);
+}
+:global([data-theme='sketch']) .jumpBottom { border: 1.6px solid var(--ink-line); border-radius: var(--wob-btn); }
+
 /* ---------- 底部输入框：文本框 + 工具条在同一个框里 ---------- */
 .compose {
   flex: none; display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 6px 12px;
@@ -176,7 +183,7 @@
 :global([data-theme='sketch']) .chip { border: 1.5px dashed var(--ink-line); }
 .sendBtn {
   flex: none; width: 32px; height: 32px; border-radius: 999px; padding: 0; display: flex; align-items: center; justify-content: center;
-  border: 1px solid var(--t-leaf-deep); background: var(--t-leaf-deep); color: #fff;
+  border: 1px solid #4E7A3A; background: #4E7A3A; color: #fff;
 }
 .sendBtn svg { width: 18px; height: 18px; }
 .sendBtn:hover:not(:disabled) { filter: brightness(.94); }

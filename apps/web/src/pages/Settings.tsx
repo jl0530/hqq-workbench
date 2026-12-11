@@ -105,7 +105,7 @@ function AutoBackupCard() {
             <span className={`num ${css.stepNo}`}>2</span>
             <div className={css.stepBody}>
               <div className={css.stepTitle} id="interval-label">备份周期</div>
-              <div className={css.days} role="radiogroup" aria-labelledby="interval-label">
+              <div className={css.days} data-slot="pill-tabs" role="radiogroup" aria-labelledby="interval-label">
                 {[1, 2, 3, 4, 5, 6, 7].map((d) => (
                   <button key={d} type="button" role="radio" aria-checked={settings.intervalDays === d}
                     className={settings.intervalDays === d ? css.dayOn : undefined} onClick={() => void setIntervalDays(d)}>

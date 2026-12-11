@@ -1,6 +1,6 @@
 /** 环形进度。pct 0–100；label 为环中间的文字 */
 export function Ring({
-  pct, size = 96, width = 9, track = 'var(--yellow-line)', color = 'var(--yellow-strong)', fill = '#FFFFFF',
+  pct, size = 96, width = 9, track = 'var(--yellow-line)', color = 'var(--yellow-strong)', fill = 'var(--card)',
   label, labelColor = 'var(--yellow-ink)', fontSize = 22, ariaLabel,
 }: {
   pct: number; size?: number; width?: number; track?: string; color?: string; fill?: string;
@@ -17,7 +17,7 @@ export function Ring({
           strokeDasharray={`${(c * p) / 100} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
       )}
       {label && (
-        <text x={size / 2} y={size / 2 + fontSize * 0.33} textAnchor="middle" fontFamily="Nunito, sans-serif"
+        <text x={size / 2} y={size / 2 + fontSize * 0.33} textAnchor="middle" style={{ fontFamily: 'var(--num)', fontVariantNumeric: 'tabular-nums' }}
           fontWeight={800} fontSize={fontSize} fill={labelColor}>{label}</text>
       )}
     </svg>

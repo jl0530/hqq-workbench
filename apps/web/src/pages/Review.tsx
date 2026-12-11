@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useBlocker, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   addMonths, daysInMonth, diaryInMonth, formatYm, goalDone, goalsInMonth, MOOD_LABEL, MOOD_ORDER, moodCounts,
   monthProgress, studyDaysInMonth, studyHoursInMonth, topMood, ymOf,
@@ -8,7 +8,7 @@ import {
 import { Icon } from '../components/Icon';
 import { today, useStore } from '../store/useStore';
 import { MOOD_STYLE } from '../lib/ui';
-import { fmtYuan, wealthMonth } from '../lib/wealth';
+import { financeDemoKind, fmtYuan, wealthMonth } from '../lib/wealth';
 import css from './Review.module.css';
 import { KidsReviewCard, useKidsMonth } from './KidsReviewCard';
 
@@ -38,7 +38,7 @@ export default function Review() {
   const prev = addMonths(ym, -1);
   const next = addMonths(ym, 1);
   const m = monthNum(ym);
-  const goMonth = (target: Ym) => setParams(target === addMonths(current, -1) ? {} : { m: target });
+  const goMonth = (target: Ym) => setParams(target === addMonths(current, -1) ? {} : { m: target }, { preventScrollReset: true });
 
   // 日记 & 心情
   const diary = diaryInMonth(wb, ym);
@@ -62,7 +62,8 @@ export default function Review() {
   const progress = monthProgress(wb, ym);
   const goals = [...goalsInMonth(wb, ym)].sort((a, b) => Number(goalDone(b)) - Number(goalDone(a)));
 
-  // 财智（演示数据）
+  // 财智
+  const demoKind = financeDemoKind(fin);
   const budget = Number(fin.profile.monthlyExpenseBudget) || 0;
   const spent = fin.expenses.filter((e) => ymOf(e.date) === ym).reduce((s, e) => s + (Number(e.amount) || 0), 0);
   const fixed = wealthMonth(fin, ym, t);
@@ -116,26 +117,26 @@ export default function Review() {
       <section className="card lilac" style={{ padding: '14px 18px', gap: 14 }}>
         <h2 className={css.hero}>{headline}</h2>
         <div className={css.tiles}>
-          <Link to="/diary" className={css.tile}>
+          <Link to="/diary" className={css.tile} data-slot="tile">
             <div>写了日记</div>
             <p><b className="num" style={{ color: 'var(--pink-ink)' }}>{diary.length}</b><span> 篇 · {diaryDelta === 0 ? '与上月持平' : `比上月 ${diaryDelta > 0 ? '+' : ''}${diaryDelta}`}</span></p>
           </Link>
-          <Link to="/study" className={css.tile}>
+          <Link to="/study" className={css.tile} data-slot="tile">
             <div>学习打卡</div>
             <p><b className="num" style={{ color: 'var(--blue-ink)' }}>{studyDays}</b><span> 天 · 共 {studyHours} 小时</span></p>
           </Link>
-          <Link to="/plan" className={css.tile}>
+          <Link to="/plan" className={css.tile} data-slot="tile">
             <div>目标完成</div>
             <p><b className="num" style={{ color: 'var(--yellow-ink)' }}>{progress.done}</b><span> / {progress.total} 个 · 完成度 {progress.pct}%</span></p>
           </Link>
-          <Link to="/kids" className={css.tile}>
+          <Link to="/kids" className={css.tile} data-slot="tile">
             <div>{kids.edu.child.nickname} · 打卡达标</div>
-            <p><b className="num" style={{ color: '#3D7259' }}>{kids.sum.checkin.goodDays}</b><span> 天 · 得 {kids.sum.checkin.starsIn} 颗星星</span></p>
+            <p><b className="num" style={{ color: 'var(--green-ink)' }}>{kids.sum.checkin.goodDays}</b><span> 天 · 得 {kids.sum.checkin.starsIn} 颗星星</span></p>
           </Link>
-          <Link to="/wealth" className={css.tile}>
+          <Link to="/wealth" className={css.tile} data-slot="tile">
             <div>{money.label}</div>
             <p><b className="num" style={{ color: 'var(--lilac-ink)' }}>{money.big}</b><span>{money.sub}</span></p>
-            <small>财智演示数据</small>
+            {demoKind !== 'none' && <small>{demoKind === 'mixed' ? '含财智演示数据' : '财智演示数据'}</small>}
           </Link>
         </div>
       </section>
@@ -196,16 +197,33 @@ function ReviewNotes({ ym, next, review }: { ym: Ym; next: Ym; review: MonthRevi
   const goals = useStore((s) => s.wb.goals);
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState({ good: '', improve: '', next: '', keywords: '' });
+  const [askCancel, setAskCancel] = useState(false);
+  const initDraft = {
+    good: review?.good ?? '', improve: review?.improve ?? '', next: review?.next ?? '',
+    keywords: review?.keywords.join('、') ?? '',
+  };
+  const [draft, setDraft] = useState(initDraft);
+  const isDirty = editing && (
+    draft.good !== initDraft.good ||
+    draft.improve !== initDraft.improve ||
+    draft.next !== initDraft.next ||
+    draft.keywords !== initDraft.keywords
+  );
+  const blocker = useBlocker(isDirty);
+  useEffect(() => {
+    if (!isDirty) return;
+    const onUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener('beforeunload', onUnload);
+    return () => window.removeEventListener('beforeunload', onUnload);
+  }, [isDirty]);
+
   const refs = useRef<Partial<Record<Field | 'keywords', HTMLTextAreaElement | HTMLInputElement | null>>>({});
   const m = monthNum(ym);
   const nm = monthNum(next);
 
   function startEdit(focus: Field | 'keywords' = 'good') {
-    setDraft({
-      good: review?.good ?? '', improve: review?.improve ?? '', next: review?.next ?? '',
-      keywords: review?.keywords.join('、') ?? '',
-    });
+    setDraft(initDraft);
+    setAskCancel(false);
     setEditing(true);
     window.setTimeout(() => refs.current[focus]?.focus(), 0);
   }
@@ -216,6 +234,7 @@ function ReviewNotes({ ym, next, review }: { ym: Ym; next: Ym; review: MonthRevi
       good: draft.good.trim(), improve: draft.improve.trim(), next: draft.next.trim(),
       keywords: draft.keywords.split(/[,，、;；\s]+/).map((x) => x.trim()).filter(Boolean),
     });
+    setAskCancel(false);
     setEditing(false);
   }
 
@@ -280,8 +299,22 @@ function ReviewNotes({ ym, next, review }: { ym: Ym; next: Ym; review: MonthRevi
         )}
         {editing ? (
           <div className={css.actions}>
-            <button className="btn" onClick={() => setEditing(false)}>取消</button>
-            <button className="btn primary" onClick={save}>保存复盘</button>
+            {(blocker.state === 'blocked' || askCancel) ? (
+              <>
+                <span className={css.toast} role="alert">复盘尚未保存，确认放弃修改？</span>
+                <button type="button" className="btn" onClick={() => { setAskCancel(false); if (blocker.state === 'blocked') blocker.reset(); }}>继续写</button>
+                <button type="button" className="btn primary" onClick={() => {
+                  setAskCancel(false);
+                  setEditing(false);
+                  if (blocker.state === 'blocked') blocker.proceed();
+                }}>放弃修改</button>
+              </>
+            ) : (
+              <>
+                <button type="button" className="btn" onClick={() => { if (isDirty) setAskCancel(true); else setEditing(false); }}>取消</button>
+                <button type="button" className="btn primary" onClick={save}>保存复盘</button>
+              </>
+            )}
           </div>
         ) : nextLines.length > 0 && toAdd.length === 0 ? (
           <Link to={`/plan?m=${next}`} className={`btn primary ${css.cta}`}>已加入 {nm} 月计划 · 去看看 ›</Link>

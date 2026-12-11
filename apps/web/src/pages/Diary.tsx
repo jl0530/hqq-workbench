@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useBlocker, useSearchParams } from 'react-router-dom';
 import {
   addDays, addMonths, diaryInMonth, formatMonthDay, moodCounts, MOOD_LABEL, MOOD_ORDER, topMood, weekdayLabel,
   weekOf, ymOf, type DiaryEntry, type Mood, type Ym, type Ymd,
@@ -67,18 +67,38 @@ export default function Diary() {
   const [tagFilter, setTagFilter] = useState<string | null>(null);
   const q = params.get('q') ?? '';
 
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const readerRef = useRef<HTMLElement>(null);
+  const focusReaderOnNarrow = () => {
+    window.setTimeout(() => {
+      const el = readerRef.current;
+      const wrap = wrapRef.current;
+      if (!el) return;
+      if (window.innerWidth <= 860 || (wrap && wrap.clientWidth <= 620)) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 30);
+  };
+
   const update = (fn: (p: URLSearchParams) => void, replace = false) => {
     const next = new URLSearchParams(params);
     fn(next);
-    setParams(next, { replace });
+    setParams(next, { replace, preventScrollReset: true });
   };
   const setQ = (v: string) => update((p) => (v ? p.set('q', v) : p.delete('q')), true);
   const pick = (id: string, date?: Ymd) => {
     if (date) setYm(ymOf(date));
     update((p) => { p.set('id', id); p.delete('new'); p.delete('edit'); p.delete('mood'); });
+    focusReaderOnNarrow();
   };
-  const openNew = () => update((p) => { p.set('new', '1'); p.delete('edit'); p.delete('mood'); });
-  const openEdit = (id: string) => update((p) => { p.set('edit', id); p.set('id', id); p.delete('new'); p.delete('mood'); });
+  const openNew = () => {
+    update((p) => { p.set('new', '1'); p.delete('edit'); p.delete('mood'); });
+    focusReaderOnNarrow();
+  };
+  const openEdit = (id: string) => {
+    update((p) => { p.set('edit', id); p.set('id', id); p.delete('new'); p.delete('mood'); });
+    focusReaderOnNarrow();
+  };
   const closeEditor = () => update((p) => { p.delete('new'); p.delete('edit'); p.delete('mood'); });
 
   const monthEntries = diaryInMonth(wb, ym);
@@ -109,30 +129,26 @@ export default function Diary() {
     update((p) => { p.delete('id'); p.delete('edit'); });
   };
 
-  const changeMood = (e: DiaryEntry, mood: Mood) => {
-    if (e.mood !== mood) saveDiary({ ...e, mood });
-  };
-
   const listHead = searching ? `搜索「${q.trim()}」· ${list.length} 篇` : `${ymLabel(ym)} · ${list.length} 篇`;
 
   return (
-    <div className={css.wrap}>
+    <div ref={wrapRef} className={css.wrap}>
       <div className={css.layout}>
         {/* ---------- 左：日记列表 ---------- */}
         <section className={css.listPane} aria-label="日记列表">
           <div className={css.listTop}>
             <div className={css.titleRow}>
               <h1 className={css.h1}>日记本</h1>
-              <button className={css.addBtn} aria-label="新建日记" onClick={openNew}><Icon name="plus" size={18} stroke={2.4} /></button>
+              <button type="button" className={css.addBtn} aria-label="新建日记" onClick={openNew}><Icon name="plus" size={18} stroke={2.4} /></button>
             </div>
-            <label className={css.search}>
+            <label className={css.search} data-slot="search">
               <Icon name="search" size={16} stroke={2} />
               <input aria-label="搜索日记" placeholder="搜索日记、标签" value={q} onChange={(e) => setQ(e.target.value)} />
-              {q && <button className={css.clear} aria-label="清除搜索" onClick={() => setQ('')}><Icon name="close" size={14} stroke={2} /></button>}
+              {q && <button type="button" className={css.clear} aria-label="清除搜索" onClick={() => setQ('')}><Icon name="close" size={14} stroke={2} /></button>}
             </label>
             <div role="tablist" aria-label="日记分类" className={css.tabs}>
               {TABS.map(([k, label]) => (
-                <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? css.tabOn : undefined} onClick={() => setTab(k)}>{label}</button>
+                <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? css.tabOn : undefined} onClick={() => setTab(k)}>{label}</button>
               ))}
             </div>
             {tab === 'mood' && (
@@ -140,7 +156,7 @@ export default function Diary() {
                 {MOOD_ORDER.map((m) => {
                   const on = moodFilter === m;
                   return (
-                    <button key={m} aria-pressed={on} onClick={() => setMoodFilter(on ? null : m)}
+                    <button key={m} type="button" aria-pressed={on} onClick={() => setMoodFilter(on ? null : m)}
                       style={on ? { background: MOOD_ON_BG[m], borderColor: MOOD_DOT[m], color: MOOD_STYLE[m].fg, fontWeight: 600 } : undefined}>
                       <i style={{ background: MOOD_DOT[m] }} />{MOOD_LABEL[m]}
                     </button>
@@ -154,7 +170,7 @@ export default function Diary() {
                 {monthTags.map((tag) => {
                   const on = tagFilter === tag;
                   return (
-                    <button key={tag} aria-pressed={on} className={on ? css.tagOn : undefined} onClick={() => setTagFilter(on ? null : tag)}>#{tag}</button>
+                    <button key={tag} type="button" aria-pressed={on} className={on ? css.tagOn : undefined} onClick={() => setTagFilter(on ? null : tag)}>#{tag}</button>
                   );
                 })}
               </div>
@@ -166,8 +182,8 @@ export default function Diary() {
               <span>{listHead}</span>
               {!searching && (
                 <span className={css.monthNav}>
-                  <button aria-label="上个月" onClick={() => setYm(addMonths(ym, -1))}><Icon name="left" size={16} stroke={2} /></button>
-                  <button aria-label="下个月" onClick={() => setYm(addMonths(ym, 1))}><Icon name="right" size={16} stroke={2} /></button>
+                  <button type="button" aria-label="上个月" onClick={() => setYm(addMonths(ym, -1))}><Icon name="left" size={16} stroke={2} /></button>
+                  <button type="button" aria-label="下个月" onClick={() => setYm(addMonths(ym, 1))}><Icon name="right" size={16} stroke={2} /></button>
                 </span>
               )}
             </div>
@@ -178,7 +194,7 @@ export default function Diary() {
               const on = !editorOpen && e.id === selected?.id;
               const text = tab === 'joy' ? e.joys.filter((j) => j.trim()).join(' · ') || '没有记录小确幸' : e.body.split('\n')[0];
               return (
-                <button key={e.id} className={`${css.entry} ${on ? css.entryOn : ''}`} aria-current={on || undefined} onClick={() => pick(e.id, e.date)}>
+                <button key={e.id} type="button" className={`${css.entry} ${on ? css.entryOn : ''}`} aria-current={on || undefined} onClick={() => pick(e.id, e.date)}>
                   <span className={css.entryDate}>
                     <span className="num">{e.date.slice(8)}</span>
                     <span>{searching ? `${Number(e.date.slice(5, 7))}月` : `周${weekdayLabel(e.date)}`}</span>
@@ -194,7 +210,7 @@ export default function Diary() {
         </section>
 
         {/* ---------- 中：阅读 / 编辑 ---------- */}
-        <main className={css.reader}>
+        <section ref={readerRef} className={css.reader} aria-label="日记阅读与编辑">
           {editorOpen ? (
             <Editor
               key={`${isNew ? 'new' : editId}-${editing?.id ?? ''}`}
@@ -213,13 +229,22 @@ export default function Diary() {
               <div className={css.readerBar}>
                 <span className={css.readerDate}>{fullDate(selected.date)} · 已自动保存</span>
                 <div className={css.actions}>
-                  <button className={css.iconBtn} aria-label="编辑这篇日记" onClick={() => openEdit(selected.id)}><Icon name="edit" size={18} /></button>
+                  <button type="button" className={css.iconBtn} aria-label="编辑这篇日记" onClick={() => openEdit(selected.id)}><Icon name="edit" size={18} /></button>
                   <ConfirmButton label="删除" confirmLabel="确认删除？" ariaLabel="删除这篇日记" onConfirm={() => remove(selected)} />
-                  <button className="btn primary" onClick={openNew}>{todayEntry ? '写今天' : '写日记'}</button>
+                  <button type="button" className="btn primary" onClick={openNew}>{todayEntry ? '写今天' : '写日记'}</button>
                 </div>
               </div>
               <article className={css.article}>
-                <MoodPills value={selected.mood} onPick={(m) => changeMood(selected, m)} />
+                <div className={css.moodRead} aria-label={`当天心情：${MOOD_LABEL[selected.mood]}`}>
+                  <span>心情</span>
+                  <span
+                    className={css.moodBadge}
+                    style={{ background: MOOD_ON_BG[selected.mood], borderColor: MOOD_DOT[selected.mood], color: MOOD_STYLE[selected.mood].fg }}
+                  >
+                    <i style={{ background: MOOD_DOT[selected.mood] }} aria-hidden="true" />
+                    {MOOD_LABEL[selected.mood]}
+                  </span>
+                </div>
                 <h2 className={css.h2}>{selected.title}</h2>
                 <p className={css.body}>{selected.body}</p>
                 {selected.joys.some((j) => j.trim()) && (
@@ -233,7 +258,7 @@ export default function Diary() {
                 {selected.tags.length > 0 && (
                   <div className={css.tags}>
                     {selected.tags.map((tag) => (
-                      <button key={tag} className={css.tag} onClick={() => setQ(tag)} aria-label={`搜索标签 ${tag}`}>#{tag}</button>
+                      <button key={tag} type="button" className={css.tag} onClick={() => setQ(tag)} aria-label={`搜索标签 ${tag}`}>#{tag}</button>
                     ))}
                   </div>
                 )}
@@ -242,10 +267,10 @@ export default function Diary() {
           ) : (
             <div className={css.blank}>
               <p>还没有日记，写下第一篇吧</p>
-              <button className="btn primary" onClick={openNew}>+ 写日记</button>
+              <button type="button" className="btn primary" onClick={openNew}>+ 写日记</button>
             </div>
           )}
-        </main>
+        </section>
 
         {/* ---------- 右：心情统计 ---------- */}
         <aside className={css.side} aria-label="心情统计">
@@ -256,7 +281,7 @@ export default function Diary() {
                 <div key={d.date} className={css.weekDay}>
                   <span>{weekdayLabel(d.date)}</span>
                   {d.entry ? (
-                    <button className={css.weekDot} onClick={() => pick(d.entry!.id, d.date)}
+                    <button type="button" className={css.weekDot} onClick={() => pick(d.entry!.id, d.date)}
                       style={{ background: MOOD_ON_BG[d.entry.mood], borderColor: MOOD_DOT[d.entry.mood] }}
                       aria-label={`${formatMonthDay(d.date)} ${MOOD_LABEL[d.entry.mood]}：${d.entry.title}`}>
                       <i style={{ background: MOOD_DOT[d.entry.mood] }} />
@@ -294,7 +319,7 @@ export default function Diary() {
             ) : (
               <div className={css.tags}>
                 {tagCounts.map(([tag, n]) => (
-                  <button key={tag} className={`${css.tag} ${css.tagYellow}`} onClick={() => setQ(tag)} aria-label={`搜索标签 ${tag}，${n} 篇`}>#{tag} <span className="num">{n}</span></button>
+                  <button key={tag} type="button" className={`${css.tag} ${css.tagYellow}`} onClick={() => setQ(tag)} aria-label={`搜索标签 ${tag}，${n} 篇`}>#{tag} <span className="num">{n}</span></button>
                 ))}
               </div>
             )}
@@ -331,17 +356,49 @@ function Editor({ entry, date, initialMood, onCancel, onSave }: {
   entry: DiaryEntry | null; date: Ymd; initialMood?: Mood;
   onCancel: () => void; onSave: (e: Omit<DiaryEntry, 'id'> & { id?: string }) => void;
 }) {
-  const [mood, setMood] = useState<Mood>(initialMood ?? entry?.mood ?? 'calm');
-  const [title, setTitle] = useState(entry?.title ?? '');
-  const [body, setBody] = useState(entry?.body ?? '');
+  const initMood = initialMood ?? entry?.mood ?? 'calm';
+  const initTitle = entry?.title ?? '';
+  const initBody = entry?.body ?? '';
+  const initJoys = [0, 1, 2].map((i) => entry?.joys[i] ?? '');
+  const initTags = (entry?.tags ?? []).join('，');
+
+  const [mood, setMood] = useState<Mood>(initMood);
+  const [title, setTitle] = useState(initTitle);
+  const [body, setBody] = useState(initBody);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
-  const [joys, setJoys] = useState<string[]>(() => [0, 1, 2].map((i) => entry?.joys[i] ?? ''));
-  const [tags, setTags] = useState((entry?.tags ?? []).join('，'));
+  const savingRef = useRef(false);
+  const [joys, setJoys] = useState<string[]>(initJoys);
+  const [tags, setTags] = useState(initTags);
+  const [askCancel, setAskCancel] = useState(false);
   const canSave = title.trim() !== '' || body.trim() !== '';
+
+  const isDirty = (
+    mood !== initMood ||
+    title !== initTitle ||
+    body !== initBody ||
+    tags !== initTags ||
+    joys.some((j, i) => j !== initJoys[i])
+  );
+
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => {
+    if (!isDirty || savingRef.current) return false;
+    if (currentLocation.pathname !== nextLocation.pathname) return true;
+    const cur = new URLSearchParams(currentLocation.search);
+    const nxt = new URLSearchParams(nextLocation.search);
+    return cur.get('new') !== nxt.get('new') || cur.get('edit') !== nxt.get('edit') || cur.get('id') !== nxt.get('id');
+  });
+
+  useEffect(() => {
+    if (!isDirty) return;
+    const onUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener('beforeunload', onUnload);
+    return () => window.removeEventListener('beforeunload', onUnload);
+  }, [isDirty]);
 
   const submit = (ev: FormEvent) => {
     ev.preventDefault();
     if (!canSave) return;
+    savingRef.current = true;
     onSave({
       ...(entry ? { id: entry.id } : {}),
       date,
@@ -358,10 +415,24 @@ function Editor({ entry, date, initialMood, onCancel, onSave }: {
       <div className={css.readerBar}>
         <span className={css.readerDate}>{fullDate(date)} · {entry ? '编辑日记' : '新日记'}</span>
         <div className={css.actions}>
-          <button type="button" className="btn" onClick={onCancel}>取消</button>
+          <button type="button" className="btn" onClick={() => { if (isDirty) setAskCancel(true); else onCancel(); }}>取消</button>
           <button type="submit" className="btn primary" disabled={!canSave}>完成</button>
         </div>
       </div>
+      {(blocker.state === 'blocked' || askCancel) && (
+        <div className={css.dirtyNotice} role="alert">
+          <span>日记还没保存，离开会丢失刚写的内容。</span>
+          <div className={css.actions}>
+            <button type="button" className="btn" onClick={() => { setAskCancel(false); if (blocker.state === 'blocked') blocker.reset(); }}>继续写</button>
+            <button type="button" className="btn primary" onClick={() => {
+              setAskCancel(false);
+              savingRef.current = true;
+              if (blocker.state === 'blocked') blocker.proceed();
+              else onCancel();
+            }}>放弃并离开</button>
+          </div>
+        </div>
+      )}
       <div className={css.article}>
         <MoodPills value={mood} onPick={setMood} />
         <label>

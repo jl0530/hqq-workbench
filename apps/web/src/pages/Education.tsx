@@ -60,10 +60,10 @@ export default function Education() {
         </section>
       )}
 
-      <nav className={css.tabs} aria-label="子女教育分类">
+      <nav className={css.tabs} data-slot="pill-tabs" aria-label="子女教育分类">
         {TABS.map((x) => (
           <button key={x.key} type="button" aria-current={tab === x.key ? 'page' : undefined} className={tab === x.key ? css.tabOn : undefined}
-            onClick={() => setParams(x.key === 'today' ? {} : { t: x.key }, { replace: true })}>{x.label}</button>
+            onClick={() => setParams(x.key === 'today' ? {} : { t: x.key }, { replace: true, preventScrollReset: true })}>{x.label}</button>
         ))}
       </nav>
 
@@ -98,7 +98,7 @@ function TodayTab({ t }: { t: string }) {
         <div className={screen > edu.child.screenLimit ? css.statWarn : css.statPlain}><span>屏幕时间</span><b className="num">{screen} / {edu.child.screenLimit}</b><small>分钟</small></div>
       </div>
 
-      <div className={css.tipBar} role="note"><b>今日家长小贴士</b>{tip}</div>
+      <div className={css.tipBar} data-slot="tip-bar" role="note"><b>今日家长小贴士</b>{tip}</div>
 
       <div className={css.cols}>
         <TaskCard t={t} />

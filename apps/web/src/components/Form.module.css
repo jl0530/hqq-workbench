@@ -31,3 +31,27 @@
 }
 .danger:hover { color: var(--pink-ink); border-color: var(--pink-line); }
 .armed, .armed:hover { background: var(--pink-ink); border-color: var(--pink-ink); color: #fff; }
+
+/* 手账风：补齐表单控件手绘粗框与焦点硬边阴影 */
+:global([data-theme='sketch']) .control {
+  border: 2px solid var(--ink-line);
+  border-radius: 12px 4px 10px 5px / 5px 10px 4px 12px;
+  background: #FFFEFB;
+}
+:global([data-theme='sketch']) .control:focus-within {
+  border-color: var(--pink-ink);
+  box-shadow: 2px 2px 0 rgba(168, 80, 106, .22);
+}
+:global([data-theme='sketch']) .bad {
+  border-color: var(--hqq-red-deep);
+}
+:global([data-theme='sketch']) .danger {
+  border: 1.8px solid var(--ink-line);
+  border-radius: var(--wob-btn);
+  font-weight: 700;
+}
+:global([data-theme='sketch']) .armed,
+:global([data-theme='sketch']) .armed:hover {
+  background: var(--hqq-red-deep);
+  border-color: var(--ink-line);
+}

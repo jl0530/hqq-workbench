@@ -1,10 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { addMonths, ymOf, type AdviceLevel, type CalendarEvent } from '@hqq/core';
+import { addMonths, formatYm, ymOf, type AdviceLevel, type CalendarEvent } from '@hqq/core';
 import { Icon } from '../components/Icon';
 import { Bar, Ring } from '../components/Ring';
 import { today, useStore } from '../store/useStore';
-import { fmtWan, fmtYuan, fmtYuan2, scoreLight, wealthMonth, wealthOverview, isDemoFinance, hasFinanceData } from '../lib/wealth';
+import { fmtWan, fmtYuan, fmtYuan2, scoreLight, wealthMonth, wealthOverview, wealthUpcoming, isDemoFinance, hasFinanceData } from '../lib/wealth';
 import css from './Wealth.module.css';
 
 type Tone = 'pink' | 'yellow' | 'blue' | 'lilac';
@@ -56,25 +56,25 @@ export default function Wealth() {
   const { metrics, advice } = useMemo(() => wealthOverview(fin, t), [fin, t]);
   const month = useMemo(() => wealthMonth(fin, ym, t), [fin, ym, t]);
 
-  // 未来 13 个月贷款月供趋势
+  // 未来 13 个月贷款与信用卡待还趋势
   const trend = useMemo(() => {
     const rows = Array.from({ length: 13 }, (_, i) => {
       const mYm = addMonths(ym, i);
       const s = wealthMonth(fin, mYm, t);
-      return { ym: mYm, label: `${Number(mYm.slice(5))}月`, amount: s.debtTotal };
+      return { ym: mYm, fullLabel: formatYm(mYm), label: `${Number(mYm.slice(5))}月`, amount: s.debtTotal };
     });
     const max = Math.max(1, ...rows.map((r) => r.amount));
     const base = rows[0]?.amount ?? 0;
     return rows.map((r) => ({ ...r, h: (r.amount / max) * 100, up: base > 0 && r.amount > base * 1.1 }));
   }, [fin, ym, t]);
   const firstUp = trend.find((r) => r.up);
+  const [pickedYm, setPickedYm] = useState<string | null>(null);
+  const activeBar = trend.find((r) => r.ym === pickedYm) ?? trend[0];
 
   const light = scoreLight(metrics.iqScore);
   const tone = lightTone(metrics.iqScore);
 
-  const upcoming = month.events
-    .filter((e) => !e.paid && e.daysLeft >= 0 && e.daysLeft <= 7)
-    .sort((a, b) => a.daysLeft - b.daysLeft);
+  const upcoming = useMemo(() => wealthUpcoming(fin, t, 7), [fin, t]);
   const next = upcoming[0];
 
   const events = [...month.events].sort((a, b) => a.day - b.day);
@@ -136,22 +136,22 @@ export default function Wealth() {
         </section>
       )}
 
-      <Link to="/calendar" className={css.alert}>
+      <Link to={next ? `/calendar?d=${next.date}` : '/calendar'} className={css.alert}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14z" /><path d="M10 20.5h4" />
         </svg>
         <span className={css.alertTitle}>{upcoming.length > 0 ? `7 天内有 ${upcoming.length} 笔还款` : '7 天内没有待还款项'}</span>
         <span className={css.alertText}>
           {next
-            ? `${curMonth}月${next.day}日 ${next.title} · ${fmtYuan2(next.amount)} · ${dayText(next.daysLeft)}`
+            ? `${next.month}月${next.day}日 ${next.title} · ${fmtYuan2(next.amount)} · ${dayText(next.daysLeft)}`
             : '可以安心，近期的账单都处理好了'}
         </span>
         <span className={css.alertLink}>在日历中查看 ›</span>
       </Link>
 
-      <div className={css.kpis}>
+      <div className={css.kpis} data-slot="kpis">
         {kpis.map((k) => (
-          <div key={k.label} className={css.kpi}>
+          <div key={k.label} className={css.kpi} data-slot="kpi">
             <div className={css.kpiLabel}><span style={{ background: k.dot }} />{k.label}</div>
             <div className={`num ${css.kpiValue}`} style={'warn' in k && k.warn ? { color: 'var(--pink-ink)' } : undefined}>{k.value}</div>
             <div className={css.kpiNote} title={k.note}>{k.note}</div>
@@ -167,7 +167,7 @@ export default function Wealth() {
           </div>
           {!ready ? <p className={css.empty}>录入收入和资产后，这里会显示 0–100 分的财商评分。</p> : <div className={css.scoreRow}>
             <Ring pct={metrics.iqScore} size={104} width={10} track="var(--yellow)" color={light.color}
-              label={String(metrics.iqScore)} labelColor="var(--yellow-ink)" fontSize={28}
+              label={String(metrics.iqScore)} labelColor={light.textColor} fontSize={28}
               ariaLabel={`财商评分 ${metrics.iqScore} 分，${light.label}`} />
             <div className={css.scores}>
               {scores.map((s) => {
@@ -187,20 +187,42 @@ export default function Wealth() {
           <div className="card-head" style={{ flexWrap: 'wrap', gap: 8 }}>
             <span className="card-title">未来 13 个月还款趋势</span>
             <span className={css.hint}>
-              {firstUp ? `${firstUp.label}起月供上升，建议提前预留差额` : '贷款月供合计，不含信用卡与保单'}
+              {firstUp ? `${firstUp.fullLabel}起月供上升，建议提前预留差额` : '贷款月供与信用卡待还合计（不含保单）'}
             </span>
           </div>
-          <div className={css.chart} role="img" aria-label={`未来 13 个月贷款月供：${trend.map((r) => `${r.label} ${fmtYuan(r.amount)}`).join('，')}`}>
-            {trend.map((r) => (
-              <div key={r.ym} title={`${r.label} ${fmtYuan(r.amount)}`}
-                style={{ height: `${Math.max(2, r.h)}%`, background: r.up ? 'var(--pink-strong)' : 'var(--blue-line)' }} />
-            ))}
+          {activeBar && (
+            <div className={css.chartFocus} aria-live="polite">
+              <span>{activeBar.fullLabel}待还合计</span>
+              <b className="num">{fmtYuan2(activeBar.amount)}</b>
+            </div>
+          )}
+          <div className={css.chart} role="group" aria-label="未来 13 个月贷款与信用卡待还趋势（点击柱体查看当月金额）">
+            {trend.map((r) => {
+              const isPicked = activeBar?.ym === r.ym;
+              return (
+                <button
+                  key={r.ym}
+                  type="button"
+                  className={`${css.chartBar} ${isPicked ? css.chartBarOn : ''}`}
+                  aria-pressed={isPicked}
+                  aria-label={`${r.fullLabel} ${fmtYuan2(r.amount)}`}
+                  title={`${r.fullLabel} ${fmtYuan2(r.amount)}`}
+                  onClick={() => setPickedYm(r.ym)}
+                >
+                  <i style={{ height: `${Math.max(3, r.h)}%`, background: r.up ? 'var(--pink-strong)' : 'var(--blue-line)' }} />
+                </button>
+              );
+            })}
           </div>
           <div className={css.chartLabels} aria-hidden="true">
-            {trend.map((r) => <span key={r.ym}>{r.label}</span>)}
+            {trend.map((r, idx) => (
+              <span key={r.ym} data-even={idx % 2 === 0 ? '' : undefined} className={activeBar?.ym === r.ym ? css.chartLabelOn : undefined}>
+                {r.label}
+              </span>
+            ))}
           </div>
           <div className={css.legend}>
-            <span><i style={{ background: 'var(--blue-line)' }} />当前阶段月供</span>
+            <span><i style={{ background: 'var(--blue-line)' }} />常规贷款+信用卡待还</span>
             <span><i style={{ background: 'var(--pink-strong)' }} />月供上升后</span>
           </div>
         </section>

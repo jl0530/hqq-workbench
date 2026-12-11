@@ -24,13 +24,13 @@ export function KidsTodayCard({ t }: { t: string }) {
     <section className="card">
       <div className="card-head">
         <span className="card-title">{edu.child.nickname}的今天</span>
-        <Link to="/kids" className="card-link" style={{ color: '#3D7259' }}>子女教育 ›</Link>
+        <Link to="/kids" className="card-link" style={{ color: 'var(--green-ink)' }}>子女教育 ›</Link>
       </div>
       <div className={css.kidsTop}>
         <span>打卡 <b className="num">{p.done} / {p.total}</b></span>
         <span className={css.kidsStar}><Icon name="star" size={14} stroke={2.2} />今天 +{starsOn(edu, t)} · 共 {starBalance(edu)}</span>
       </div>
-      <Bar pct={p.pct} color="#8FC4AC" />
+      <Bar pct={p.pct} color="var(--green-strong)" />
 
       {todo.length > 0 && (
         <div className={css.kidsTodo}>
@@ -69,7 +69,7 @@ export function KidsScoresCard() {
     <section className="card">
       <div className="card-head">
         <span className="card-title">{edu.child.nickname}的成绩趋势</span>
-        <Link to="/kids?t=scores" className="card-link" style={{ color: '#3D7259' }}>全部成绩 ›</Link>
+        <Link to="/kids?t=scores" className="card-link" style={{ color: 'var(--green-ink)' }}>全部成绩 ›</Link>
       </div>
       {edu.scores.length === 0 ? <p className={css.empty}>还没有成绩记录 · <Link to="/kids?t=scores">去记录 ›</Link></p> : (
         <div>

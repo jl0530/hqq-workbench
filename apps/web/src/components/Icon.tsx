@@ -18,6 +18,8 @@ const PATHS = {
   close: 'M6 6l12 12 M18 6L6 18',
   trash: 'M5 7h14 M9.5 7V5h5v2 M7 7l1 12.5h8L17 7',
   edit: 'M5 19h4l10-10-4-4L5 15z M13 7l4 4',
+  more: 'M5 12a1.6 1.6 0 1 0 3.2 0A1.6 1.6 0 0 0 5 12z M10.4 12a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 0 0-3.2 0z M15.8 12a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 0 0-3.2 0z',
+  install: 'M12 4v10 M8 10.5l4 4 4-4 M5 18.5h14',
 } as const;
 
 export type IconName = keyof typeof PATHS;

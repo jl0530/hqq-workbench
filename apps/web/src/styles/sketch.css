@@ -1,7 +1,7 @@
 /*
  * 手账风主题（日式手账）：<html data-theme="sketch"> 时生效。小动物和图标都是内联 SVG；旗旗的个人品牌元素在 hqq.css。
- * 只用系统自带字体（楷体 + Segoe Print），不额外下载字体。
- * 页面模块的类名是 CSS Modules 生成的（_名字_哈希），这里用 [class*="_名字_"] 匹配。
+ * 保留手写楷体手账味，财务数字统一启用 tabular-nums 等宽对齐。
+ * 跨模块主题插槽统一通过显式 [data-slot="..."] 绑定，避免误伤业务页面私有类名。
  */
 
 [data-theme='sketch'] {
@@ -10,12 +10,14 @@
   --paper: #FBF6EC;
   --bg: var(--paper);
   --card: #FFFEFA;
+  --surface-soft: #F4EDE0;
+  --surface-hover: #F7F0E4;
   --line: #E2D5CB;
   --line-soft: #EFE5DC;
   --ink: #3E3437;
   --sub: #6E5F63;
   --font: 'KaiTi', 'STKaiti', '楷体', 'Segoe Print', 'Bradley Hand', cursive;
-  --num: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', 'KaiTi', cursive;
+  --num: Nunito, 'Segoe Print', 'Bradley Hand', 'KaiTi', sans-serif;
   --wob-a: 18px 6px 16px 7px / 7px 16px 6px 18px;
   --wob-b: 7px 17px 8px 15px / 15px 8px 17px 7px;
   --wob-c: 14px 9px 19px 6px / 9px 18px 7px 15px;
@@ -39,7 +41,10 @@
   background-size: 300px 300px, 18px 18px;
   background-attachment: fixed;
 }
-[data-theme='sketch'] .num { font-weight: 700; letter-spacing: .02em; }
+@media (hover: none), (max-width: 860px) {
+  [data-theme='sketch'] body { background-attachment: scroll; }
+}
+[data-theme='sketch'] .num { font-weight: 700; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 
 /* ---------- 卡片：不规则圆角 + 抖动铅笔线 + 纸片阴影 ---------- */
 [data-theme='sketch'] .card {
@@ -85,7 +90,7 @@
 
 /* ---------- 标题：荧光笔（印章在 hqq.css）；卡片标题前面放小图标 ---------- */
 [data-theme='sketch'] .page-title,
-[data-theme='sketch'] [class*='_hello_'] h1 {
+[data-theme='sketch'] [data-slot='hello'] h1 {
   display: inline; font-weight: 700; letter-spacing: .04em; padding: 0 6px;
   background: linear-gradient(transparent 58%, rgba(251, 211, 220, .85) 58%, rgba(251, 211, 220, .85) 90%, transparent 90%);
 }
@@ -105,7 +110,7 @@
 [data-theme='sketch'] .card:nth-child(6n) .card-title::before { background-image: var(--i-sakura); }
 [data-theme='sketch'] .card-link { font-weight: 700; }
 
-/* ---------- 按钮、输入框、标签 ---------- */
+/* ---------- 按钮、输入框、搜索框、标签 ---------- */
 [data-theme='sketch'] .btn {
   border: 2px solid var(--ink-line); border-radius: var(--wob-btn);
   box-shadow: 2px 2px 0 var(--ink-soft); font-weight: 700;
@@ -119,10 +124,15 @@
   background: var(--i-paw) center / contain no-repeat;
 }
 
-[data-theme='sketch'] .input {
+[data-theme='sketch'] .input,
+[data-theme='sketch'] [data-slot='search'] {
   border: 2px solid var(--ink-line); border-radius: 12px 4px 10px 5px / 5px 10px 4px 12px; background: #FFFEFB;
 }
-[data-theme='sketch'] .input:focus { border-color: var(--pink-ink); box-shadow: 2px 2px 0 rgba(168, 80, 106, .2); }
+[data-theme='sketch'] [data-slot='search'] { border-radius: var(--wob-btn); }
+[data-theme='sketch'] .input:focus,
+[data-theme='sketch'] [data-slot='search']:focus-within {
+  border-color: var(--pink-ink); box-shadow: 2px 2px 0 rgba(168, 80, 106, .22);
+}
 
 [data-theme='sketch'] .pill { border: 1.5px solid currentColor; border-radius: 10px 4px 9px 5px / 5px 9px 4px 10px; font-weight: 700; }
 
@@ -137,72 +147,73 @@
 }
 
 /* ---------- 侧栏：手账本的书脊 + 睡觉的小猫 ---------- */
-[data-theme='sketch'] aside[class*='_side_'] {
-  border-right: 0;
-  background:
-    linear-gradient(90deg, transparent calc(100% - 3px), var(--ink-line) calc(100% - 3px), var(--ink-line) calc(100% - 1px), transparent calc(100% - 1px)),
-    radial-gradient(rgba(150, 130, 120, .25) 1px, transparent 1.3px) 0 0 / 14px 14px,
-    #FFFBF1;
+@media (min-width: 861px) {
+  [data-theme='sketch'] aside[data-slot='sidebar'] {
+    border-right: 0;
+    background:
+      linear-gradient(90deg, transparent calc(100% - 3px), var(--ink-line) calc(100% - 3px), var(--ink-line) calc(100% - 1px), transparent calc(100% - 1px)),
+      radial-gradient(rgba(150, 130, 120, .25) 1px, transparent 1.3px) 0 0 / 14px 14px,
+      #FFFBF1;
+  }
 }
-[data-theme='sketch'] [class*='_logo_'] {
+[data-theme='sketch'] [data-slot='logo'] {
   position: relative; border: 2px solid var(--ink-line); border-radius: var(--wob-b); transform: rotate(-6deg);
   font-family: var(--num); box-shadow: 2px 2px 0 var(--ink-soft);
 }
-[data-theme='sketch'] [class*='_brandName_'] { font-weight: 700; letter-spacing: .08em; }
-[data-theme='sketch'] [class*='_brandEn_'] { font-family: var(--num); }
-[data-theme='sketch'] nav [class*='_link_'] { font-size: 15.5px; border: 2px solid transparent; border-radius: var(--wob-btn); }
-[data-theme='sketch'] nav [class*='_link_']:hover { background: rgba(255, 255, 255, .6); border-color: var(--ink-soft); }
-[data-theme='sketch'] nav [class*='_link_'][class*='_active_'] {
+[data-theme='sketch'] [data-slot='brand-name'] { font-weight: 700; letter-spacing: .08em; }
+[data-theme='sketch'] [data-slot='brand-en'] { font-family: var(--num); }
+[data-theme='sketch'] [data-slot='nav'] [data-slot='nav-link'] { font-size: 15.5px; border: 2px solid transparent; border-radius: var(--wob-btn); }
+[data-theme='sketch'] [data-slot='nav'] [data-slot='nav-link']:hover { background: rgba(255, 255, 255, .6); border-color: var(--ink-soft); }
+[data-theme='sketch'] [data-slot='nav'] [data-slot='nav-link'][aria-current='page'] {
   background: #FDE3E8; border-color: var(--ink-line); transform: rotate(-1deg); box-shadow: 2px 2px 0 var(--ink-soft);
 }
-[data-theme='sketch'] [class*='_sep_'] { height: 0; background: none; border-top: 2px dashed var(--line); }
-[data-theme='sketch'] [class*='_foot_']::before {
+[data-theme='sketch'] [data-slot='sep'] { height: 0; background: none; border-top: 2px dashed var(--line); }
+[data-theme='sketch'] [data-slot='sidebar-foot']::before {
   content: ''; display: block; height: 56px; margin: 0 -4px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 60' width='130' height='60'%3E%3Cg stroke='%235A4A4E' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8'%3E%3Cpath d='M18 56 C10 56 8 36 22 30 L26 16 L34 26 C44 22 60 22 72 26 C92 26 108 36 106 50 C105 56 98 56 92 56Z' fill='%23fff'/%3E%3Cpath d='M100 52 C116 54 122 44 114 38' fill='none'/%3E%3C/g%3E%3Cpath d='M27 22 L29 27' stroke='%23F4B6C2' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M22 41 q3 2.5 6 0 M36 41 q3 2.5 6 0' fill='none' stroke='%235A4A4E' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3Cellipse cx='20' cy='46' rx='3' ry='1.8' fill='%23F4B6C2'/%3E%3Cpath d='M60 34 q8 -5 16 0 M66 44 q8 -5 16 0' fill='none' stroke='%23F3D58A' stroke-width='3' stroke-linecap='round'/%3E%3Cg fill='%235A4A4E' opacity='.55' font-family='Segoe Print, cursive' font-size='11'%3E%3Ctext x='52' y='16'%3Ez%3C/text%3E%3Ctext x='62' y='9' font-size='14'%3EZ%3C/text%3E%3C/g%3E%3Cg stroke='%235A4A4E' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' fill='%23F4B6C2' transform='translate(108 6) scale(.4)'%3E%3Cellipse cx='20' cy='27' rx='9' ry='7.5'/%3E%3Ccircle cx='9' cy='16' r='4'/%3E%3Ccircle cx='16' cy='9.5' r='4'/%3E%3Ccircle cx='24' cy='9.5' r='4'/%3E%3Ccircle cx='31' cy='16' r='4'/%3E%3C/g%3E%3C/svg%3E") center bottom / contain no-repeat;
 }
 
 /* ---------- 工作台信息栏：便利贴，轻微歪斜，右上角小贴纸 ---------- */
-[data-theme='sketch'] [class*='_kpis_'] { row-gap: 12px; }
-[data-theme='sketch'] [class*='_kpi_'] {
+[data-theme='sketch'] [data-slot='kpis'] { row-gap: 12px; }
+[data-theme='sketch'] [data-slot='kpi'] {
   position: relative; border: 2px solid var(--ink-line); border-radius: var(--wob-c); box-shadow: 2px 3px 0 var(--ink-soft);
 }
-[data-theme='sketch'] [class*='_kpi_'] > span { padding-right: 18px; }
-[data-theme='sketch'] [class*='_kpi_']::after {
+[data-theme='sketch'] [data-slot='kpi'] > span { padding-right: 18px; }
+[data-theme='sketch'] [data-slot='kpi']::after {
   content: ''; position: absolute; top: 6px; right: 7px; width: 17px; height: 17px; pointer-events: none;
   background: var(--i-star) center / contain no-repeat;
 }
-[data-theme='sketch'] [class*='_kpi_']:nth-child(8n+2)::after { background-image: var(--i-leaf); }
-[data-theme='sketch'] [class*='_kpi_']:nth-child(8n+3)::after { background-image: var(--i-flower); }
-[data-theme='sketch'] [class*='_kpi_']:nth-child(8n+4)::after { background-image: var(--i-heart); }
-[data-theme='sketch'] [class*='_kpi_']:nth-child(8n+5)::after { background-image: var(--i-bunny); width: 15px; height: 18px; }
-[data-theme='sketch'] [class*='_kpi_']:nth-child(8n+6)::after { background-image: var(--i-sakura); }
-[data-theme='sketch'] [class*='_kpi_']:nth-child(8n+7)::after { background-image: var(--i-cloud); width: 20px; }
-[data-theme='sketch'] [class*='_kpi_']:nth-child(8n)::after { background-image: var(--i-cat); width: 19px; }
-[data-theme='sketch'] [class*='_kpi_']:nth-child(odd) { transform: rotate(-.8deg); }
-[data-theme='sketch'] [class*='_kpi_']:nth-child(even) { transform: rotate(.7deg); border-radius: var(--wob-a); }
-[data-theme='sketch'] [class*='_kpi_']:hover { transform: rotate(0) translateY(-2px); border-color: var(--pink-ink); }
+[data-theme='sketch'] [data-slot='kpi']:nth-child(8n+2)::after { background-image: var(--i-leaf); }
+[data-theme='sketch'] [data-slot='kpi']:nth-child(8n+3)::after { background-image: var(--i-flower); }
+[data-theme='sketch'] [data-slot='kpi']:nth-child(8n+4)::after { background-image: var(--i-heart); }
+[data-theme='sketch'] [data-slot='kpi']:nth-child(8n+5)::after { background-image: var(--i-bunny); width: 15px; height: 18px; }
+[data-theme='sketch'] [data-slot='kpi']:nth-child(8n+6)::after { background-image: var(--i-sakura); }
+[data-theme='sketch'] [data-slot='kpi']:nth-child(8n+7)::after { background-image: var(--i-cloud); width: 20px; }
+[data-theme='sketch'] [data-slot='kpi']:nth-child(8n)::after { background-image: var(--i-cat); width: 19px; }
+[data-theme='sketch'] [data-slot='kpi']:nth-child(odd) { transform: rotate(-.8deg); }
+[data-theme='sketch'] [data-slot='kpi']:nth-child(even) { transform: rotate(.7deg); border-radius: var(--wob-a); }
+[data-theme='sketch'] [data-slot='kpi']:hover { transform: rotate(0) translateY(-2px); border-color: var(--pink-ink); }
 
-/* 卡片区：给耳朵和胶带留出位置 */
-[data-theme='sketch'] [class*='_grid_'] { row-gap: 20px; }
+/* 卡片区：保持原来的卡片间距 */
+[data-theme='sketch'] [data-slot='card-grid'] { row-gap: 20px; }
 
-/* 首页待办的圆圈、习惯圆点：画出来的圈 */
-[data-theme='sketch'] [class*='_box_'],
-[data-theme='sketch'] [class*='_dot_'] { border: 1.8px solid var(--ink-line); border-radius: 50% 45% 55% 48% / 48% 55% 45% 50%; }
+/* 待办圆圈与习惯圆点：画出来的圈 */
+[data-theme='sketch'] [data-slot='check-circle'] {
+  border: 1.8px solid var(--ink-line); border-radius: 50% 45% 55% 48% / 48% 55% 45% 50%;
+}
 
-/* 各页的分类标签按钮、开关等 */
-[data-theme='sketch'] [class*='_tabs_'] button,
-[data-theme='sketch'] [class*='_seg_'] button,
-[data-theme='sketch'] [class*='_days_'] button {
+/* 独立胶囊分类标签按钮（不含侧栏列表与分段框） */
+[data-theme='sketch'] [data-slot='pill-tabs'] button {
   border: 1.8px solid var(--ink-line); border-radius: var(--wob-btn);
 }
 
 /* 日历大格子 */
-[data-theme='sketch'] [class*='_board_'] { border: 2px solid var(--ink-line); border-radius: var(--wob-a); box-shadow: 3px 4px 0 var(--ink-soft); }
+[data-theme='sketch'] [data-slot='cal-board'] { border: 2px solid var(--ink-line); border-radius: var(--wob-a); box-shadow: 3px 4px 0 var(--ink-soft); }
 
 /* 提示条：便签 */
-[data-theme='sketch'] [class*='_notice_'],
-[data-theme='sketch'] [class*='_tipBar_'] { border: 2px dashed var(--ink-line); border-radius: var(--wob-b); }
+[data-theme='sketch'] [data-slot='notice'],
+[data-theme='sketch'] [data-slot='tip-bar'] { border: 2px dashed var(--ink-line); border-radius: var(--wob-b); }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-theme='sketch'] .btn:hover:not(:disabled), [data-theme='sketch'] [class*='_kpi_']:hover { transform: none; }
+  [data-theme='sketch'] .btn:hover:not(:disabled), [data-theme='sketch'] [data-slot='kpi']:hover { transform: none; }
 }

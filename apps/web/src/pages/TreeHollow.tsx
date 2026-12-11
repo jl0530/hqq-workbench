@@ -22,6 +22,9 @@ export default function TreeHollow({ diary }: { diary: DiaryEntry[] }) {
   const [useDiary, setUseDiary] = useState(loadUseDiary);
   const [askDiary, setAskDiary] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const reqIdRef = useRef(0);
+  const stickBottomRef = useRef(true);
+  const [showJumpBottom, setShowJumpBottom] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
 
   // 别的页面（识图模型设置）改了配置，回到这里时重新读取
@@ -35,33 +38,70 @@ export default function TreeHollow({ diary }: { diary: DiaryEntry[] }) {
   useEffect(() => { if (!busy) saveHistory(msgs); }, [msgs, busy]);
   useEffect(() => {
     const el = listRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (!el || showSettings) return;
+    if (stickBottomRef.current) {
+      el.scrollTop = el.scrollHeight;
+      setShowJumpBottom(false);
+    }
   }, [msgs, showSettings]);
+
+  const onScroll = () => {
+    const el = listRef.current;
+    if (!el) return;
+    const near = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+    stickBottomRef.current = near;
+    setShowJumpBottom(!near && msgs.length > 0);
+  };
+
+  const jumpToBottom = () => {
+    const el = listRef.current;
+    if (!el) return;
+    stickBottomRef.current = true;
+    el.scrollTop = el.scrollHeight;
+    setShowJumpBottom(false);
+  };
 
   const provider = resolved ? providerName(resolved.cfg) : '';
   const host = resolved ? hostOf(resolved.cfg.baseUrl) : '';
 
   const run = async (history: ChatMsg[]) => {
     if (!resolved) return;
+    const reqId = ++reqIdRef.current;
+    const targetAt = Date.now();
     const ctrl = new AbortController();
     abortRef.current = ctrl;
+    stickBottomRef.current = true;
     setBusy(true);
-    setMsgs([...history, { role: 'assistant', content: '', at: Date.now() }]);
-    const patchLast = (fn: (m: ChatMsg) => ChatMsg) => setMsgs((list) => [...list.slice(0, -1), fn(list[list.length - 1]!)]);
+    setMsgs([...history, { role: 'assistant', content: '', at: targetAt }]);
+    const patchTarget = (fn: (m: ChatMsg) => ChatMsg) => {
+      if (reqIdRef.current !== reqId) return;
+      setMsgs((list) => {
+        const idx = list.findIndex((x) => x.role === 'assistant' && x.at === targetAt);
+        if (idx < 0) return list;
+        const copy = [...list];
+        copy[idx] = fn(copy[idx]!);
+        return copy;
+      });
+    };
     try {
       const context = toContext(history);
       const text = await streamChat(resolved.cfg, systemPrompt(useDiary ? diary.slice(0, DIARY_N) : null), context,
-        (piece) => patchLast((m) => ({ ...m, content: m.content + piece })), ctrl.signal);
-      if (!text.trim()) patchLast((m) => ({ ...m, content: '（大树没有回应，可以再说一次试试）', error: true }));
+        (piece) => patchTarget((m) => ({ ...m, content: m.content + piece })), ctrl.signal);
+      if (reqIdRef.current === reqId && !text.trim()) {
+        patchTarget((m) => ({ ...m, content: '（大树没有回应，可以再说一次试试）', error: true }));
+      }
     } catch (e) {
+      if (reqIdRef.current !== reqId) return;
       if ((e as Error).name === 'AbortError') {
-        patchLast((m) => (m.content ? { ...m, content: `${m.content}…（已停止）` } : { ...m, content: '（已停止）', error: true }));
+        patchTarget((m) => (m.content ? { ...m, content: `${m.content}…（已停止）` } : { ...m, content: '（已停止）', error: true }));
       } else {
-        patchLast((m) => ({ ...m, content: (e as Error).message || '出了点问题，请稍后再试', error: true }));
+        patchTarget((m) => ({ ...m, content: (e as Error).message || '出了点问题，请稍后再试', error: true }));
       }
     } finally {
-      abortRef.current = null;
-      setBusy(false);
+      if (reqIdRef.current === reqId) {
+        abortRef.current = null;
+        setBusy(false);
+      }
     }
   };
 
@@ -88,7 +128,12 @@ export default function TreeHollow({ diary }: { diary: DiaryEntry[] }) {
   };
 
   const clear = () => {
+    reqIdRef.current++;
     abortRef.current?.abort();
+    abortRef.current = null;
+    setBusy(false);
+    setShowJumpBottom(false);
+    stickBottomRef.current = true;
     setMsgs([]);
     saveHistory([]);
   };
@@ -124,7 +169,7 @@ export default function TreeHollow({ diary }: { diary: DiaryEntry[] }) {
               />
             </div>
           ) : (
-            <div className={`${css.scroller} ${css.msgs}`} ref={listRef} role="log" aria-live="polite" aria-label="树洞对话">
+            <div className={`${css.scroller} ${css.msgs}`} ref={listRef} onScroll={onScroll} role="log" aria-live="polite" aria-label="树洞对话">
               <Bubble role="assistant" text={GREETING} />
               {msgs.map((m, i) => {
                 const isLast = i === msgs.length - 1;
@@ -138,8 +183,12 @@ export default function TreeHollow({ diary }: { diary: DiaryEntry[] }) {
             </div>
           )}
 
+          {showJumpBottom && !showSettings && (
+            <button type="button" className={css.jumpBottom} onClick={jumpToBottom}>↓ 回到最新消息</button>
+          )}
+
           {askDiary && (
-            <div className={css.consent} role="alertdialog" aria-label="确认发送日记">
+            <div className={css.consent} role="region" aria-label="确认发送日记">
               <span>打开后，最近 {DIARY_N} 篇日记的日期、心情、标题和正文摘要会随每条消息一起发给{resolved ? `「${provider}」` : '模型服务商'}。确定吗？</span>
               <span className={css.consentBtns}>
                 <button type="button" className={css.toolBtn} onClick={() => setAskDiary(false)}>先不要</button>

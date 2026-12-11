@@ -3,6 +3,7 @@ import {
   addMonths, formatMonthDay, longestStreak, monthGrid, studyDaysInMonth, studyHoursInMonth, studyLevel,
   studyMinutesOn, studyStreak, todayItems, WEEK_LABELS, weekStudy, ymOf, type Ym,
 } from '@hqq/core';
+import { ConfirmButton } from '../components/Form';
 import { Icon } from '../components/Icon';
 import { Bar } from '../components/Ring';
 import { today, useStore } from '../store/useStore';
@@ -19,6 +20,8 @@ export default function Study() {
   const wb = useStore((s) => s.wb);
   const toggleCheckin = useStore((s) => s.toggleCheckin);
   const addStudyNote = useStore((s) => s.addStudyNote);
+  const updateStudyNote = useStore((s) => s.updateStudyNote);
+  const deleteStudyNote = useStore((s) => s.deleteStudyNote);
 
   const t = today();
   const thisYm = ymOf(t);
@@ -59,12 +62,15 @@ export default function Study() {
   const canNext = ym < thisYm;
 
   // 笔记
-  const notes = [...wb.studyNotes].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  const allNotes = [...wb.studyNotes].sort((a, b) => b.date.localeCompare(a.date));
+  const [showAllNotes, setShowAllNotes] = useState(false);
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [editingNoteText, setEditingNoteText] = useState('');
+  const notes = showAllNotes ? allNotes : allNotes.slice(0, 6);
   const projectName = (id: string) => wb.projects.find((p) => p.id === id)?.name ?? '学习';
   const [noteProject, setNoteProject] = useState(wb.projects[0]?.id ?? '');
   const [noteText, setNoteText] = useState('');
   const noteRef = useRef<HTMLTextAreaElement>(null);
-  const projectsRef = useRef<HTMLElement>(null);
   const [managing, setManaging] = useState(false);
   const project = wb.projects.some((p) => p.id === noteProject) ? noteProject : wb.projects[0]?.id ?? '';
 
@@ -90,7 +96,7 @@ export default function Study() {
       </header>
 
       {managing && <div style={{ marginBottom: 'var(--gap)' }}><StudyManager onClose={() => setManaging(false)} /></div>}
-      <div className={css.grid}>
+      <div className={css.grid} data-slot="card-grid">
         <section className="card blue" style={{ gap: 16 }}>
           <div className="card-title">连续打卡</div>
           <div className={css.big}>
@@ -187,7 +193,7 @@ export default function Study() {
           </div>
         </section>
 
-        <section ref={projectsRef} className="card" style={{ padding: '12px 16px', gap: 0 }}>
+        <section className="card" style={{ padding: '12px 16px', gap: 0 }}>
           <div className="card-head" style={{ paddingBottom: 8 }}>
             <span className="card-title">学习项目</span>
             <span className={css.meta}>{activeProjects} 个进行中</span>
@@ -229,11 +235,40 @@ export default function Study() {
           </form>
           {notes.map((n) => (
             <div key={n.id} className={css.note}>
-              <div><span>{projectName(n.projectId)}</span><span>{formatMonthDay(n.date)}</span></div>
-              <p>{n.text}</p>
+              <div className={css.noteHead}>
+                <span>{projectName(n.projectId)} · {formatMonthDay(n.date)}</span>
+                <span className={css.noteOps}>
+                  {editingNoteId !== n.id && (
+                    <button type="button" className={css.noteBtn} onClick={() => { setEditingNoteId(n.id); setEditingNoteText(n.text); }}>编辑</button>
+                  )}
+                  <ConfirmButton label="删除" confirmLabel="确认？" ariaLabel="删除这条学习笔记" onConfirm={() => {
+                    deleteStudyNote(n.id);
+                    if (editingNoteId === n.id) setEditingNoteId(null);
+                  }} />
+                </span>
+              </div>
+              {editingNoteId === n.id ? (
+                <div className={css.noteEdit}>
+                  <textarea className={`input ${css.textarea}`} rows={2} value={editingNoteText} onChange={(e) => setEditingNoteText(e.target.value)} aria-label="编辑笔记内容" />
+                  <div className={css.noteEditBtns}>
+                    <button type="button" className="btn" onClick={() => setEditingNoteId(null)}>取消</button>
+                    <button type="button" className={`btn ${css.saveBtn}`} disabled={!editingNoteText.trim()} onClick={() => {
+                      updateStudyNote(n.id, editingNoteText.trim());
+                      setEditingNoteId(null);
+                    }}>保存</button>
+                  </div>
+                </div>
+              ) : (
+                <p>{n.text}</p>
+              )}
             </div>
           ))}
-          {notes.length === 0 && <p className={css.empty}>还没有笔记，写下第一条吧</p>}
+          {allNotes.length > 6 && (
+            <button type="button" className={css.moreNotes} onClick={() => setShowAllNotes((v) => !v)}>
+              {showAllNotes ? '收起历史笔记' : `查看全部笔记（共 ${allNotes.length} 条）`}
+            </button>
+          )}
+          {allNotes.length === 0 && <p className={css.empty}>还没有笔记，写下第一条吧</p>}
         </section>
       </div>
     </>

@@ -25,9 +25,10 @@ export function getNaturalMonthEvents(
 
   function pushEvent(ev: Omit<CalendarEvent, 'key' | 'paid' | 'daysLeft'>) {
     const key = `${ym}__${ev.id}`;
-    const dueDate = new Date(year, month - 1, Math.min(ev.day, daysInMonth));
+    const effDay = Math.min(Math.max(1, ev.day), daysInMonth);
+    const dueDate = new Date(year, month - 1, effDay);
     const daysLeft = Math.round((dueDate.getTime() - todayMidnight.getTime()) / (1000 * 60 * 60 * 24));
-    events.push({ ...ev, key, paid: !!paidMap[key], daysLeft });
+    events.push({ ...ev, day: effDay, key, paid: !!paidMap[key], daysLeft });
   }
 
   const idxFromBase = monthDiff(ym, baseStartYm);

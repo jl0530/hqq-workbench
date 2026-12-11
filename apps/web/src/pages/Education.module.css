@@ -31,7 +31,11 @@
 .statPlain b { color: var(--ink); }
 .statWarn { border-color: var(--pink-line) !important; }
 .statWarn b { color: var(--pink-ink); }
-@media (max-width: 1100px) { .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container workspace (max-width: 900px) { .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container workspace (max-width: 540px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stats > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 
 .tipBar {
   display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap;
@@ -42,7 +46,7 @@
 
 .cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
 .stack { display: flex; flex-direction: column; gap: var(--gap); }
-@media (max-width: 1000px) { .cols { grid-template-columns: 1fr; } }
+@container workspace (max-width: 820px) { .cols { grid-template-columns: 1fr; } }
 
 .meta { font-size: 12.5px; color: var(--sub); }
 .hint { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
@@ -63,7 +67,7 @@
 .taskText, .rowMain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 14.5px; }
 .taskTip { font-size: 12.5px; color: var(--muted); font-weight: 400; }
 .taskDone { color: var(--muted); text-decoration: line-through; }
-.stars { color: #E5B94C; font-size: 12px; letter-spacing: 1px; flex: none; }
+.stars { color: #B88418; font-size: 12.5px; letter-spacing: 1px; flex: none; }
 .go, .checked {
   height: 32px; min-width: 64px; padding: 0 14px; border-radius: 999px; font-size: 13px; flex: none;
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
@@ -124,7 +128,7 @@
 
 /* 成绩 */
 .subjects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
-@media (max-width: 900px) { .subjects { grid-template-columns: 1fr; } }
+@container workspace (max-width: 720px) { .subjects { grid-template-columns: 1fr; } }
 .avg { display: flex; align-items: baseline; gap: 8px; }
 .avg b { font-size: 32px; }
 .avg span { font-size: 12.5px; color: var(--sub); }
@@ -135,7 +139,7 @@
 .spark i:last-child { background: var(--blue-strong); }
 
 /* 奖励 */
-.balance { display: flex; align-items: baseline; gap: 8px; color: #D9A93A; }
+.balance { display: flex; align-items: baseline; gap: 8px; color: #B88418; }
 .balance svg { align-self: center; }
 .balance b { font-size: 36px; color: var(--yellow-ink); }
 .balance span { font-size: 13px; color: var(--sub); }

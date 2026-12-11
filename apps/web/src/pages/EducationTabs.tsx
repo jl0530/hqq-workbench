@@ -61,7 +61,7 @@ export function HomeworkTab({ t }: P) {
       <section className="card" style={{ gap: 10 }}>
         <div className="card-head">
           <span className="card-title">错题本</span>
-          <div className={css.seg} role="radiogroup" aria-label="显示哪些错题">
+          <div className={css.seg} data-slot="pill-tabs" role="radiogroup" aria-label="显示哪些错题">
             <button type="button" role="radio" aria-checked={filter === 'open'} className={filter === 'open' ? css.segOn : undefined} onClick={() => setFilter('open')}>没掌握</button>
             <button type="button" role="radio" aria-checked={filter === 'all'} className={filter === 'all' ? css.segOn : undefined} onClick={() => setFilter('all')}>全部</button>
           </div>
@@ -113,15 +113,20 @@ export function ReadingTab({ t }: P) {
   const [minutes, setMinutes] = useState('20');
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<Book | null>(null);
+  const [loggedNote, setLoggedNote] = useState('');
   const days = readingDays(edu, t, 14);
   const max = Math.max(30, ...days.map((d) => d.minutes));
   const total14 = days.reduce((a, d) => a + d.minutes, 0);
+  const recentLogs = [...edu.readingLogs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  const bookTitle = (id?: string) => (id ? edu.books.find((b) => b.id === id)?.title : undefined);
 
   const log = (e: FormEvent) => {
     e.preventDefault();
     const m = Number(minutes);
     if (!(m > 0 && m <= 300)) return;
     updateEdu((x) => ({ readingLogs: [...x.readingLogs, { id: uid('rl'), date: t, bookId: bookId || undefined, minutes: m }] }));
+    setLoggedNote(`已记录阅读 ${m} 分钟`);
+    window.setTimeout(() => setLoggedNote(''), 2000);
   };
   const saveBook = (b: Book) => updateEdu((x) => ({ books: x.books.some((y) => y.id === b.id) ? x.books.map((y) => (y.id === b.id ? b : y)) : [...x.books, b] }));
   const has = (title: string) => edu.books.some((b) => b.title === title);
@@ -140,6 +145,7 @@ export function ReadingTab({ t }: P) {
             <span className={css.meta}>分钟</span>
             <button type="submit" className="btn primary">记一次</button>
           </form>
+          {loggedNote && <div className={css.meta} role="status" style={{ color: 'var(--green-ink)' }}>{loggedNote}</div>}
           <div className={css.bars14} role="img" aria-label={`近 14 天阅读分钟：${days.map((d) => `${formatMonthDay(d.date)} ${d.minutes}`).join('，')}`}>
             {days.map((d) => (
               <div key={d.date} title={`${formatMonthDay(d.date)} · ${d.minutes} 分钟`}>
@@ -147,6 +153,24 @@ export function ReadingTab({ t }: P) {
               </div>
             ))}
           </div>
+          {recentLogs.length > 0 && (
+            <div className={css.group}>
+              <div className={css.groupName}>最近阅读记录</div>
+              {recentLogs.map((l) => {
+                const bt = bookTitle(l.bookId);
+                return (
+                  <div key={l.id} className={css.row}>
+                    <div className={css.rowMain}>
+                      <div>{bt ? `《${bt}》` : '自由阅读'} · <b className="num">{l.minutes}</b> 分钟</div>
+                      <div className={css.taskTip}>{formatMonthDay(l.date)}</div>
+                    </div>
+                    <ConfirmButton label="撤销" confirmLabel="确认撤销？" ariaLabel={`撤销 ${formatMonthDay(l.date)} ${l.minutes} 分钟阅读记录`}
+                      onConfirm={() => updateEdu((x) => ({ readingLogs: x.readingLogs.filter((y) => y.id !== l.id) }))} />
+                  </div>
+                );
+              })}
+            </div>
+          )}
           <p className={css.hint}>每天 20 分钟就很好。读完可以问一句「最喜欢哪个人物？为什么？」，比让孩子写读后感更有用。</p>
         </section>
 
@@ -213,7 +237,6 @@ export function ScoresTab({ t }: P) {
   const edu = useStore((s) => s.edu);
   const updateEdu = useStore((s) => s.updateEdu);
   const [draft, setDraft] = useState<ScoreRecord | null>(null);
-  const [err, setErr] = useState('');
   const list = [...edu.scores].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
@@ -237,9 +260,9 @@ export function ScoresTab({ t }: P) {
         {draft ? (
           <div className={css.formBox}>
             <ItemForm title="记一次成绩" fields={SCORE_FIELDS} value={draft} saveLabel="记下"
-              onSave={(v) => { if (v.score > v.full) { setErr('得分不能高于满分'); return; } setErr(''); updateEdu((x) => ({ scores: [...x.scores, v] })); setDraft(null); }}
-              onCancel={() => { setDraft(null); setErr(''); }} />
-            {err && <p className={css.errText} role="alert">{err}</p>}
+              validate={(v) => (v.score > v.full ? { score: '得分不能高于满分' } : {})}
+              onSave={(v) => { updateEdu((x) => ({ scores: [...x.scores, v] })); setDraft(null); }}
+              onCancel={() => setDraft(null)} />
           </div>
         ) : (
           <button type="button" className="btn primary" onClick={() => setDraft({ id: uid('sc'), date: t, subject: '数学', name: '', score: 0, full: 100 })}>+ 记一次成绩</button>
@@ -346,14 +369,14 @@ export function NotesTab({ t }: P) {
     <section className="card" style={{ gap: 12 }}>
       <div className="card-head">
         <span className="card-title">成长记录</span>
-        <div className={css.seg} role="radiogroup" aria-label="筛选">
+        <div className={css.seg} data-slot="pill-tabs" role="radiogroup" aria-label="筛选">
           {(['all', ...NOTE_KINDS] as const).map((k) => (
             <button key={k} type="button" role="radio" aria-checked={filter === k} className={filter === k ? css.segOn : undefined} onClick={() => setFilter(k)}>{k === 'all' ? '全部' : k}</button>
           ))}
         </div>
       </div>
       <form className={css.noteForm} onSubmit={add}>
-        <div className={css.seg} role="radiogroup" aria-label="记录类型">
+        <div className={css.seg} data-slot="pill-tabs" role="radiogroup" aria-label="记录类型">
           {NOTE_KINDS.map((k) => (
             <button key={k} type="button" role="radio" aria-checked={kind === k} className={kind === k ? css.segOn : undefined} onClick={() => setKind(k)}>{k}</button>
           ))}

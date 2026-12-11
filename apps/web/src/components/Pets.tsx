@@ -287,7 +287,7 @@ export const PETS: { key: PetKey; Art: typeof Golden; says: string[] }[] = [
  * 站在哪儿：页面上的卡片和 KPI 小格子的上边框（像站在手账的格子线上）。
  * 位置记成「哪个框 + 离框左边多远」，页面滚动、窗口变大小时跟着框走。
  */
-const PERCH = '.card, [class*="_kpi_"]';
+const PERCH = '.card, [data-slot="kpi"]';
 const W = 54; // 小动物在页面上的宽度（px），高度按 72:66 算
 const H = Math.round((W * 66) / 72);
 const WALK_MS = 5000;
@@ -345,7 +345,7 @@ function plan(n: number): (Plan | null)[] {
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** 点到这些「信息栏」时小动物们会动一下 */
-const TRIGGER = '.card, [class*="_kpi_"], nav a, [class*="_tile_"], [class*="_cell_"]';
+const TRIGGER = '.card, [data-slot="kpi"], nav a, [data-slot="tile"], [data-slot="cal-cell"]';
 
 /** 松手时找最近的边框线：小动物脚底到各条上边框的距离最小的那条 */
 type Snap = { el: Element; fx: number; left: number; top: number; width: number };

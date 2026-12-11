@@ -8,10 +8,10 @@
   transition: background .2s, color .2s, box-shadow .2s;
 }
 .mic:hover { background: var(--pink); }
-.mic[data-on] { background: var(--pink-strong); border-color: var(--pink-strong); color: #fff; }
+.mic[data-on] { background: var(--pink-ink); border-color: var(--pink-ink); color: #fff; }
 .mic[data-on]::after {
   content: ''; position: absolute; inset: -5px; border-radius: 50%;
-  border: 2px solid var(--pink-strong); animation: ripple 1.4s ease-out infinite; pointer-events: none;
+  border: 2px solid var(--pink-ink); animation: ripple 1.4s ease-out infinite; pointer-events: none;
 }
 .mic[data-busy] { color: var(--sub); }
 @keyframes ripple { from { opacity: .8; transform: scale(.9); } to { opacity: 0; transform: scale(1.35); } }
@@ -58,7 +58,8 @@
 .link { border: none; background: none; padding: 0; color: var(--sub); font-size: 12.5px; text-decoration: underline; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
-  .mic[data-on]::after, .caret, .spinner { animation-duration: 3s; }
+  .mic[data-on]::after { animation: none; opacity: .5; }
+  .caret, .spinner { animation-duration: 3s; }
 }
 
 /* 手账风：手绘边框、墨线、彩铅高亮 */

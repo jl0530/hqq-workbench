@@ -47,9 +47,9 @@ const router = createBrowserRouter([
   },
 ]);
 
-void hydrate().finally(() => {
-  // 数据读好之后再启动自动备份，保证备份的是真实数据而不是初始演示数据
-  void startAutoBackup();
+void hydrate().then((ok) => {
+  // 仅在本地数据库成功读取后再启动自动备份，避免读库异常时把初始演示数据写进备份文件夹
+  if (ok) void startAutoBackup();
   void requestPersistentStorage();
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

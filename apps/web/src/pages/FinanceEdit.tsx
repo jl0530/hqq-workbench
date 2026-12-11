@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   addMonths, computeInstallmentIRR, EXPENSE_CATEGORIES, expenseSummary, expensesInMonth, formatMonthDay, ymOf,
@@ -29,7 +29,12 @@ export default function FinanceEdit() {
   const resetFinance = useStore((s) => s.resetFinance);
   const [params, setParams] = useSearchParams();
   const tab = (TABS.some((t) => t.key === params.get('s')) ? params.get('s') : 'income') as TabKey;
-  const setTab = (k: TabKey) => setParams({ s: k }, { replace: true });
+  const setTab = (k: TabKey) => setParams({ s: k }, { replace: true, preventScrollReset: true });
+  const tabsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const activeBtn = tabsRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    activeBtn?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [tab]);
   const { metrics } = wealthOverview(fin, today());
   const section = SECTIONS.find((s) => s.key === tab);
 
@@ -58,7 +63,7 @@ export default function FinanceEdit() {
       )}
 
       <div className={css.layout}>
-        <nav className={css.tabs} aria-label="录入分类">
+        <nav ref={tabsRef} className={css.tabs} aria-label="录入分类">
           {TABS.map((t) => (
             <button key={t.key} type="button" aria-current={tab === t.key ? 'page' : undefined}
               className={tab === t.key ? css.tabOn : undefined} onClick={() => setTab(t.key)}>

@@ -1,5 +1,5 @@
-.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
-.group { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+.group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
 .switcher { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: var(--card); height: 36px; }
 .switcher button { width: 36px; height: 36px; border: 0; background: transparent; color: var(--sub); padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 999px; }
@@ -14,13 +14,18 @@
 .legend i { width: 8px; height: 8px; }
 .legendOff { opacity: .45; text-decoration: line-through; }
 
-.tabs { display: flex; background: #F7EFEE; border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
+.tabs { display: flex; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
 .tabs button { height: 30px; padding: 0 16px; border: 1px solid transparent; border-radius: 9px; background: transparent; font-size: 13.5px; color: var(--sub); }
 .tabs .tabOn { border-color: var(--line); background: var(--card); font-weight: 600; color: var(--ink); }
 
-.layout { display: flex; flex-wrap: wrap; gap: var(--gap); align-items: flex-start; }
-.main { flex: 999 1 560px; min-width: 0; }
-.side { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: var(--gap); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 28%, 360px); gap: var(--gap); align-items: start; }
+.main { min-width: 0; }
+.side { min-width: 0; display: flex; flex-direction: column; gap: var(--gap); }
+
+@container workspace (max-width: 880px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+}
 
 .board { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
 .weekHead {
@@ -28,6 +33,7 @@
   border-bottom: 1px solid var(--line); background: var(--bg);
 }
 .weekHead span { padding: 10px 0; }
+.wkPrefix { font-style: normal; }
 .weekend { color: var(--pink-ink); }
 
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
@@ -37,8 +43,8 @@
   text-align: left; overflow: hidden; color: var(--ink);
 }
 .grid > .cell:nth-child(7n) { border-right: 0; }
-button.cell:hover { background: #FBF5F4; }
-.blank { background: #FBF8F7; }
+button.cell:hover { background: var(--surface-hover); }
+.blank { background: var(--surface-soft); }
 .sel, button.sel:hover { background: #F4F8FC; box-shadow: inset 0 0 0 2px var(--blue-strong); }
 
 .dayNum {
@@ -52,8 +58,9 @@ button.cell:hover { background: #FBF5F4; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .more { font-size: 11px; color: var(--sub); padding-left: 6px; }
+.dots { display: none; }
 
-.weekCols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); min-height: 420px; }
+.weekCols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); min-height: 400px; }
 .weekCol { border-right: 1px solid var(--line-soft); padding: 8px 6px 12px; display: flex; flex-direction: column; gap: 6px; }
 .weekCol:last-child { border-right: 0; }
 .weekColHead {
@@ -62,9 +69,40 @@ button.cell:hover { background: #FBF5F4; }
 }
 .weekColHead .dayNum { align-self: center; color: var(--ink); }
 .weekColHead .dayNum.weekend { color: var(--pink-ink); }
-.weekChip { font-size: 12px; line-height: 1.45; padding: 6px 7px; border-radius: 8px; word-break: break-all; display: flex; flex-direction: column; gap: 2px; }
+.weekBody { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.weekChip { font-size: 12px; line-height: 1.45; padding: 6px 7px; border-radius: 8px; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 2px; }
 .weekChip b { font-size: 11.5px; }
 .weekEmpty { font-size: 12px; color: var(--muted); text-align: center; padding-top: 8px; }
+
+@container workspace (max-width: 900px) {
+  .cell { height: 94px; padding: 6px; }
+}
+
+/* 手机端月历降级为彩色圆点标记（点击日期在下方当日详情查看完整事项） */
+@container workspace (max-width: 560px) {
+  .weekHead span { padding: 8px 0; font-size: 12px; }
+  .wkPrefix { display: none; }
+  .cell { height: 54px; padding: 5px 2px; align-items: center; justify-content: flex-start; gap: 4px; }
+  .dayNum { align-self: center; min-width: 24px; height: 24px; font-size: 13px; }
+  .chip, .more { display: none; }
+  .dots { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 8px; }
+  .dots i { width: 6px; height: 6px; flex: none; }
+  .dots small { font-size: 10px; color: var(--sub); line-height: 1; }
+}
+
+/* 手机端周视图降级为纵向 7 行议程卡片流，彻底消除单字竖排 */
+@container workspace (max-width: 640px) {
+  .weekCols { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .weekCol {
+    border-right: 0; border-bottom: 1px solid var(--line-soft); padding: 10px 12px;
+    display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: start; gap: 10px;
+  }
+  .weekCol:last-child { border-bottom: 0; }
+  .weekColHead { padding: 2px 0; flex-direction: row; justify-content: flex-start; gap: 6px; }
+  .weekBody { flex-direction: row; flex-wrap: wrap; align-items: center; min-height: 30px; }
+  .weekChip { flex-direction: row; align-items: baseline; gap: 6px; padding: 4px 10px; overflow-wrap: normal; }
+  .weekEmpty { padding-top: 0; text-align: left; }
+}
 
 .linkBtn { min-height: 32px; cursor: pointer; }
 .form { display: flex; flex-direction: column; gap: 8px; padding-bottom: 6px; }
@@ -98,8 +136,4 @@ button.cell:hover { background: #FBF5F4; }
 }
 .payBtnOn { background: var(--pink-line); border-color: var(--pink-strong); color: var(--pink-deep); }
 
-@media (max-width: 1100px) {
-  .cell { height: 96px; padding: 6px; }
-}
-
-.kidsLink { color: #3D7259; text-decoration: underline; text-decoration-color: #B9DCCB; text-underline-offset: 3px; }
+.kidsLink { color: var(--green-ink); text-decoration: underline; text-decoration-color: var(--green-line); text-underline-offset: 3px; }

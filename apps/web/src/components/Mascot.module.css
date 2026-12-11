@@ -18,7 +18,8 @@
 }
 .bubble[data-show] { opacity: 1; transform: none; }
 
-@media (max-width: 760px) { .wrap { display: none; } }
+@media (max-width: 860px) { .wrap { display: none; } }
+@media print { .wrap { display: none !important; } }
 @media (prefers-reduced-motion: reduce) {
   .flag { animation: none; }
   .girl, .bubble { transition: none; }

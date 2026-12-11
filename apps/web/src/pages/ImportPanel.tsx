@@ -14,6 +14,8 @@ import { today, uid, useStore } from '../store/useStore';
 import css from './ImportPanel.module.css';
 
 const NATURES: ExpenseNature[] = ['必要刚性', '品质改善', '非必要消费'];
+const PAGE_SIZE = 50;
+type PreviewFilter = 'all' | 'invalid' | 'dup';
 
 interface TableJob { file: File; sheets: SheetData[]; sheet: number; header: number; mapping: ImportField[] }
 interface ImageJob { id: string; name: string; state: 'run' | 'done' | 'error'; msg: string; via: OcrMode; text?: string[] }
@@ -38,6 +40,7 @@ export default function ImportPanel() {
   const [ai, setAi] = useState<AiConfig | null>(() => loadAiConfig());
   const [showAi, setShowAi] = useState(false);
   const [drag, setDrag] = useState(false);
+  const [parsing, setParsing] = useState('');
   const [error, setError] = useState('');
   const [table, setTable] = useState<TableJob | null>(null);
   const queue = useRef<File[]>([]);
@@ -47,6 +50,9 @@ export default function ImportPanel() {
   const [mode, setModeState] = useState<OcrMode>(loadMode);
   const setMode = (m: OcrMode) => { setModeState(m); localStorage.setItem(MODE_KEY, m); if (m === 'ai' && !ai) setShowAi(true); };
   const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [uploadExpanded, setUploadExpanded] = useState(true);
+  const [filter, setFilter] = useState<PreviewFilter>('all');
+  const [page, setPage] = useState(0);
   const [log, setLog] = useState<string[]>([]);
   const [saved, setSaved] = useState<{ count: number; total: number; ym: string } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -59,21 +65,26 @@ export default function ImportPanel() {
       const dups = findDuplicates([...prev, ...r.drafts], useStore.getState().fin.expenses);
       return [...prev, ...r.drafts.map((d) => (dups.get(d.key) ? { ...d, include: false } : d))];
     });
+    if (r.drafts.length > 0) setUploadExpanded(false);
     setSaved(null);
   };
 
   /* ---------- 表格 ---------- */
 
   const openTable = async (file: File) => {
+    setParsing(`正在解析表格 ${file.name}…`);
     try {
       const sheets = await readTableFile(file);
       const sheet = sheets.findIndex((s) => s.rows.length > 1);
       const rows = sheets[Math.max(0, sheet)]!.rows;
       const header = detectHeaderRow(rows);
       setTable({ file, sheets, sheet: Math.max(0, sheet), header, mapping: guessMapping(rows[header] ?? []) });
+      setUploadExpanded(false);
     } catch (e) {
       setError(`${file.name}：${(e as Error).message}`);
       nextTable();
+    } finally {
+      setParsing('');
     }
   };
 
@@ -170,17 +181,41 @@ export default function ImportPanel() {
     if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
   };
 
-  /* ---------- 预览 ---------- */
+  /* ---------- 预览、筛选与分页（保留整批校验与保存语义） ---------- */
 
   const dups = useMemo(() => findDuplicates(drafts, fin.expenses), [drafts, fin.expenses]);
-  const chosen = drafts.filter((d) => d.include);
-  const invalid = chosen.filter((d) => draftError(d));
-  const chosenTotal = chosen.reduce((s, d) => s + (Number(d.amount) || 0), 0);
-  const dupCount = drafts.filter((d) => dups.get(d.key)).length;
+  const chosen = useMemo(() => drafts.filter((d) => d.include), [drafts]);
+  const invalid = useMemo(() => chosen.filter((d) => draftError(d)), [chosen]);
+  const allInvalidCount = useMemo(() => drafts.filter((d) => Boolean(draftError(d))).length, [drafts]);
+  const chosenTotal = useMemo(() => chosen.reduce((s, d) => s + (Number(d.amount) || 0), 0), [chosen]);
+  const dupCount = useMemo(() => drafts.filter((d) => dups.get(d.key)).length, [drafts, dups]);
+
+  const filtered = useMemo(() => {
+    if (filter === 'invalid') return drafts.filter((d) => Boolean(draftError(d)));
+    if (filter === 'dup') return drafts.filter((d) => Boolean(dups.get(d.key)));
+    return drafts;
+  }, [drafts, filter, dups]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const curPage = Math.min(page, pageCount - 1);
+  const pageDrafts = useMemo(
+    () => filtered.slice(curPage * PAGE_SIZE, (curPage + 1) * PAGE_SIZE),
+    [filtered, curPage],
+  );
 
   const patch = (key: string, p: Partial<Draft>) => setDrafts((l) => l.map((d) => (d.key === key ? { ...d, ...p } : d)));
   const remove = (key: string) => setDrafts((l) => l.filter((d) => d.key !== key));
-  const allOn = drafts.length > 0 && drafts.every((d) => d.include);
+
+  const filteredKeys = useMemo(() => new Set(filtered.map((d) => d.key)), [filtered]);
+  const allFilteredOn = filtered.length > 0 && filtered.every((d) => d.include);
+  const toggleAllFiltered = (checked: boolean) => {
+    setDrafts((l) => l.map((d) => (filteredKeys.has(d.key) ? { ...d, include: checked } : d)));
+  };
+
+  const switchFilter = (next: PreviewFilter) => {
+    setFilter(next);
+    setPage(0);
+  };
 
   const save = () => {
     if (!chosen.length || invalid.length) return;
@@ -194,54 +229,93 @@ export default function ImportPanel() {
     importExpenses(recs);
     const latest = recs.map((r) => r.date).sort().at(-1)!;
     setSaved({ count: recs.length, total: chosenTotal, ym: latest.slice(0, 7) });
-    setDrafts((l) => l.filter((d) => !d.include));
+    const remaining = drafts.filter((d) => !d.include);
+    setDrafts(remaining);
+    if (remaining.length === 0) setUploadExpanded(true);
+    setFilter('all');
+    setPage(0);
     setLog([]);
     setImages([]);
   };
 
+  const hasContentBelow = Boolean(table || drafts.length > 0);
+  const showFullUpload = uploadExpanded || !hasContentBelow || showAi;
+
   return (
     <>
       <section className="card">
-        <div className="card-head">
+        <div className="card-head" style={{ flexWrap: 'wrap', gap: 8 }}>
           <span className="card-title">上传导入</span>
-          <button type="button" className="card-link" onClick={() => setShowAi((v) => !v)} aria-expanded={showAi}>
-            识图模型设置{ai ? `（${AI_PRESETS.find((p) => p.id === ai.preset)?.name ?? hostOf(ai.baseUrl)}）` : '（未设置）'} {showAi ? '▴' : '▾'}
-          </button>
-        </div>
-        <p className={css.desc}>把微信 / 支付宝 / 银行导出的账单表格，或账单截图拖进来，先预览核对，再一次性记进「日常记账」。</p>
-
-        <label className={`${css.drop} ${drag ? css.dropOn : ''}`}
-          onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={onDrop}>
-          <input ref={inputRef} type="file" multiple className="sr-only"
-            accept=".xlsx,.xlsm,.xlsb,.xls,.ods,.csv,.tsv,image/*" onChange={(e) => { if (e.target.files) handleFiles(e.target.files); e.target.value = ''; }} />
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 15.5V4.5 M7.5 9 12 4.5 16.5 9 M5 14.5v3.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-3.5" />
-          </svg>
-          <b>点这里选文件，或把文件拖进来</b>
-          <span>Excel（.xlsx / .xls）· CSV · 账单截图 / 小票照片，可一次选多个</span>
-        </label>
-
-        <div className={css.privacy}>
-          <span><i className={css.dotLocal} />表格只在这台电脑的浏览器里解析，不上传。</span>
-          {mode === 'local'
-            ? <span><i className={css.dotLocal} />截图在这台电脑上识别文字，图片不出本机。</span>
-            : <span><i className={css.dotCloud} />截图会发送给你设置的识图模型{ai ? `（${hostOf(ai.baseUrl)}）` : ''}来识别，不会发到其他地方。</span>}
+          <div className={css.uploadHeadBtns}>
+            {hasContentBelow && !showAi && (
+              <>
+                <button type="button" className="btn" style={{ height: 30, fontSize: 12.5 }} onClick={() => inputRef.current?.click()}>
+                  + 继续添加文件
+                </button>
+                <button type="button" className="card-link" onClick={() => setUploadExpanded((v) => !v)} aria-expanded={showFullUpload}>
+                  {showFullUpload ? '收起说明 ▴' : '展开设置 ▾'}
+                </button>
+              </>
+            )}
+            <button type="button" className="card-link" onClick={() => { setShowAi((v) => !v); setUploadExpanded(true); }} aria-expanded={showAi}>
+              识图模型设置{ai ? `（${AI_PRESETS.find((p) => p.id === ai.preset)?.name ?? hostOf(ai.baseUrl)}）` : '（未设置）'} {showAi ? '▴' : '▾'}
+            </button>
+          </div>
         </div>
 
-        <fieldset className={css.modes}>
-          <legend>截图识别方式</legend>
-          <label className={mode === 'local' ? css.modeOn : undefined}>
-            <input type="radio" name="ocr-mode" checked={mode === 'local'} onChange={() => setMode('local')} />
-            <span><b>本机识别（默认）</b>
-              <small>在这台电脑的浏览器里识别文字，图片不发到任何地方。第一次使用要准备约 36 MB 的识别模型，之后断网也能用。</small></span>
-          </label>
-          <label className={mode === 'ai' ? css.modeOn : undefined}>
-            <input type="radio" name="ocr-mode" checked={mode === 'ai'} onChange={() => setMode('ai')} />
-            <span><b>用大模型识别</b>
-              <small>通常更准，复杂版式也能看懂；但图片会发给你设置的服务商{ai ? `（${hostOf(ai.baseUrl)}）` : '，需要先完成「识图模型设置」'}，按用量收费。</small></span>
-          </label>
-        </fieldset>
+        {/* 隐藏文件输入框在折叠态也常驻，方便点击「+ 继续添加文件」 */}
+        <input ref={inputRef} type="file" multiple className="sr-only"
+          accept=".xlsx,.xlsm,.xlsb,.xls,.ods,.csv,.tsv,image/*" onChange={(e) => { if (e.target.files) handleFiles(e.target.files); e.target.value = ''; }} />
 
+        {showFullUpload ? (
+          <>
+            <p className={css.desc}>把微信 / 支付宝 / 银行导出的账单表格，或账单截图拖进来，先预览核对，再一次性记进「日常记账」。</p>
+
+            <div
+              role="button"
+              tabIndex={0}
+              className={`${css.drop} ${drag ? css.dropOn : ''}`}
+              onClick={() => inputRef.current?.click()}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputRef.current?.click(); } }}
+              onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+              onDragLeave={() => setDrag(false)}
+              onDrop={onDrop}
+            >
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 15.5V4.5 M7.5 9 12 4.5 16.5 9 M5 14.5v3.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-3.5" />
+              </svg>
+              <b>点这里选文件，或把文件拖进来</b>
+              <span>Excel（.xlsx / .xls）· CSV · 账单截图 / 小票照片，可一次选多个</span>
+            </div>
+
+            <div className={css.privacy}>
+              <span><i className={css.dotLocal} />表格只在这台电脑的浏览器里解析，不上传。</span>
+              {mode === 'local'
+                ? <span><i className={css.dotLocal} />截图在这台电脑上识别文字，图片不出本机。</span>
+                : <span><i className={css.dotCloud} />截图会发送给你设置的识图模型{ai ? `（${hostOf(ai.baseUrl)}）` : ''}来识别，不会发到其他地方。</span>}
+            </div>
+
+            <fieldset className={css.modes}>
+              <legend>截图识别方式</legend>
+              <label className={mode === 'local' ? css.modeOn : undefined}>
+                <input type="radio" name="ocr-mode" checked={mode === 'local'} onChange={() => setMode('local')} />
+                <span><b>本机识别（默认）</b>
+                  <small>在这台电脑的浏览器里识别文字，图片不发到任何地方。第一次使用要准备约 36 MB 的识别模型，之后断网也能用。</small></span>
+              </label>
+              <label className={mode === 'ai' ? css.modeOn : undefined}>
+                <input type="radio" name="ocr-mode" checked={mode === 'ai'} onChange={() => setMode('ai')} />
+                <span><b>用大模型识别</b>
+                  <small>通常更准，复杂版式也能看懂；但图片会发给你设置的服务商{ai ? `（${hostOf(ai.baseUrl)}）` : '，需要先完成「识图模型设置」'}，按用量收费。</small></span>
+              </label>
+            </fieldset>
+          </>
+        ) : (
+          <div className={css.compactSummary}>
+            <span>当前识别方式：{mode === 'local' ? '本机离线识别（图片不出本机）' : `大模型识别（${ai ? hostOf(ai.baseUrl) : '未配置'}）`}</span>
+          </div>
+        )}
+
+        {parsing && <p className={css.muted} role="status">{parsing}</p>}
         {error && <p className={css.err} role="alert">{error}</p>}
 
         {showAi && <AiSettings value={ai} waiting={waitingImages.length} onSave={(c) => {
@@ -328,7 +402,7 @@ export default function ImportPanel() {
               </tbody>
             </table>
           </div>
-          <div className={css.foot}>
+          <div className={css.actionsFoot}>
             {!tableReady && <span className={css.errText}>请把某一列对应到「日期」和「金额」</span>}
             <button type="button" className="btn" onClick={nextTable}>跳过这个文件</button>
             <button type="button" className="btn primary" disabled={!tableReady} onClick={confirmTable}>加入预览</button>
@@ -346,7 +420,7 @@ export default function ImportPanel() {
 
       {drafts.length > 0 && (
         <section className="card">
-          <div className="card-head">
+          <div className="card-head" style={{ flexWrap: 'wrap', gap: 8 }}>
             <span className="card-title">预览确认 · 共 {drafts.length} 条</span>
             <span className={css.muted}>已选 <b className="num">{chosen.length}</b> 条 · 合计 <b className="num">{fmtYuan2(chosenTotal)}</b></span>
           </div>
@@ -354,46 +428,95 @@ export default function ImportPanel() {
             逐条核对，可以直接改；不要的取消勾选或删掉。
             {dupCount > 0 && <> 标「可能重复」的是和已有记账（或本批前面某条）日期、金额、说明都一样的，默认不勾选。</>}
           </p>
-          <div className={css.previewScroll}>
-            <div className={css.pHead}>
-              <input type="checkbox" checked={allOn} aria-label="全选" onChange={(e) => setDrafts((l) => l.map((d) => ({ ...d, include: e.target.checked })))} />
-              <span>日期</span><span>金额</span><span>分类</span><span>性质</span><span>支付方式</span><span />
+
+          {/* 常驻批量与筛选工具栏：窄屏隐藏列头时仍保留全选与异常筛选 */}
+          <div className={css.pToolbar}>
+            <label className={css.selectAll}>
+              <input
+                type="checkbox"
+                checked={allFilteredOn}
+                disabled={filtered.length === 0}
+                onChange={(e) => toggleAllFiltered(e.target.checked)}
+              />
+              <span>{filter === 'all' ? `全选全部（${drafts.length}）` : `全选当前筛选（${filtered.length}）`}</span>
+            </label>
+            <div className={css.filterPills} data-slot="pill-tabs" role="group" aria-label="筛选账单草稿">
+              <button type="button" aria-pressed={filter === 'all'} className={filter === 'all' ? css.filterOn : undefined} onClick={() => switchFilter('all')}>
+                全部 <span className="num">{drafts.length}</span>
+              </button>
+              <button type="button" aria-pressed={filter === 'invalid'} className={filter === 'invalid' ? css.filterOn : undefined} onClick={() => switchFilter('invalid')}>
+                仅看异常 <span className="num">{allInvalidCount}</span>
+              </button>
+              <button type="button" aria-pressed={filter === 'dup'} className={filter === 'dup' ? css.filterOn : undefined} onClick={() => switchFilter('dup')}>
+                可能重复 <span className="num">{dupCount}</span>
+              </button>
             </div>
-            <ul className={css.pList}>
-              {drafts.map((d) => {
-                const dup = dups.get(d.key);
-                const err = d.include ? draftError(d) : '';
-                return (
-                  <li key={d.key} className={`${css.pRow} ${d.include ? '' : css.pOff} ${dup ? css.pDup : ''}`}>
-                    <input type="checkbox" checked={d.include} aria-label="导入这一条" onChange={(e) => patch(d.key, { include: e.target.checked })} />
-                    <input className="input" type="date" value={d.date} aria-label="日期" aria-invalid={err === '缺日期' || undefined} onChange={(e) => patch(d.key, { date: e.target.value })} />
-                    <input className="input num" type="number" inputMode="decimal" min={0} step={0.01} value={d.amount} aria-label="金额" aria-invalid={err === '金额不对' || undefined} onChange={(e) => patch(d.key, { amount: e.target.value })} />
-                    <select className="input" value={d.category} aria-label="分类" onChange={(e) => patch(d.key, { category: e.target.value, nature: natureOf(e.target.value) })}>
-                      {EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-                    </select>
-                    <select className="input" value={d.nature} aria-label="性质" onChange={(e) => patch(d.key, { nature: e.target.value as ExpenseNature })}>
-                      {NATURES.map((n) => <option key={n}>{n}</option>)}
-                    </select>
-                    <select className="input" value={d.paymentId} aria-label="支付方式" onChange={(e) => patch(d.key, { paymentId: e.target.value })}>
-                      {payments.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                    </select>
-                    <div className={css.pNote}>
-                      <input className="input" value={d.note} aria-label="说明" placeholder="说明" onChange={(e) => patch(d.key, { note: e.target.value })} />
-                      <div className={css.pTags}>
-                        {dup && <span className="pill tone-pink">{dup === 'existing' ? '可能重复：已有相同记账' : '可能重复：本批已有'}</span>}
-                        {err && <span className="pill tone-yellow">{err}</span>}
-                        <span className={css.src} title={d.source}>{d.source}</span>
-                      </div>
-                    </div>
-                    <button type="button" className={css.del} aria-label="删掉这一条" onClick={() => remove(d.key)}>×</button>
-                  </li>
-                );
-              })}
-            </ul>
           </div>
-          <div className={css.foot}>
-            {invalid.length > 0 && <span className={css.errText}>有 {invalid.length} 条缺日期或金额不对，改好或取消勾选后才能保存</span>}
-            <button type="button" className="btn" onClick={() => { setDrafts([]); setLog([]); setImages([]); }}>清空预览</button>
+
+          <div className={css.previewScroll}>
+            <div className={css.pHead} aria-hidden="true">
+              <span /><span>日期</span><span>金额</span><span>分类</span><span>性质</span><span>支付方式</span><span />
+            </div>
+            {pageDrafts.length === 0 ? (
+              <p className={css.emptyFilter}>当前筛选条件下没有记录</p>
+            ) : (
+              <ul className={css.pList}>
+                {pageDrafts.map((d) => {
+                  const dup = dups.get(d.key);
+                  const rawErr = draftError(d);
+                  const err = d.include || filter === 'invalid' ? rawErr : '';
+                  return (
+                    <li key={d.key} className={`${css.pRow} ${d.include ? '' : css.pOff} ${dup ? css.pDup : ''}`}>
+                      <input type="checkbox" checked={d.include} aria-label="导入这一条" onChange={(e) => patch(d.key, { include: e.target.checked })} />
+                      <input className="input" type="date" value={d.date} aria-label="日期" aria-invalid={err === '缺日期' || undefined} onChange={(e) => patch(d.key, { date: e.target.value })} />
+                      <input className="input num" type="number" inputMode="decimal" min={0} step={0.01} value={d.amount} aria-label="金额" aria-invalid={err === '金额不对' || undefined} onChange={(e) => patch(d.key, { amount: e.target.value })} />
+                      <select className="input" value={d.category} aria-label="分类" onChange={(e) => patch(d.key, { category: e.target.value, nature: natureOf(e.target.value) })}>
+                        {EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+                      </select>
+                      <select className="input" value={d.nature} aria-label="性质" onChange={(e) => patch(d.key, { nature: e.target.value as ExpenseNature })}>
+                        {NATURES.map((n) => <option key={n}>{n}</option>)}
+                      </select>
+                      <select className="input" value={d.paymentId} aria-label="支付方式" onChange={(e) => patch(d.key, { paymentId: e.target.value })}>
+                        {payments.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                      </select>
+                      <div className={css.pNote}>
+                        <input className="input" value={d.note} aria-label="说明" placeholder="说明" onChange={(e) => patch(d.key, { note: e.target.value })} />
+                        <div className={css.pTags}>
+                          {dup && <span className="pill tone-pink">{dup === 'existing' ? '可能重复：已有相同记账' : '可能重复：本批已有'}</span>}
+                          {err && <span className="pill tone-yellow">{err}</span>}
+                          <span className={css.src} title={d.source}>{d.source}</span>
+                        </div>
+                      </div>
+                      <button type="button" className={css.del} aria-label="删掉这一条" onClick={() => remove(d.key)}>×</button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
+          {pageCount > 1 && (
+            <div className={css.pager}>
+              <span className={css.muted}>
+                第 <b className="num">{curPage + 1}</b> / <span className="num">{pageCount}</span> 页（每页 {PAGE_SIZE} 条，保存时将写入全部已选的 {chosen.length} 条）
+              </span>
+              <div className={css.pagerBtns}>
+                <button type="button" className="btn" disabled={curPage === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>上一页</button>
+                <button type="button" className="btn" disabled={curPage >= pageCount - 1} onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}>下一页</button>
+              </div>
+            </div>
+          )}
+
+          <div className={css.actionsFoot}>
+            {invalid.length > 0 && (
+              <span className={css.errText}>
+                已勾选记录中有 {invalid.length} 条缺日期或金额不对，改好或取消勾选后才能保存
+                {filter !== 'invalid' && (
+                  <> · <button type="button" className="card-link" onClick={() => switchFilter('invalid')}>定位异常项</button></>
+                )}
+              </span>
+            )}
+            <button type="button" className="btn" onClick={() => { setDrafts([]); setFilter('all'); setPage(0); setUploadExpanded(true); setLog([]); setImages([]); }}>清空预览</button>
             <button type="button" className="btn primary" disabled={!chosen.length || invalid.length > 0} onClick={save}>
               保存 {chosen.length} 条到日常记账
             </button>
@@ -451,7 +574,7 @@ function AiSettings({ value, waiting, onSave, onCancel }: { value: AiConfig | nu
           </span>
         </label>
       </div>
-      <div className={css.foot}>
+      <div className={css.actionsFoot}>
         {value && <button type="button" className="btn" onClick={() => onSave(null)}>清除设置</button>}
         <button type="button" className="btn" onClick={onCancel}>收起</button>
         <button type="button" className="btn primary" disabled={!ok} onClick={() => onSave({ ...form, baseUrl: form.baseUrl.trim(), model: form.model.trim(), apiKey: form.apiKey.trim() })}>

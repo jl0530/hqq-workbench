@@ -8,9 +8,14 @@ export const THEMES: { key: Theme; name: string; desc: string }[] = [
 ];
 
 const KEY = 'hqq-theme';
+const THEME_COLOR: Record<Theme, string> = {
+  sketch: '#FBF6EC',
+  default: '#FFFCFA',
+};
 const listeners = new Set<() => void>();
+let currentTheme: Theme = readStorage();
 
-function read(): Theme {
+function readStorage(): Theme {
   try {
     return localStorage.getItem(KEY) === 'default' ? 'default' : 'sketch';
   } catch {
@@ -19,12 +24,14 @@ function read(): Theme {
 }
 
 function apply(t: Theme) {
+  currentTheme = t;
   if (t === 'default') delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[t]);
 }
 
 export function setTheme(t: Theme) {
-  try { localStorage.setItem(KEY, t); } catch { /* 无痕模式等情况下只在本次生效 */ }
+  try { localStorage.setItem(KEY, t); } catch { /* 无痕模式等情况下保留内存状态同步 */ }
   apply(t);
   listeners.forEach((l) => l());
 }
@@ -33,13 +40,13 @@ export function setTheme(t: Theme) {
 export function initTheme() {
   const q = new URLSearchParams(location.search).get('theme');
   if (q === 'sketch' || q === 'default') setTheme(q);
-  else apply(read());
+  else apply(readStorage());
 }
 
 export function useTheme(): Theme {
   return useSyncExternalStore(
     (l) => { listeners.add(l); return () => listeners.delete(l); },
-    read,
+    () => currentTheme,
     () => 'sketch',
   );
 }

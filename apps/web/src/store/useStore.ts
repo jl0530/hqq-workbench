@@ -42,6 +42,8 @@ interface Actions {
   // 学习
   toggleCheckin: (itemId: string, date: Ymd) => void;
   addStudyNote: (projectId: string, text: string, date: Ymd) => void;
+  updateStudyNote: (id: string, text: string, projectId?: string) => void;
+  deleteStudyNote: (id: string) => void;
   upsertProject: (p: StudyProject) => void;
   /** 删除项目及其每日打卡项；历史打卡记录和笔记保留 */
   deleteProject: (id: string) => void;
@@ -87,6 +89,8 @@ interface Actions {
 
 export interface Store extends Actions {
   ready: boolean;
+  hydrateError?: string;
+  saveError?: string;
   wb: WorkbenchState;
   fin: AppState;
   edu: EduState;
@@ -128,6 +132,12 @@ export const useStore = create<Store>((set, get) => ({
     }),
   addStudyNote: (projectId, text, date) =>
     wbUpdate(set, (wb) => ({ studyNotes: [{ id: uid('sn'), projectId, text, date }, ...wb.studyNotes] })),
+  updateStudyNote: (id, text, projectId) =>
+    wbUpdate(set, (wb) => ({
+      studyNotes: wb.studyNotes.map((n) => (n.id === id ? { ...n, text, ...(projectId ? { projectId } : {}) } : n)),
+    })),
+  deleteStudyNote: (id) =>
+    wbUpdate(set, (wb) => ({ studyNotes: wb.studyNotes.filter((n) => n.id !== id) })),
 
   upsertProject: (p) => wbUpdate(set, (wb) => ({ projects: upsertById(wb.projects, p) })),
   deleteProject: (id) => wbUpdate(set, (wb) => ({
@@ -189,22 +199,53 @@ export const useStore = create<Store>((set, get) => ({
   },
 }));
 
-/** 启动时从本地数据库读取；之后每次变化自动保存 */
-export async function hydrate() {
-  const [wb, fin, edu] = await Promise.all([loadKey<WorkbenchState>(KEY_WB), loadKey<AppState>(KEY_FIN), loadKey<EduState>(KEY_EDU)]);
-  // 已有工作台数据但还没有教育数据（老用户升级）时：工作台若是演示数据就给演示，否则给空白
-  const eduInit = edu ?? (wb && !wb.diary.some((d) => d.id === 'dy-1') ? createEmptyEducation() : undefined);
-  useStore.setState((s) => ({ ready: true, wb: wb ?? s.wb, fin: fin ?? s.fin, edu: eduInit ?? s.edu }));
-  let timer: number | undefined;
-  useStore.subscribe((s, prev) => {
-    if (s.wb === prev.wb && s.fin === prev.fin && s.edu === prev.edu) return;
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      void saveKey(KEY_WB, s.wb);
-      void saveKey(KEY_FIN, s.fin);
-      void saveKey(KEY_EDU, s.edu);
-    }, 300);
-  });
+let saveTimer: number | undefined;
+let dirty = false;
+
+async function persistNow() {
+  if (saveTimer !== undefined) {
+    window.clearTimeout(saveTimer);
+    saveTimer = undefined;
+  }
+  if (!dirty) return;
+  dirty = false;
+  const s = useStore.getState();
+  try {
+    await Promise.all([saveKey(KEY_WB, s.wb), saveKey(KEY_FIN, s.fin), saveKey(KEY_EDU, s.edu)]);
+    if (useStore.getState().saveError) useStore.setState({ saveError: undefined });
+  } catch (e) {
+    dirty = true;
+    useStore.setState({ saveError: e instanceof Error ? e.message : '本机数据库写入失败' });
+  }
+}
+
+/** 刷新或升级前把待写入的数据立即落盘 */
+export async function flushPendingSaves() {
+  await persistNow();
+}
+
+/** 启动时从本地数据库读取；之后每次变化自动保存。返回是否成功读取真实数据 */
+export async function hydrate(): Promise<boolean> {
+  try {
+    const [wb, fin, edu] = await Promise.all([loadKey<WorkbenchState>(KEY_WB), loadKey<AppState>(KEY_FIN), loadKey<EduState>(KEY_EDU)]);
+    // 已有工作台数据但还没有教育数据（老用户升级）时：工作台若是演示数据就给演示，否则给空白
+    const eduInit = edu ?? (wb && !wb.diary.some((d) => d.id === 'dy-1') ? createEmptyEducation() : undefined);
+    useStore.setState((s) => ({ ready: true, hydrateError: undefined, wb: wb ?? s.wb, fin: fin ?? s.fin, edu: eduInit ?? s.edu }));
+    useStore.subscribe((s, prev) => {
+      if (s.wb === prev.wb && s.fin === prev.fin && s.edu === prev.edu) return;
+      dirty = true;
+      window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(() => { void persistNow(); }, 300);
+    });
+    window.addEventListener('pagehide', () => { void persistNow(); });
+    return true;
+  } catch (e) {
+    useStore.setState({
+      ready: true,
+      hydrateError: e instanceof Error ? e.message : '读取本机数据库失败',
+    });
+    return false;
+  }
 }
 
 /** 今天（本地日期） */

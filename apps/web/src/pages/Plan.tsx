@@ -174,7 +174,7 @@ export default function Plan() {
               <div key={x.id} className={css.todo}>
                 <label className={css.todoLabel}>
                   <input type="checkbox" className="sr-only" checked={x.done} onChange={() => toggleTodo(x.id)} />
-                  <span className={`${css.box} ${x.done ? css.boxOn : ''}`} aria-hidden="true">{x.done && <Icon name="check" size={12} stroke={2.6} />}</span>
+                  <span className={`${css.box} ${x.done ? css.boxOn : ''}`} data-slot="check-circle" aria-hidden="true">{x.done && <Icon name="check" size={12} stroke={2.6} />}</span>
                   <span className={x.done ? css.done : undefined} style={{ flex: 1 }}>{x.text}</span>
                   <span className={`pill tone-${TAG_TONE[x.tag]}`}>{x.tag}</span>
                 </label>
@@ -323,8 +323,9 @@ function HabitRow({ name, days, onToggle }: { name: string; days: { date: Ymd; d
     <>
       <span className={css.habitName}>{name}</span>
       {days.map((d) => (
-        <button key={d.date} disabled={d.future} onClick={() => onToggle(d.date)} aria-pressed={d.done}
+        <button key={d.date} type="button" disabled={d.future} onClick={() => onToggle(d.date)} aria-pressed={d.done}
           aria-label={`${name} ${formatMonthDay(d.date)}${d.done ? ' 已完成' : ''}`}
+          data-slot="check-circle"
           className={`${css.dot} ${d.done ? css.dotOn : ''} ${d.future ? css.dotFuture : ''}`} />
       ))}
     </>

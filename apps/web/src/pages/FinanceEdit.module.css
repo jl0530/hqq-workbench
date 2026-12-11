@@ -15,14 +15,15 @@
 
 .layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: var(--gap); align-items: start; }
 .tabs {
-  position: sticky; top: 20px; display: flex; flex-direction: column; gap: 2px;
+  position: sticky; top: 20px; max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 2px;
   background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 10px;
 }
 .tabs button {
   height: 40px; border: 0; background: transparent; border-radius: 11px; padding: 0 12px; text-align: left;
   display: flex; align-items: center; justify-content: space-between; font-size: 14.5px; color: var(--nav-ink);
 }
-.tabs button:hover { background: #FBF5F4; }
+.tabs button:hover { background: var(--surface-hover); }
 .tabs small { font-size: 12px; color: var(--muted); }
 .tabs .tabOn, .tabs .tabOn:hover { background: var(--pink); color: var(--pink-ink); font-weight: 600; }
 .panel { display: flex; flex-direction: column; gap: var(--gap); }
@@ -93,9 +94,11 @@
 .hintText { font-size: 12.5px; color: var(--muted); }
 .disclaimer { font-size: 12px; color: var(--muted); margin: 0; text-align: center; }
 
-@media (max-width: 900px) {
+@container workspace (max-width: 720px) {
   .layout { grid-template-columns: 1fr; }
-  .tabs { position: static; flex-direction: row; overflow-x: auto; }
-  .tabs button { flex: none; }
+  .tabs { position: static; max-height: none; flex-direction: row; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+  .tabs button { flex: none; gap: 6px; }
   .noteField { grid-column: auto; }
 }
+:global([data-theme='sketch']) .tabs { border: 2px solid var(--ink-line); border-radius: var(--wob-a); box-shadow: 3px 4px 0 var(--ink-soft); }
+:global([data-theme='sketch']) .amountBox { border: 2px solid var(--ink-line); border-radius: var(--wob-b); background: #FFFEFB; }
