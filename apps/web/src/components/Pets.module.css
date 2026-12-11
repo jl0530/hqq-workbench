@@ -1,4 +1,4 @@
-/* 手账风的五只小动物（components/Pets）。站在卡片上边框上，定时沿边框走 5 秒；平时静止，被叫到时用各自的动作动一下。窄屏不显示。 */
+/* 手账风的五只小动物（components/Pets）。停在各种黑线框的边上（正站、倒挂、侧趴），定时沿边框走 5 秒；平时静止，被叫到时用各自的动作动一下。窄屏不显示。 */
 .layer { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4; pointer-events: none; }
 
 /* 一只小动物的位置：用 transform 放到页面坐标上（站在某个框的上边框）；走路在里面的 .walker 上 */
@@ -7,6 +7,11 @@
 }
 .seat[data-shown] { opacity: 1; }
 .walker { display: block; width: 100%; height: 100%; }
+/* 姿势：绕脚底中点转——上边正站（0°）、下边倒挂（180°）、左右边侧趴（∓90°） */
+.pose { display: block; width: 100%; height: 100%; transform-origin: 50% var(--fy); transform: rotate(var(--rot, 0deg)); transition: transform .35s ease-out; }
+.seat:not([data-shown]) .pose { transition: none; }
+.seat[data-held] .pose { transform: none; }
+.seat[data-snap] .pose { transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
 .seat[data-walking] .walker { animation: walk var(--walk) linear both; }
 @keyframes walk { from { transform: none; } to { transform: translateX(var(--dx)); } }
 .seat:not([data-shown]) .pet svg * { pointer-events: none; }
@@ -31,6 +36,7 @@
   position: absolute; left: 0; top: 0; height: 0; pointer-events: none;
   border-top: 3px dashed var(--hqq-red, #E4574D); opacity: .7; border-radius: 2px;
 }
+.guide[data-v] { width: 0; border-top: 0; border-left: 3px dashed var(--hqq-red, #E4574D); }
 
 /* ---------- 点一下冒出来的话 ---------- */
 .bubble {
@@ -43,6 +49,8 @@
 .bubble b { color: #5A4A4E; font-weight: 700; }
 .bubble[data-side='left'] { left: 0; transform: none; }
 .bubble[data-side='right'] { left: auto; right: 0; transform: none; }
+/* 倒挂在下边时，身体在线下方，话就冒在身体下面 */
+.seat[data-perch='bottom'] .bubble { bottom: auto; top: calc(200% + 2px); }
 @keyframes pop { from { opacity: 0; scale: .6; } }
 
 .pet g, .pet path { transform-box: view-box; }
@@ -118,6 +126,6 @@
 @media (prefers-reduced-motion: reduce) {
   .pet[data-act] *, .seat[data-walking] .pet { animation: none !important; }
   .seat[data-walking] .walker { animation-duration: 1ms; }
-  .seat[data-snap] { transition: none; }
+  .seat[data-snap], .seat[data-snap] .pose { transition: none; }
   .bubble { animation: none; }
 }
