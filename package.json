@@ -9,6 +9,9 @@
     "apps/*"
   ],
   "scripts": {
+    "models": "npm run ocr:models && npm run asr:models",
+    "ocr:models": "npm run ocr:models -w @hqq/web",
+    "asr:models": "npm run asr:models -w @hqq/web",
     "dev": "npm run dev -w @hqq/web",
     "build": "npm run build -w @hqq/web",
     "preview": "npm run preview -w @hqq/web",

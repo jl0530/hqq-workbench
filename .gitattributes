@@ -2,3 +2,7 @@
 *.zip binary
 *.png binary
 *.jpg binary
+*.ico binary
+# Windows 脚本保持 CRLF，在别的电脑上检出后也能直接运行
+*.vbs text eol=crlf
+*.ps1 text eol=crlf

@@ -17,12 +17,79 @@ preview/         Standalone HTML preview of the designs
 
 Do not modify `wealthiq_local_dev_handoff_pack.zip`. It is the read-only spec and starter code, and its source has already been moved into `packages/core`.
 
+## Set up on a new computer
+
+Everything runs on the computer itself. A fresh clone needs three downloads: npm packages, the two local recognition models, and nothing else at runtime.
+
+### Requirements
+
+| Need | Version / size | Why |
+| :--- | :--- | :--- |
+| Windows 10 or 11 | — | The desktop launcher (`scripts/*.vbs`, `*.ps1`) and `tar` used by the model script. The web app itself also runs on macOS/Linux; only the launcher is Windows-only. |
+| Node.js | **22.12 or newer** (22 LTS, 24 LTS or 26) | Vite 8 needs ≥ 20.19 and Vitest 5 needs ≥ 22.12. Tested on Node 26.14. |
+| npm | 10 or newer (comes with Node) | Workspaces. |
+| Git | any recent | Cloning. |
+| Microsoft Edge or Google Chrome | current | Automatic backup to a folder, installing as an app, microphone access. Edge is what the launcher opens. |
+| Disk | about 1 GB | `node_modules` plus about 200 MB of models (below). |
+| Network, during setup only | — | `registry.npmjs.org`, `cdn.sheetjs.com` (SheetJS is installed from its official tarball, not npm), `www.modelscope.cn` (OCR model) and `github.com` (speech model). |
+
+Python is **not** needed. It is only used to regenerate the icons (`apps/web/scripts/make-icons.py`).
+
+### Steps
+
+Run in PowerShell:
+
+```powershell
+git clone https://github.com/jl0530/hqq-workbench.git
+```
+```powershell
+cd hqq-workbench
+```
+```powershell
+npm install
+```
+```powershell
+npm run models
+```
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\create-shortcut.ps1
+```
+
+Then double-click **红旗旗工作台** on the desktop. The launcher starts the local server in the background (no console window) if it isn't already running and opens the app in its own Edge window at http://127.0.0.1:5777. `npm run dev` does the same without the launcher.
+
+`npm run models` downloads the local recognition models into `apps/web/public/ocr/` and `apps/web/public/asr/`. Both folders are git-ignored. Every file is checked against a fixed SHA-256 hash and is rejected if it doesn't match. Running it again skips files that are already there. Each model can also be fetched on its own with `npm run ocr:models` or `npm run asr:models`.
+
+| Model | Used by | Download | On disk | Source and license |
+| :--- | :--- | ---: | ---: | :--- |
+| PaddleOCR PP-OCRv5 mobile (Chinese detection + recognition, ONNX) | 红旗财智 → 上传导入: reading bill screenshots | ~21 MB | ~21 MB (the browser loads ~36 MB on first use, including the ONNX Runtime engine that ships with the app) | RapidOCR on ModelScope (converted from PaddleOCR), Apache-2.0 |
+| sherpa-onnx 2.0.4 WebAssembly + X-ASR zh-en streaming, punctuation built in, int8 | 日记 → 语音输入 | ~128 MB | ~177 MB | k2-fsa/sherpa-onnx release and npm package, Apache-2.0 |
+
+If the models are missing, everything else still works. Screenshot reading then says 「本机识别模型还没放到应用里：请在项目目录运行 npm run ocr:models，然后刷新页面」, and voice input says 「本应用里还没有放语音模型。请在项目目录运行 npm run asr:models，然后刷新页面。」
+
+`npm install` may warn that `protobufjs` has an install script that was not run (npm 11 runs install scripts only when allowed). It comes in with `onnxruntime-web`, the script only prints a compatibility notice, and nothing in the app needs it. It is safe to ignore.
+
+### What does not travel with the code
+
+- **Your data.** Diary, plans, finance and so on live in the browser on each computer. Move them with 设置 → 导出备份 on the old computer and 从备份恢复 on the new one.
+- **Display preferences and keys.** These are kept in the browser's localStorage and are not in backups, so set them again on the new computer: theme, pet names, the screenshot-recognition model, the 树洞 chat model and its history, and the voice-input settings.
+
+## Local recognition and optional cloud models
+
+Three features can read images, audio or text. Two of them work on this computer by default:
+
+- **Bill screenshots (红旗财智 → 上传导入).** Read on this computer by the PaddleOCR model above. Excel and CSV files (`.xlsx`, `.xls`, `.xlsm`, `.xlsb`, `.ods`, `.csv`) are parsed on this computer with SheetJS. Optionally, a multimodal model can read screenshots instead (通义千问, 豆包, 智谱, OpenAI, Claude or any OpenAI-compatible API). That needs your own API key, and the image is sent to that provider.
+- **Voice input (日记).** Recognized on this computer by the sherpa-onnx model above. It works offline after the first use. Optionally, a cloud transcription API can be used instead, for example 硅基流动, OpenAI or Groq. That needs your own API key, and the audio is sent to that provider.
+- **心情树洞 (bottom of 日记).** A chat with a large language model, so it always needs an API key and sends the conversation to the chosen provider. It reuses the screenshot model setting, or it can have its own. Diary content is sent only if you turn that on. The chat history stays in this browser and is not in backups.
+
+The models are downloaded into the browser's offline cache the first time each feature is used, from this app's own address (`/ocr/`, `/asr/`), never from a third-party CDN. They are not part of the app's precache, so installing or updating the app stays small (about 1.6 MB).
+
 ## Common commands
 
 Run these in PowerShell from the project root:
 
 ```powershell
 npm install          # first run only
+npm run models       # first run only: local OCR + speech models (~150 MB download)
 npm run dev          # dev server at http://127.0.0.1:5777
 npm test             # core logic tests
 npm run typecheck    # type check
