@@ -38,6 +38,12 @@
   min-height: 32px; padding: 2px 3px; border: 1px solid transparent; border-radius: 8px; background: transparent;
   font-size: 12.5px; line-height: 1.2; white-space: nowrap; color: var(--sub);
 }
+.rightTabs {
+  display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--surface-soft); border: 1px solid var(--line);
+  border-radius: 11px; padding: 3px; gap: 2px;
+}
+.rightTabs button { min-height: 32px; border: 1px solid transparent; border-radius: 8px; background: transparent; font-size: 13px; color: var(--sub); }
+.rightTabs .tabOn { border-color: var(--line); background: var(--card); font-weight: 600; color: var(--ink); }
 .tabs .tabOn { border-color: var(--line); background: var(--card); font-weight: 600; color: var(--ink); }
 .filters { display: flex; flex-wrap: wrap; gap: 6px; }
 .filters button {
@@ -165,20 +171,38 @@ label.joy :global(.input) { border-color: var(--yellow-line); padding: 8px 12px;
   .chat { height: min(560px, 76vh); }
 }
 
-@container workspace (min-width: 880px) {
+/*
+ * 中等宽度（880–1280px）：列表 / 阅读 / 右栏三栏一屏；右栏在「心情树洞」和「心情统计」之间切换，
+ * 统计不再掉到下面把整页撑长。
+ */
+@container workspace (min-width: 880px) and (max-width: 1279.98px) {
   .layout {
     align-items: stretch;
     grid-template-columns: minmax(220px, 255px) minmax(300px, 1fr) minmax(290px, 350px);
-    grid-template-areas: 'list reader chat' 'side side side';
+    grid-template-areas: 'list reader tabs' 'list reader right';
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 10px;
   }
-  .chat { height: auto; min-height: 520px; }
-  .side { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rightTabs { display: grid; grid-area: tabs; }
+  .side, .chat { grid-area: right; }
+  .layout[data-right='chat'] .side, .layout[data-right='stats'] .chat { display: none; }
+  .side { display: flex; flex-direction: column; }
+  .chat { height: auto; min-height: 480px; }
+  @media (min-height: 600px) {
+    .wrap { height: calc(100dvh - var(--shell-pad-y, 40px) - var(--notice-space, 0px)); min-height: 540px; }
+    .layout { height: 100%; }
+    .listPane, .reader, .side, .chat { min-height: 0; height: 100%; }
+    .list { max-height: none; flex: 1; }
+    .reader, .side { overflow-y: auto; overscroll-behavior: contain; }
+    .side { padding: 4px 6px 10px 2px; }
+  }
 }
 
-@container workspace (min-width: 1160px) {
+/* 宽屏（≥1280px）：列表 / 阅读 / 统计 / 心情树洞 四栏，整页一屏，各栏在自己里面滚动 */
+@container workspace (min-width: 1280px) {
   .layout {
     align-items: stretch;
-    grid-template-columns: minmax(225px, 265px) minmax(340px, 1fr) minmax(215px, 245px) minmax(295px, 390px);
+    grid-template-columns: minmax(225px, 265px) minmax(340px, 1fr) minmax(235px, 260px) minmax(300px, 390px);
     grid-template-areas: 'list reader side chat';
     grid-template-rows: auto;
   }
@@ -191,8 +215,27 @@ label.joy :global(.input) { border-color: var(--yellow-line); padding: 8px 12px;
     .list { max-height: none; flex: 1; }
     .reader, .side { overflow-y: auto; overscroll-behavior: contain; }
     .side { padding: 14px 6px 10px 2px; }
+    .side > :last-child { flex-grow: 1; }
   }
 }
 
 :global([data-theme='sketch']) .listPane { border: 2px solid var(--ink-line); border-radius: var(--wob-a); box-shadow: 3px 4px 0 var(--ink-soft); }
 :global([data-theme='sketch']) .bodyInput { border: 2px solid var(--ink-line); border-radius: var(--wob-b); background: #FFFEFB; }
+
+/* ---------- 写日记：紧凑排版，正文框吃掉剩余高度，整块不用下拉 ---------- */
+.editorForm { flex: 1 1 auto; min-height: 0; }
+.editorForm > .readerBar { min-height: 46px; }
+.editArticle { flex: 1 1 auto; min-height: 0; gap: 10px; padding-top: 4px; padding-bottom: 10px; max-width: 860px; }
+.editArticle .moods { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; }
+.editArticle .moods button { height: 28px; padding: 0 10px; flex: none; }
+.editArticle .titleInput { font-size: 22px; padding: 2px 0 6px; }
+.bodyField { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.editArticle .bodyInput { flex: 1 1 auto; min-height: 140px; resize: none; padding: 10px 14px; line-height: 1.8; }
+/* 三件小确幸：标题和三个输入框排成一行（窄时自动换行） */
+.joysEdit { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px 10px; padding: 8px 12px 10px; border-radius: 14px; }
+.joysEdit > .joysTitle { float: none; grid-column: 1 / -1; font-size: 13px; }
+.joysEdit label.joy :global(.input) { padding: 6px 10px; }
+/* 底部一行：标签输入 + 语音输入 */
+.editFoot { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.editFoot > .tagField { flex: 1 1 260px; }
+.editFoot > .voice { flex: 1 1 220px; margin-top: 0; }

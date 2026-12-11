@@ -27,8 +27,34 @@
 .tile p span { font-size: 13px; color: var(--sub); }
 .tile small { font-size: 11px; color: var(--muted); }
 
-.split { display: flex; flex-wrap: wrap; gap: var(--gap); align-items: flex-start; }
-.split > section { flex: 1 1 420px; }
+.board { display: flex; flex-direction: column; gap: var(--gap); }
+.aKids > section { height: 100%; }
+.aNotes { display: flex; flex-direction: column; gap: var(--gap); }
+.goalList { display: flex; flex-direction: column; position: relative; }
+@container workspace (min-width: 760px) and (max-width: 999.98px) {
+  .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'mood goals' 'kids kids' 'notes notes'; align-items: start; }
+  .aMood { grid-area: mood; } .aGoals { grid-area: goals; } .aKids { grid-area: kids; } .aNotes { grid-area: notes; }
+}
+/*
+ * 宽屏：左列 心情分布 + 目标完成（列表在卡片里滚动），右列 子女教育 + 三个复盘问题 + 关键词，
+ * 两列高度对齐，整页基本一屏看完。
+ */
+@container workspace (min-width: 1000px) {
+  .board {
+    display: grid; grid-template-columns: minmax(320px, 1fr) minmax(0, 2fr);
+    grid-template-areas: 'mood kids' 'mood notes' 'goals notes';
+    grid-template-rows: auto auto 1fr;
+    align-items: stretch;
+  }
+  .aMood { grid-area: mood; }
+  /* 目标列表按窗口剩余高度封顶，多出来的在卡片里滚动 */
+  .aGoals { grid-area: goals; max-height: max(170px, calc(100dvh - 645px)); }
+  .aGoals .goalList { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-right: -8px; padding-right: 8px; }
+  .aKids { grid-area: kids; }
+  .aNotes { grid-area: notes; }
+  .tile { padding: 10px 14px; }
+  .tile b { font-size: 26px; line-height: 1.25; }
+}
 .meta { font-size: 12.5px; color: var(--sub); }
 
 .moodBar {
@@ -107,3 +133,18 @@
 .kidScore small { color: var(--muted); font-size: 12px; font-weight: 400; }
 .kidNote { margin: 4px 0; font-size: 13px; line-height: 1.6; display: flex; gap: 6px; align-items: baseline; }
 .kidNote .pill { flex: none; }
+
+.kidHeadLinks { display: inline-flex; align-items: center; gap: 12px; }
+.kidToggle {
+  height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--green-line); background: var(--green);
+  color: var(--green-ink); font-size: 12.5px;
+}
+.kidToggle:hover { border-color: var(--green-strong); }
+
+/* 桌面窗口够高时：目标卡吃掉左下剩余高度，右侧三张小结卡拉伸到底 */
+@media (min-width: 861px) and (min-height: 640px) {
+  @container workspace (min-width: 1000px) {
+    .aGoals { max-height: none; height: 0; min-height: 100%; }
+    .aNotes > .qs { flex-grow: 1; }
+  }
+}

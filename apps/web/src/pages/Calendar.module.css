@@ -19,7 +19,7 @@
 .tabs .tabOn { border-color: var(--line); background: var(--card); font-weight: 600; color: var(--ink); }
 
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 28%, 360px); gap: var(--gap); align-items: start; }
-.main { min-width: 0; }
+.main { min-width: 0; display: flex; flex-direction: column; gap: var(--gap); }
 .side { min-width: 0; display: flex; flex-direction: column; gap: var(--gap); }
 
 @container workspace (max-width: 880px) {
@@ -38,7 +38,7 @@
 
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .cell {
-  height: 108px; border: 0; border-right: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft);
+  height: clamp(80px, calc((100dvh - 400px) / 5), 108px); border: 0; border-right: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft);
   background: var(--card); padding: 8px; display: flex; flex-direction: column; align-items: stretch; gap: 4px;
   text-align: left; overflow: hidden; color: var(--ink);
 }
@@ -124,16 +124,46 @@ button.cell:hover { background: var(--surface-hover); }
 .stats span { font-size: 12px; color: var(--sub); }
 .stats b { font-size: 20px; }
 
+/* 本月还款：放在日历下方，横向排开 */
+.pay { padding: 14px 18px 16px; gap: 10px; }
+.payHead { display: flex; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; }
+.payHead :global(.card-link) { margin-left: auto; }
 .payTotal { font-size: 13px; color: var(--pink-ink); }
 .payTotal b { font-size: 16px; }
-.payRow { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--pink-line); padding-top: 8px; }
-.payMain { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; }
-.payMeta { font-size: 12px; color: var(--pink-ink); }
+.payList {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 10px;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-bottom: 2px;
+}
+.payList > * { scroll-snap-align: start; }
+.payItem {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'title title' 'meta btn';
+  align-items: center; gap: 4px 8px; min-width: 0;
+  background: var(--card); border: 1px solid var(--pink-line); border-radius: var(--r-inner); padding: 8px 10px 8px 12px;
+}
+.payItemDone { opacity: .72; }
+.payTitle { grid-area: title; font-size: 14px; display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; }
+.payTitle > span { overflow: hidden; text-overflow: ellipsis; }
+.payDay { flex: none; font-size: 13px; color: var(--pink-ink); }
+.payMeta { grid-area: meta; font-size: 12px; color: var(--pink-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .paidText { color: var(--muted); text-decoration: line-through; }
 .payBtn {
-  height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--pink-line); background: var(--card);
+  grid-area: btn; height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--pink-line); background: var(--card);
   color: var(--pink-ink); font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px; flex: none;
 }
 .payBtnOn { background: var(--pink-line); border-color: var(--pink-strong); color: var(--pink-deep); }
 
 .kidsLink { color: var(--green-ink); text-decoration: underline; text-decoration-color: var(--green-line); text-underline-offset: 3px; }
+
+/* 桌面窗口够高时：日历格子按行等分，把本月还款以上的空间全部用上 */
+@media (min-width: 861px) and (min-height: 640px) {
+  @container workspace (min-width: 881px) {
+    .layout { align-items: stretch; }
+    /* 基准高度取 0，由剩余空间决定格子高度，避免格子里的事项把整行撑高 */
+    .board { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+    .grid { flex: 1 1 0; min-height: 0; grid-auto-rows: minmax(80px, 1fr); }
+    .cell { height: auto; min-height: 80px; }
+    /* 右栏不撑高整行：高度跟随日历，内容多时在栏内滚动 */
+    .side { height: 0; min-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+    .side > :last-child { flex-grow: 1; }
+  }
+}

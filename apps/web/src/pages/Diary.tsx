@@ -66,6 +66,8 @@ export default function Diary() {
   const [tab, setTab] = useState<Tab>('timeline');
   const [moodFilter, setMoodFilter] = useState<Mood | null>(null);
   const [tagFilter, setTagFilter] = useState<string | null>(null);
+  // 中等宽度时右栏只放得下一块：在心情树洞和心情统计之间切换
+  const [rightPane, setRightPane] = useState<'chat' | 'stats'>('chat');
   const q = params.get('q') ?? '';
 
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -134,7 +136,7 @@ export default function Diary() {
 
   return (
     <div ref={wrapRef} className={css.wrap}>
-      <div className={css.layout}>
+      <div className={css.layout} data-right={rightPane}>
         {/* ---------- 左：日记列表 ---------- */}
         <section className={css.listPane} aria-label="日记列表">
           <div className={css.listTop}>
@@ -272,6 +274,12 @@ export default function Diary() {
             </div>
           )}
         </section>
+
+        {/* ---------- 中等宽度：右栏切换 ---------- */}
+        <div className={css.rightTabs} role="tablist" aria-label="右栏内容" data-slot="pill-tabs">
+          <button type="button" role="tab" aria-selected={rightPane === 'chat'} className={rightPane === 'chat' ? css.tabOn : undefined} onClick={() => setRightPane('chat')}>心情树洞</button>
+          <button type="button" role="tab" aria-selected={rightPane === 'stats'} className={rightPane === 'stats' ? css.tabOn : undefined} onClick={() => setRightPane('stats')}>心情统计</button>
+        </div>
 
         {/* ---------- 右：心情统计 ---------- */}
         <aside className={css.side} aria-label="心情统计">
@@ -440,18 +448,17 @@ function Editor({ entry, date, initialMood, onCancel, onSave }: {
           onLeave={() => { savingRef.current = true; blocker.proceed(); }}
         />
       )}
-      <div className={css.article}>
+      <div className={`${css.article} ${css.editArticle}`}>
         <MoodPills value={mood} onPick={setMood} />
         <label>
           <span className="sr-only">标题</span>
           <input className={css.titleInput} placeholder="给今天起个标题" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
         </label>
-        <label>
+        <label className={css.bodyField}>
           <span className="sr-only">正文</span>
           <textarea ref={bodyRef} className={css.bodyInput} placeholder="今天发生了什么？慢慢写…" value={body} onChange={(e) => setBody(e.target.value)} rows={9} />
         </label>
-        <VoiceInput target={bodyRef} value={body} onChange={setBody} />
-        <fieldset className={css.joys}>
+        <fieldset className={`${css.joys} ${css.joysEdit}`}>
           <legend className={css.joysTitle}>今天的三件小确幸</legend>
           {joys.map((j, i) => (
             <label key={i} className={css.joy}>
@@ -461,10 +468,13 @@ function Editor({ entry, date, initialMood, onCancel, onSave }: {
             </label>
           ))}
         </fieldset>
-        <label className={css.tagField}>
-          <span>标签</span>
-          <input className="input" placeholder="用逗号分隔，例如：学习，家人" value={tags} onChange={(e) => setTags(e.target.value)} />
-        </label>
+        <div className={css.editFoot}>
+          <label className={css.tagField}>
+            <span>标签</span>
+            <input className="input" placeholder="用逗号分隔，例如：学习，家人" value={tags} onChange={(e) => setTags(e.target.value)} />
+          </label>
+          <VoiceInput className={css.voice} target={bodyRef} value={body} onChange={setBody} />
+        </div>
       </div>
     </form>
   );

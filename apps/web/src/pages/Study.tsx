@@ -97,7 +97,7 @@ export default function Study() {
 
       {managing && <div style={{ marginBottom: 'var(--gap)' }}><StudyManager onClose={() => setManaging(false)} /></div>}
       <div className={css.grid} data-slot="card-grid">
-        <section className="card blue" style={{ gap: 16 }}>
+        <section className={`card blue ${css.aStreak}`} style={{ gap: 16 }}>
           <div className="card-title">连续打卡</div>
           <div className={css.big}>
             <span className="num">{streak}</span>
@@ -111,7 +111,7 @@ export default function Study() {
           <div className={css.dashed}>{encourage}</div>
         </section>
 
-        <section className="card" style={{ padding: '12px 16px', gap: 0 }}>
+        <section className={`card ${css.aToday}`} style={{ padding: '12px 16px', gap: 0 }}>
           <div className="card-head" style={{ paddingBottom: 8 }}>
             <span className="card-title">今日打卡</span>
             <span className={css.meta}>{doneItems} / {items.length} 已完成</span>
@@ -138,7 +138,7 @@ export default function Study() {
           )}
         </section>
 
-        <section className="card">
+        <section className={`card ${css.aWeek}`}>
           <div className="card-head">
             <span className="card-title">本周学习时长</span>
             <span className={css.meta}>单位：分钟</span>
@@ -159,7 +159,7 @@ export default function Study() {
           </div>
         </section>
 
-        <section className="card">
+        <section className={`card ${css.aHeat}`}>
           <div className="card-head">
             <div className={css.switcher}>
               <button aria-label="上个月" onClick={() => setYm(addMonths(ym, -1))}><Icon name="left" size={16} stroke={2} /></button>
@@ -193,11 +193,12 @@ export default function Study() {
           </div>
         </section>
 
-        <section className="card" style={{ padding: '12px 16px', gap: 0 }}>
+        <section className={`card ${css.aProj}`} style={{ padding: '12px 16px', gap: 0 }}>
           <div className="card-head" style={{ paddingBottom: 8 }}>
             <span className="card-title">学习项目</span>
             <span className={css.meta}>{activeProjects} 个进行中</span>
           </div>
+          <div className={css.projList}>
           {wb.projects.map((p) => {
             const pct = p.total > 0 ? Math.min(100, Math.round((p.done / p.total) * 100)) : 0;
             const verb = p.unit === '本' ? '已读' : '已学';
@@ -213,12 +214,13 @@ export default function Study() {
               </div>
             );
           })}
+          </div>
           {wb.projects.length === 0 && (
             <p className={css.empty}>还没有学习项目 · <button type="button" className={css.linkBtn} onClick={() => setManaging(true)}>新建一个</button></p>
           )}
         </section>
 
-        <section className="card yellow" style={{ gap: 10 }}>
+        <section className={`card yellow ${css.aNotes}`} style={{ gap: 10 }}>
           <div className="card-title">最近的学习笔记</div>
           <form className={css.noteForm} onSubmit={submitNote}>
             <div className={css.noteRow}>
@@ -233,6 +235,7 @@ export default function Study() {
               value={noteText} onChange={(e) => setNoteText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submitNote(e); }} />
           </form>
+          <div className={css.noteList}>
           {notes.map((n) => (
             <div key={n.id} className={css.note}>
               <div className={css.noteHead}>
@@ -269,6 +272,7 @@ export default function Study() {
             </button>
           )}
           {allNotes.length === 0 && <p className={css.empty}>还没有笔记，写下第一条吧</p>}
+          </div>
         </section>
       </div>
     </>

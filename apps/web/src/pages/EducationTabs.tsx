@@ -132,7 +132,7 @@ export function ReadingTab({ t }: P) {
   const has = (title: string) => edu.books.some((b) => b.title === title);
 
   return (
-    <div className={css.cols}>
+    <div className={`${css.cols} ${css.cols3}`}>
       <div className={css.stack}>
         <section className="card lilac" style={{ gap: 12 }}>
           <div className="card-head"><span className="card-title">阅读打卡</span><span className={css.meta}>连续 {readingStreak(edu, t)} 天 · 近两周 {total14} 分钟</span></div>
@@ -154,7 +154,7 @@ export function ReadingTab({ t }: P) {
             ))}
           </div>
           {recentLogs.length > 0 && (
-            <div className={css.group}>
+            <div className={`${css.group} ${css.logList}`}>
               <div className={css.groupName}>最近阅读记录</div>
               {recentLogs.map((l) => {
                 const bt = bookTitle(l.bookId);
@@ -176,6 +176,7 @@ export function ReadingTab({ t }: P) {
 
         <section className="card" style={{ gap: 8 }}>
           <div className="card-head"><span className="card-title">三年级推荐书单</span><span className={css.meta}>仅供参考</span></div>
+          <div className={css.recList}>
           {RECOMMENDED_BOOKS.map((b) => (
             <div key={b.title} className={css.row}>
               <div className={css.rowMain}><div>《{b.title}》{b.author && <span className={css.taskTip}> {b.author}</span>}</div><div className={css.taskTip}>{b.why}</div></div>
@@ -183,6 +184,7 @@ export function ReadingTab({ t }: P) {
                 onClick={() => saveBook({ id: uid('bk'), title: b.title, author: b.author || undefined, status: '想读' })}>{has(b.title) ? '在书架上' : '加入书架'}</button>
             </div>
           ))}
+          </div>
         </section>
       </div>
 
@@ -240,7 +242,7 @@ export function ScoresTab({ t }: P) {
   const list = [...edu.scores].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
-    <>
+    <div className={css.scoresWrap}>
       <div className={css.subjects}>
         {SUBJECTS.filter((s) => s !== '其他').map((s: Subject) => {
           const sum = scoreSummary(edu, s);
@@ -267,6 +269,7 @@ export function ScoresTab({ t }: P) {
         ) : (
           <button type="button" className="btn primary" onClick={() => setDraft({ id: uid('sc'), date: t, subject: '数学', name: '', score: 0, full: 100 })}>+ 记一次成绩</button>
         )}
+        <div className={css.scoreList}>
         {list.map((s) => (
           <div key={s.id} className={css.row}>
             <span className={`pill ${SUBJECT_TONE[s.subject]}`}>{s.subject}</span>
@@ -275,10 +278,11 @@ export function ScoresTab({ t }: P) {
             <ConfirmButton ariaLabel={`删除成绩 ${s.subject} ${s.name}`} onConfirm={() => updateEdu((x) => ({ scores: x.scores.filter((y) => y.id !== s.id) }))} />
           </div>
         ))}
+        </div>
         {list.length === 0 && !draft && <p className={css.empty}>还没有成绩记录</p>}
         <p className={css.hint}>看趋势比看单次分数更重要。考得不好时先一起找错因，再说分数。</p>
       </section>
-    </>
+    </div>
   );
 }
 

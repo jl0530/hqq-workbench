@@ -24,14 +24,19 @@ export default function Settings() {
           <h1 className="page-title">设置</h1>
         </div>
       </header>
+      {/* 三栏：备份与存储 / 外观与示例数据 / 小动物名字，宽屏一屏放下 */}
       <div className={css.cols}>
-        <AutoBackupCard />
+        <div className={css.side}>
+          <AutoBackupCard />
+          <ManualBackupCard />
+          <StorageCard />
+        </div>
         <div className={css.side}>
           <ThemeCard />
-          <PetNamesCard />
-          <ManualBackupCard />
           <DemoDataCard />
-          <StorageCard />
+        </div>
+        <div className={css.side}>
+          <PetNamesCard />
         </div>
       </div>
     </>

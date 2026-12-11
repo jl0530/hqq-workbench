@@ -48,6 +48,11 @@
   max-width: 2200px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--gap);
   container: workspace / inline-size;
 }
+/* 桌面：内容区至少铺满一屏，页面主体（最后一块）把剩余高度吃掉，不在底部留大片空白 */
+@media (min-width: 861px) and (min-height: 640px) {
+  .inner { min-height: calc(100dvh - var(--shell-pad-y, 40px)); }
+  .inner > :last-child:not([data-nofill]), .inner > [data-fill] { flex-grow: 1; }
+}
 
 .notice {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;

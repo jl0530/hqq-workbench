@@ -162,6 +162,36 @@ export default function Plan() {
               );
             })}
           </div>
+
+          <div className={css.bottomRow}>
+            <section className={`card ${css.events}`} style={{ padding: '12px 16px', gap: 0 }}>
+              <div className="card-head" style={{ paddingBottom: 8 }}>
+                <span className="card-title">重要事项</span>
+                <Link to="/calendar" className="card-link yellow">在日历中查看</Link>
+              </div>
+              <div className={css.eventList}>
+              {events.map((e, i) => {
+                const tone = EVENT_TONES[i % EVENT_TONES.length]!;
+                const n = diffDays(e.date, t);
+                return (
+                  <Link key={e.id} to={`/calendar?d=${e.date}`} className={css.event}>
+                    <span className="num" style={{ background: tone.bg, color: tone.fg }}>{Number(e.date.slice(5, 7))}/{Number(e.date.slice(8))}</span>
+                    <span style={{ flex: 1 }}>{e.title}</span>
+                    <span className={css.meta}>{n === 0 ? '今天' : n > 0 ? `还有 ${n} 天` : formatMonthDay(e.date)}</span>
+                  </Link>
+                );
+              })}
+              </div>
+              {events.length === 0 && <p className={css.empty} style={{ borderTop: '1px solid var(--line-soft)', paddingTop: 12 }}>本月没有待办的重要事项</p>}
+            </section>
+            <Link to="/wealth" className={`card pink ${css.budget}`}>
+              <span className={css.budgetHead}><span>{m}月日常花销预算</span><span>财智 ›</span></span>
+              <span className={css.budgetBar}><i style={{ width: `${Math.min(100, usedPct)}%` }} /></span>
+              <span className={css.budgetNote}>
+                {budget > 0 ? `已用 ${usedPct}% · 本月过去 ${passedPct}%，${pace}` : pace}
+              </span>
+            </Link>
+          </div>
         </div>
 
         <div className={css.side}>
@@ -202,32 +232,6 @@ export default function Plan() {
             )}
           </section>
 
-          <section className="card" style={{ padding: '12px 16px', gap: 0 }}>
-            <div className="card-head" style={{ paddingBottom: 8 }}>
-              <span className="card-title">重要事项</span>
-              <Link to="/calendar" className="card-link yellow">在日历中查看</Link>
-            </div>
-            {events.map((e, i) => {
-              const tone = EVENT_TONES[i % EVENT_TONES.length]!;
-              const n = diffDays(e.date, t);
-              return (
-                <Link key={e.id} to={`/calendar?d=${e.date}`} className={css.event}>
-                  <span className="num" style={{ background: tone.bg, color: tone.fg }}>{Number(e.date.slice(5, 7))}/{Number(e.date.slice(8))}</span>
-                  <span style={{ flex: 1 }}>{e.title}</span>
-                  <span className={css.meta}>{n === 0 ? '今天' : n > 0 ? `还有 ${n} 天` : formatMonthDay(e.date)}</span>
-                </Link>
-              );
-            })}
-            {events.length === 0 && <p className={css.empty} style={{ borderTop: '1px solid var(--line-soft)', paddingTop: 12 }}>本月没有待办的重要事项</p>}
-          </section>
-
-          <Link to="/wealth" className={`card pink ${css.budget}`}>
-            <span className={css.budgetHead}><span>{m}月日常花销预算</span><span>财智 ›</span></span>
-            <span className={css.budgetBar}><i style={{ width: `${Math.min(100, usedPct)}%` }} /></span>
-            <span className={css.budgetNote}>
-              {budget > 0 ? `已用 ${usedPct}% · 本月过去 ${passedPct}%，${pace}` : pace}
-            </span>
-          </Link>
         </div>
       </div>
     </>

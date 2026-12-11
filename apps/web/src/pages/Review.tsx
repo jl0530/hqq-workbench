@@ -142,8 +142,8 @@ export default function Review() {
         </div>
       </section>
 
-      <div className={css.split}>
-        <section className="card" style={{ gap: 14 }}>
+      <div className={css.board}>
+        <section className={`card ${css.aMood}`} style={{ gap: 14 }}>
           <div className="card-head">
             <span className="card-title">心情分布</span>
             <span className={css.meta}>{moodTotal ? `记录了 ${moodTotal} 天${top ? ` · 最多是${MOOD_LABEL[top]}` : ''}` : '这个月还没有心情记录'}</span>
@@ -164,11 +164,12 @@ export default function Review() {
           </div>
         </section>
 
-        <section className="card" style={{ padding: '12px 16px', gap: 0 }}>
+        <section className={`card ${css.aGoals}`} style={{ padding: '12px 16px', gap: 0 }}>
           <div className="card-head" style={{ paddingBottom: 8 }}>
             <span className="card-title">{m}月目标完成情况</span>
             <span className={css.meta}>{progress.done} 完成 · {progress.total - progress.done} 未完成</span>
           </div>
+          <div className={css.goalList}>
           {goals.map((g) => {
             const done = goalDone(g);
             return (
@@ -181,13 +182,14 @@ export default function Review() {
               </div>
             );
           })}
+          </div>
           {goals.length === 0 && <p className={css.empty}>{m}月没有设定目标。<Link to="/plan" className="card-link">去计划页看看 ›</Link></p>}
         </section>
+
+        <div className={css.aKids}><KidsReviewCard ym={ym} /></div>
+
+        <div className={css.aNotes}><ReviewNotes key={ym} ym={ym} next={next} review={review} /></div>
       </div>
-
-      <KidsReviewCard ym={ym} />
-
-      <ReviewNotes key={ym} ym={ym} next={next} review={review} />
     </>
   );
 }

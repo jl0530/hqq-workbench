@@ -90,7 +90,7 @@ export function Home() {
       </header>
 
       {/* ---------- 主区域 ---------- */}
-      <div className={css.grid} data-slot="card-grid">
+      <div className={css.grid} data-slot="card-grid" data-fill>
         <section className="card">
           <div className="card-head"><span className="card-title">今日待办</span><Link to="/plan" className="card-link">全部 ›</Link></div>
           <div className={css.list}>
@@ -184,7 +184,7 @@ export function Home() {
       </div>
 
       {/* ---------- 信息栏（页面下方）：每格一个关键数字 ---------- */}
-      <nav className={css.kpis} data-slot="kpis" aria-label="今日概览">
+      <nav className={css.kpis} data-slot="kpis" data-nofill aria-label="今日概览">
         <Link to="/plan" className={`${css.kpi} ${css.kYellow}`} data-slot="kpi" data-win={dayPct === 100 ? '' : undefined}>
           <span>今日进度</span>
           <b className="num">{dayPct}%</b>

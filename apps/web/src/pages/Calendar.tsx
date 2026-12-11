@@ -182,6 +182,33 @@ export default function Calendar() {
               <ItemList items={selItems} />
             </section>
           )}
+
+          <section className={`card pink ${css.pay}`} aria-label="本月还款">
+            <div className={css.payHead}>
+              <span className="card-title">
+                {wm.events.length === 0 ? '本月没有还款' : `本月还款 ${wm.events.length} 笔${unpaid === 0 ? '，已全部还清' : `，待还 ${unpaid} 笔`}`}
+              </span>
+              {wm.events.length > 0 && <span className={css.payTotal}>合计 <b className="num">{fmtYuan2(payTotal)}</b></span>}
+              <Link to="/wealth" className="card-link">打开财智 ›</Link>
+            </div>
+            {wm.events.length > 0 && (
+              <div className={css.payList}>
+                {wm.events.map((e) => (
+                  <div key={e.key} className={`${css.payItem} ${e.paid ? css.payItemDone : ''}`}>
+                    <span className={css.payTitle} title={e.title}>
+                      <b className={`num ${css.payDay}`}>{e.day}日</b>
+                      <span className={e.paid ? css.paidText : undefined}>{e.title}</span>
+                    </span>
+                    <span className={css.payMeta}><b className="num">{fmtYuan2(e.amount)}</b> · {e.category}</span>
+                    <button type="button" className={`${css.payBtn} ${e.paid ? css.payBtnOn : ''}`} aria-pressed={e.paid} onClick={() => togglePaid(e.key)}
+                      aria-label={`${e.title} ${e.paid ? '已还，点击撤销' : '标记已还'}`}>
+                      {e.paid ? <><Icon name="check" size={13} stroke={2.6} />已还</> : '标记已还'}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
         </div>
 
         <aside className={css.side}>
@@ -212,27 +239,6 @@ export default function Calendar() {
             </div>
           </section>
 
-          <section className="card pink" style={{ padding: '16px 18px', gap: 8 }}>
-            <div className="card-head">
-              <span className="card-title">
-                {wm.events.length === 0 ? '本月没有还款' : `本月还款 ${wm.events.length} 笔${unpaid === 0 ? '，已全部还清' : `，待还 ${unpaid} 笔`}`}
-              </span>
-              <Link to="/wealth" className="card-link">打开财智 ›</Link>
-            </div>
-            {wm.events.length > 0 && <div className={css.payTotal}>合计 <b className="num">{fmtYuan2(payTotal)}</b></div>}
-            {wm.events.map((e) => (
-              <div key={e.key} className={css.payRow}>
-                <span className={css.payMain}>
-                  <span className={e.paid ? css.paidText : undefined}>{e.day}日 {e.title}</span>
-                  <span className={css.payMeta}><b className="num">{fmtYuan2(e.amount)}</b> · {e.category}</span>
-                </span>
-                <button type="button" className={`${css.payBtn} ${e.paid ? css.payBtnOn : ''}`} aria-pressed={e.paid} onClick={() => togglePaid(e.key)}
-                  aria-label={`${e.title} ${e.paid ? '已还，点击撤销' : '标记已还'}`}>
-                  {e.paid ? <><Icon name="check" size={13} stroke={2.6} />已还</> : '标记已还'}
-                </button>
-              </div>
-            ))}
-          </section>
         </aside>
       </div>
     </>

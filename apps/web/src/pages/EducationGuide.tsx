@@ -104,7 +104,7 @@ export function GuideTab() {
           </section>
         ))}
       </div>
-      <p className={css.disclaimer}>以上建议仅供参考。各地教材版本和学校要求不同，请以孩子所在学校和老师的安排为准，并结合孩子自己的情况调整。</p>
+      <p className={css.disclaimer} data-nofill>以上建议仅供参考。各地教材版本和学校要求不同，请以孩子所在学校和老师的安排为准，并结合孩子自己的情况调整。</p>
     </>
   );
 }

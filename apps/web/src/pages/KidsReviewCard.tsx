@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { eduMonthSummary, formatMonthDay, type Ym } from '@hqq/core';
 import { Bar } from '../components/Ring';
@@ -18,6 +19,8 @@ export function KidsReviewCard({ ym }: { ym: Ym }) {
   const { edu, sum } = useKidsMonth(ym);
   const m = Number(ym.split('-')[1]);
   const name = edu.child.nickname;
+  // 默认只看六个汇总数字，明细按需展开，月度总结整页能一屏看完
+  const [open, setOpen] = useState(false);
 
   if (sum.empty) {
     return (
@@ -37,7 +40,10 @@ export function KidsReviewCard({ ym }: { ym: Ym }) {
     <section className="card" style={{ gap: 12 }}>
       <div className="card-head">
         <span className="card-title">{name}的{m}月 · 子女教育</span>
-        <Link to="/kids" className="card-link" style={{ color: GREEN }}>查看详情 ›</Link>
+        <span className={css.kidHeadLinks}>
+          <button type="button" className={css.kidToggle} aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? '收起明细' : '展开明细'}</button>
+          <Link to="/kids" className="card-link" style={{ color: GREEN }}>查看详情 ›</Link>
+        </span>
       </div>
 
       <div className={css.kidStats}>
@@ -49,7 +55,7 @@ export function KidsReviewCard({ ym }: { ym: Ym }) {
         <div><span>屏幕时间</span><b className="num">{screen.avg}<small> 分/天</small></b><em>{screen.recorded ? `超出上限 ${screen.overDays} 天` : '没有记录'}</em></div>
       </div>
 
-      <div className={css.kidCols}>
+      {open && <div className={css.kidCols}>
         <div>
           <div className={css.subhead}>坚持得最好的</div>
           {best.map((x) => (
@@ -82,7 +88,7 @@ export function KidsReviewCard({ ym }: { ym: Ym }) {
             ))}
           </>}
         </div>
-      </div>
+      </div>}
     </section>
   );
 }

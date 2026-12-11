@@ -1,4 +1,4 @@
-.cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--gap); align-items: start; }
 .side { display: flex; flex-direction: column; gap: var(--gap); }
 @container workspace (max-width: 780px) { .cols { grid-template-columns: 1fr; } }
 
@@ -61,3 +61,9 @@
 .petArt { width: 40px; height: 37px; display: block; }
 .petArt svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .petBreed { font-size: 13.5px; color: var(--sub); }
+
+/* 桌面窗口够高时：三栏等高，每栏最后一张卡拉伸到底 */
+@media (min-width: 861px) and (min-height: 640px) {
+  .cols { align-items: stretch; }
+  .side > :last-child { flex-grow: 1; }
+}

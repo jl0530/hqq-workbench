@@ -159,8 +159,9 @@ export default function Wealth() {
         ))}
       </div>
 
+      <div className={css.board}>
       <div className={css.row}>
-        <section className={`card ${css.narrow}`} style={{ gap: 14 }}>
+        <section className={`card ${css.narrow} ${css.aScore}`} style={{ gap: 14 }}>
           <div className="card-head">
             <span className="card-title">财商健康评分</span>
             {ready && <span className={`pill tone-${tone}`}>{light.label} · {metrics.iqGradeLabel}</span>}
@@ -183,7 +184,7 @@ export default function Wealth() {
           </div>}
         </section>
 
-        <section className={`card ${css.wide}`}>
+        <section className={`card ${css.wide} ${css.aTrend}`}>
           <div className="card-head" style={{ flexWrap: 'wrap', gap: 8 }}>
             <span className="card-title">未来 13 个月还款趋势</span>
             <span className={css.hint}>
@@ -229,7 +230,7 @@ export default function Wealth() {
       </div>
 
       <div className={css.row}>
-        <section className={`card ${css.narrow} ${css.mods}`}>
+        <section className={`card ${css.narrow} ${css.mods} ${css.aMods}`}>
           {MODULES.map((m) => {
             const inner = (
               <>
@@ -245,7 +246,7 @@ export default function Wealth() {
           })}
         </section>
 
-        <section className={`${css.wide} ${css.adviceCol}`}>
+        <section className={`${css.wide} ${css.adviceCol} ${css.aAdv}`}>
           <div className="card-head" style={{ padding: '0 4px', flexWrap: 'wrap' }}>
             <span className="card-title">财商顾问说</span>
             <span className={css.hint}>建议仅供参考，不构成投资建议</span>
@@ -280,7 +281,7 @@ export default function Wealth() {
       </div>
 
       <div className={css.row}>
-        <section className={`card ${css.wide}`} style={{ gap: 4 }}>
+        <section className={`card ${css.wide} ${css.aRepay}`} style={{ gap: 4 }}>
           <div className="card-head" style={{ paddingBottom: 8 }}>
             <span className="card-title">{curMonth}月还款清单</span>
             <Link to="/calendar" className="card-link">还款日历 ›</Link>
@@ -310,7 +311,7 @@ export default function Wealth() {
           </div>
         </section>
 
-        <section className={`card yellow ${css.narrow}`}>
+        <section className={`card yellow ${css.narrow} ${css.aKey}`}>
           <div className="card-title">关键数字</div>
           <div className={css.kv}>
             {keyNums.map((k) => (
@@ -324,6 +325,7 @@ export default function Wealth() {
             ? <p className={css.demoNote}>以上为演示数据，用于体验计算效果。<Link to="/wealth/edit" className="card-link">录入我的数据 ›</Link></p>
             : <p className={css.demoNote}><Link to="/wealth/edit" className="card-link">修改数据 ›</Link></p>}
         </section>
+      </div>
       </div>
     </>
   );

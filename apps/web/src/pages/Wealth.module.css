@@ -35,6 +35,7 @@
 .kpiNote { font-size: 12px; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .row { display: flex; flex-wrap: wrap; gap: var(--gap); }
+.board { display: flex; flex-direction: column; gap: var(--gap); }
 .narrow { flex: 4 1 320px; }
 .wide { flex: 7 1 460px; }
 .hint { font-size: 12.5px; color: var(--sub); }
@@ -132,3 +133,49 @@ a.mod:hover .modIcon { outline: 2px solid var(--yellow-line); }
 }
 .start li::before { content: counter(step); font-family: var(--num); font-weight: 800; color: var(--pink-ink); font-size: 13px; }
 .start li a { font-size: 14.5px; font-weight: 600; color: var(--pink-ink); }
+
+/*
+ * 宽屏一屏：四栏网格。
+ * 健康评分 / 13 个月趋势 / 本月还款清单 / 关键数字，下面一排是常用入口和财务顾问。
+ */
+@container workspace (min-width: 1300px) {
+  .board {
+    display: grid; gap: var(--gap);
+    grid-template-columns: minmax(290px, .85fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(260px, .8fr);
+    grid-template-areas: 'score trend repay key' 'mods adv repay key';
+    align-items: stretch;
+  }
+  .board > .row { display: contents; }
+  .aScore { grid-area: score; } .aTrend { grid-area: trend; } .aMods { grid-area: mods; }
+  .aAdv { grid-area: adv; } .aRepay { grid-area: repay; } .aKey { grid-area: key; }
+  .chart { height: 130px; gap: 4px; padding: 0 2px; }
+  .chartLabels { gap: 4px; padding: 0 2px; font-size: 10.5px; }
+  .aRepay .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kv { gap: 8px; }
+  .alert { padding: 8px 18px; }
+  .kpi { padding: 10px 14px; gap: 3px; }
+  .mods { padding: 12px 10px; row-gap: 10px; }
+  .modIcon { width: 42px; height: 42px; border-radius: 13px; }
+  .aScore .scoreRow { flex-wrap: nowrap; gap: 14px; }
+  .aScore .scores { flex: 1 1 0; min-width: 0; gap: 8px; }
+  .aRepay .event {
+    display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: 'day main amt' 'day main btn';
+    align-items: center; gap: 2px 10px; min-height: 0; padding: 8px 0;
+  }
+  .aRepay .eventDay { grid-area: day; width: auto; align-self: start; padding-top: 2px; font-size: 14px; }
+  .aRepay .eventMain { grid-area: main; min-width: 0; font-size: 14px; }
+  .aRepay .eventNote { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .aRepay .eventAmt { grid-area: amt; justify-self: end; font-size: 14.5px; }
+  .aRepay .paidBtn { grid-area: btn; justify-self: end; height: 28px; min-width: 0; padding: 0 10px; font-size: 12.5px; }
+  .aRepay .totals { gap: 8px; padding-top: 10px; }
+  .aRepay .totals > div { padding: 7px 10px; }
+  .aRepay .totals b { font-size: 16px; }
+}
+
+/* 桌面窗口够高时：趋势图随卡片拉高，常用入口垂直居中，不留空底 */
+@media (min-width: 861px) and (min-height: 640px) {
+  @container workspace (min-width: 1300px) {
+    .aTrend .chart { height: auto; flex: 1 1 130px; min-height: 130px; max-height: 360px; }
+    .aMods .mods { flex: 1 1 auto; align-content: center; }
+  }
+}

@@ -90,6 +90,7 @@ function TodayTab({ t }: { t: string }) {
 
   return (
     <>
+      <div className={css.todayTop}>
       <div className={css.stats}>
         <div className={css.statPink}><span>今日打卡</span><b className="num">{p.done} / {p.total}</b></div>
         <div className={css.statYellow}><span>今天得到</span><b className="num">{starsOn(edu, t)} ★</b></div>
@@ -99,8 +100,9 @@ function TodayTab({ t }: { t: string }) {
       </div>
 
       <div className={css.tipBar} data-slot="tip-bar" role="note"><b>今日家长小贴士</b>{tip}</div>
+      </div>
 
-      <div className={css.cols}>
+      <div className={`${css.cols} ${css.todayCols}`}>
         <TaskCard t={t} />
         <div className={css.stack}>
           <TodayHomework t={t} />
@@ -144,6 +146,7 @@ function TaskCard({ t }: { t: string }) {
       {!manage && <p className={css.hint}>孩子做完后自己来点，家长看一眼确认。星星可以在「星星奖励」里兑换。</p>}
       {edu.tasks.length === 0 && !draft && <p className={css.empty}>还没有打卡项，点「管理打卡项」添加</p>}
 
+      <div className={css.taskGroups}>
       {TASK_GROUPS.map((g) => {
         const list = edu.tasks.filter((x) => x.group === g);
         if (!list.length) return null;
@@ -177,6 +180,7 @@ function TaskCard({ t }: { t: string }) {
           </div>
         );
       })}
+      </div>
 
       {manage && (draft ? (
         <div className={css.formBox}>
