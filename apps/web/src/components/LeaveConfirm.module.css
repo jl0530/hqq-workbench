@@ -1,0 +1,7 @@
+.mask {
+  position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(62, 52, 55, .28);
+}
+.box { width: min(380px, 100%); padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 16px; }
+.text { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink); }
+.actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }

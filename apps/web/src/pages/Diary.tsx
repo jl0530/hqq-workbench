@@ -12,6 +12,7 @@ import { MOOD_STYLE } from '../lib/ui';
 import css from './Diary.module.css';
 import TreeHollow from './TreeHollow';
 import VoiceInput from '../components/VoiceInput';
+import { LeaveConfirm } from '../components/LeaveConfirm';
 
 /** 心情圆点 / 条形图用的深色（与设计稿一致） */
 const MOOD_DOT: Record<Mood, string> = {
@@ -419,19 +420,25 @@ function Editor({ entry, date, initialMood, onCancel, onSave }: {
           <button type="submit" className="btn primary" disabled={!canSave}>完成</button>
         </div>
       </div>
-      {(blocker.state === 'blocked' || askCancel) && (
+      {askCancel && (
         <div className={css.dirtyNotice} role="alert">
           <span>日记还没保存，离开会丢失刚写的内容。</span>
           <div className={css.actions}>
-            <button type="button" className="btn" onClick={() => { setAskCancel(false); if (blocker.state === 'blocked') blocker.reset(); }}>继续写</button>
+            <button type="button" className="btn" onClick={() => setAskCancel(false)}>继续写</button>
             <button type="button" className="btn primary" onClick={() => {
               setAskCancel(false);
               savingRef.current = true;
-              if (blocker.state === 'blocked') blocker.proceed();
-              else onCancel();
+              onCancel();
             }}>放弃并离开</button>
           </div>
         </div>
+      )}
+      {blocker.state === 'blocked' && (
+        <LeaveConfirm
+          message="日记还没保存，离开会丢失刚写的内容。"
+          onStay={blocker.reset}
+          onLeave={() => { savingRef.current = true; blocker.proceed(); }}
+        />
       )}
       <div className={css.article}>
         <MoodPills value={mood} onPick={setMood} />

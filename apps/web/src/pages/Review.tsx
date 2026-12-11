@@ -11,6 +11,7 @@ import { MOOD_STYLE } from '../lib/ui';
 import { financeDemoKind, fmtYuan, wealthMonth } from '../lib/wealth';
 import css from './Review.module.css';
 import { KidsReviewCard, useKidsMonth } from './KidsReviewCard';
+import { LeaveConfirm } from '../components/LeaveConfirm';
 
 const CAT_TONE: Record<GoalCategory, Tone> = { 健康: 'blue', 学习: 'lilac', 财务: 'pink', 生活: 'yellow' };
 const EMPTY_DAY = '#FBF8F7';
@@ -299,14 +300,20 @@ function ReviewNotes({ ym, next, review }: { ym: Ym; next: Ym; review: MonthRevi
         )}
         {editing ? (
           <div className={css.actions}>
-            {(blocker.state === 'blocked' || askCancel) ? (
+            {blocker.state === 'blocked' && (
+              <LeaveConfirm
+                message="复盘还没保存，离开会丢失这次的修改。"
+                onStay={blocker.reset}
+                onLeave={() => { setEditing(false); blocker.proceed(); }}
+              />
+            )}
+            {askCancel ? (
               <>
                 <span className={css.toast} role="alert">复盘尚未保存，确认放弃修改？</span>
-                <button type="button" className="btn" onClick={() => { setAskCancel(false); if (blocker.state === 'blocked') blocker.reset(); }}>继续写</button>
+                <button type="button" className="btn" onClick={() => setAskCancel(false)}>继续写</button>
                 <button type="button" className="btn primary" onClick={() => {
                   setAskCancel(false);
                   setEditing(false);
-                  if (blocker.state === 'blocked') blocker.proceed();
                 }}>放弃修改</button>
               </>
             ) : (
