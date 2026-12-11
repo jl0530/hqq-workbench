@@ -64,6 +64,8 @@ export default defineConfig({
       },
     }),
   ],
+  // 本机 OCR 在 Web Worker 里运行，worker 需要 ES 模块格式（里面有按需加载）
+  worker: { format: 'es' },
   // 开发和正式预览固定同一个地址；端口被占用时直接报错而不是换端口（数据是按地址存的）
   server: { port: 5777, strictPort: true, host: '127.0.0.1' },
   preview: { port: 5777, strictPort: true, host: '127.0.0.1' },

@@ -21,3 +21,6 @@ hqq-backup-*.json
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+
+# 本机 OCR 模型（npm run ocr:models 下载，约 21.5 MB，不进仓库）
+apps/web/public/ocr/

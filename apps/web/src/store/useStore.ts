@@ -72,6 +72,8 @@ interface Actions {
   removeFin: (key: FinListKey, id: string) => void;
   saveExpense: (rec: ExpenseRecord) => void;
   deleteExpense: (id: string) => void;
+  /** 批量导入花销（一次写入） */
+  importExpenses: (recs: ExpenseRecord[]) => void;
   /** 'empty'：清空财智数据开始录入；'demo'：恢复演示数据 */
   resetFinance: (to: 'empty' | 'demo') => void;
   // 子女教育
@@ -173,6 +175,7 @@ export const useStore = create<Store>((set, get) => ({
   removeFin: (key, id) => finUpdate(set, (f) => removeItem(f, key, id)),
   saveExpense: (rec) => finUpdate(set, (f) => opSaveExpense(f, rec)),
   deleteExpense: (id) => finUpdate(set, (f) => opDeleteExpense(f, id)),
+  importExpenses: (recs) => finUpdate(set, (f) => recs.reduce((acc, r) => opSaveExpense(acc, r), f)),
   resetFinance: (to) => set(() => ({ fin: to === 'empty' ? createEmptyFinanceState() : createDemoState() })),
   importBackup: (data) => set(() => ({ wb: data.wb, fin: data.fin, edu: data.edu ?? createEmptyEducation() })),
   updateEdu: (fn) => set((s) => ({ edu: { ...s.edu, ...fn(s.edu) } })),

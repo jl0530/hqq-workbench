@@ -10,13 +10,15 @@ import { ConfirmButton, ItemForm } from '../components/Form';
 import { MARKET_FIELDS, PROFILE_FIELDS, SECTIONS, type Section } from '../lib/finSchema';
 import { fmtYuan, fmtYuan2, hasFinanceData, isDemoFinance, wealthOverview } from '../lib/wealth';
 import { today, uid, useStore } from '../store/useStore';
+import ImportPanel from './ImportPanel';
 import css from './FinanceEdit.module.css';
 
-type TabKey = 'income' | 'expense' | FinListKey | 'settings';
+type TabKey = 'income' | 'expense' | 'import' | FinListKey | 'settings';
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'income', label: '收入与现金' },
   { key: 'expense', label: '日常记账' },
+  { key: 'import', label: '上传导入' },
   ...SECTIONS.map((s) => ({ key: s.key as TabKey, label: s.title })),
   { key: 'settings', label: '参数与重置' },
 ];
@@ -69,6 +71,7 @@ export default function FinanceEdit() {
         <div className={css.panel}>
           {tab === 'income' && <IncomePanel />}
           {tab === 'expense' && <ExpensePanel />}
+          {tab === 'import' && <ImportPanel />}
           {section && <ListPanel key={section.key} section={section} />}
           {tab === 'settings' && <SettingsPanel />}
           <p className={css.disclaimer}>所有数据只保存在这台电脑的浏览器里。评分和建议仅供参考，不构成投资建议。</p>
@@ -80,7 +83,7 @@ export default function FinanceEdit() {
 
 function countOf(fin: AppState, key: TabKey) {
   if (key === 'expense') return expensesInMonth(fin, ymOf(today())).length || '';
-  if (key === 'income' || key === 'settings') return '';
+  if (key === 'income' || key === 'settings' || key === 'import') return '';
   return (fin[key] as unknown[]).length || '';
 }
 
@@ -244,7 +247,10 @@ function ExpensePanel() {
   return (
     <>
       <section className="card">
-        <div className="card-head"><span className="card-title">{editId ? '修改这笔' : '记一笔'}</span></div>
+        <div className="card-head">
+          <span className="card-title">{editId ? '修改这笔' : '记一笔'}</span>
+          <Link to="/wealth/edit?s=import" replace className="card-link">批量上传导入（表格 / 截图）›</Link>
+        </div>
         <form className={css.quick} onSubmit={submit} noValidate>
           <label className={css.amount}>
             <span>金额</span>

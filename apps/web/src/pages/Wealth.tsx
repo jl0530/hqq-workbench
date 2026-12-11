@@ -117,6 +117,7 @@ export default function Wealth() {
         <div className={css.tools}>
           {demo && <span className={css.demo}>当前为演示数据</span>}
           <Link to="/calendar" className="btn">查看还款日历</Link>
+          <Link to="/wealth/edit?s=import" className="btn">上传导入</Link>
           <Link to={demo ? '/wealth/edit' : '/wealth/edit?s=expense'} className="btn primary">{demo ? '录入我的数据' : '+ 记一笔 / 录入'}</Link>
         </div>
       </header>
