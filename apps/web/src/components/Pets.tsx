@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
+import { PET_INFO, usePetNames, type PetKey } from '../lib/petNames';
 import css from './Pets.module.css';
 
 /*
- * 手账风里的五只小动物：金渐层胖毛、狸花猫、三花猫、奶牛猫，和小体马尔济斯「一一」。
- * 每次进入页面随机坐到屏幕边上的不同位置；平时一动不动，
- * 点一下信息卡片（或导航、小格子）、在日记里打字时，各自用自己的小动作动一下。点它们本身也会动。
+ * 手账风里的五只小动物：金渐层「金宝」、狸花猫、三花猫、奶牛猫，和小体马尔济斯「一一」。
+ * 它们站在页面卡片的上边框上。打开程序时、之后每 10 分钟，各自换到一条随机的边框线上沿着线走 5 秒，走完就停下不动；
+ * 换页面时直接坐到新页面的框上。可以拖着走，松手吸附到最近的边框上；点一下会说一句打气的话。点一下信息卡片（或导航、小格子）、在日记里打字时，各自用自己的小动作动一下。点它们本身也会动。
  */
 
 const INK = '#5A4A4E';
@@ -72,7 +73,7 @@ const Paws = ({ fill, right = true }: { fill: string; right?: boolean }) => (
   </g>
 );
 
-/** 金渐层·胖毛：圆滚滚、毛蓬蓬，动作是胖墩墩地弹一下 */
+/** 金渐层（金宝）：圆滚滚、毛蓬蓬，动作是胖墩墩地弹一下 */
 function Golden() {
   const fur = '#F2D29B';
   return (
@@ -258,25 +259,43 @@ function Yiyi() {
   );
 }
 
-const PETS: { key: string; name: string; Art: typeof Golden }[] = [
-  { key: 'golden', name: '金渐层·胖毛', Art: Golden },
-  { key: 'tabby', name: '狸花猫', Art: Tabby },
-  { key: 'calico', name: '三花猫', Art: Calico },
-  { key: 'cow', name: '奶牛猫', Art: Cow },
-  { key: 'yiyi', name: '一一（小体马尔济斯）', Art: Yiyi },
+/** 每只小动物有自己的口头禅：点一下说一句打气的话（{name} 换成它现在的名字）。名字在设置页里改（lib/petNames）。 */
+export const PETS: { key: PetKey; Art: typeof Golden; says: string[] }[] = [
+  {
+    key: 'golden', Art: Golden,
+    says: ['慢慢来，比较快～', '吃饱了才有力气追梦！', '今天的努力，是明天的底气。', '累了就歇会儿，歇好了再出发。', '{name}圆滚滚，也能滚得很远哦！'],
+  },
+  {
+    key: 'tabby', Art: Tabby,
+    says: ['认准的事，就扑上去！', '每一步都算数。', '困难是纸老虎，扑它！', '自律给你自由。', '不怕慢，就怕停。'],
+  },
+  {
+    key: 'calico', Art: Calico,
+    says: ['好运正在路上，喵～', '你笑起来，福气就来了。', '相信自己，你本来就很棒！', '今天也是被幸运偏爱的一天！', '种下的种子，都会开花的。'],
+  },
+  {
+    key: 'cow', Art: Cow,
+    says: ['想到就去做，别犹豫！', '不完美也没关系，完成就好。', '换个角度看，问题也会变可爱。', '比昨天进步一点点就够啦。', '有趣的人，从不轻易放弃！'],
+  },
+  {
+    key: 'yiyi', Art: Yiyi,
+    says: ['汪！你是最棒的！', '{name}陪着你，一起加油！', '每天都要开开心心的汪～', '坚持下去，光就在前面！', '抱抱～你已经很努力啦。'],
+  },
 ];
 
-/** 能坐的位置：屏幕底边（避开右下角的旗旗）、右边缘和侧栏边上探出头 */
-type Slot = { style: CSSProperties; turn: 0 | 90 | -90 };
-const SLOTS: Slot[] = [
-  { style: { left: 'calc(200px + (100vw - 200px) * .04)', bottom: 0 }, turn: 0 },
-  { style: { left: 'calc(200px + (100vw - 200px) * .24)', bottom: 0 }, turn: 0 },
-  { style: { left: 'calc(200px + (100vw - 200px) * .44)', bottom: 0 }, turn: 0 },
-  { style: { left: 'calc(200px + (100vw - 200px) * .64)', bottom: 0 }, turn: 0 },
-  { style: { right: 0, top: '28%' }, turn: -90 },
-  { style: { right: 0, top: '56%' }, turn: -90 },
-  { style: { left: 200, top: '42%' }, turn: 90 },
-];
+/*
+ * 站在哪儿：页面上的卡片和 KPI 小格子的上边框（像站在手账的格子线上）。
+ * 位置记成「哪个框 + 离框左边多远」，页面滚动、窗口变大小时跟着框走。
+ */
+const PERCH = '.card, [class*="_kpi_"]';
+const W = 54; // 小动物在页面上的宽度（px），高度按 72:66 算
+const H = Math.round((W * 66) / 72);
+const WALK_MS = 5000;
+const EVERY_MS = 10 * 60 * 1000;
+
+/** fx：站在离框左边多远；to：正在往哪走（null 表示站着不动） */
+type Pet = { el: Element | null; fx: number; dir: 1 | -1; to: number | null; shown: boolean };
+type Plan = { el: Element; a: number; b: number };
 
 function shuffle<T>(a: T[]): T[] {
   const r = [...a];
@@ -287,26 +306,151 @@ function shuffle<T>(a: T[]): T[] {
   return r;
 }
 
-function place() {
-  return shuffle(SLOTS).slice(0, PETS.length).map((s) => ({ ...s, tilt: Math.round((Math.random() * 2 - 1) * 5) }));
+const rnd = (lo: number, hi: number) => lo + Math.random() * Math.max(0, hi - lo);
+
+/** 给每只小动物挑一条边框线，以及在线上从哪走到哪。优先挑当前屏幕里看得见的框，一条线上有几只就把线分成几段，互不挤。 */
+function plan(n: number): (Plan | null)[] {
+  const main = document.querySelector('main');
+  if (!main) return Array(n).fill(null);
+  const all = [...main.querySelectorAll(PERCH)].filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width >= W + 40 && r.height > 0;
+  });
+  const inView = all.filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.top > H + 10 && r.top < innerHeight - 20;
+  });
+  const pool = shuffle(inView.length ? inView : all);
+  if (!pool.length) return Array(n).fill(null);
+  const lines = pool.slice(0, n);
+  const share = lines.map((_, i) => Math.floor(n / lines.length) + (i < n % lines.length ? 1 : 0));
+  const used = lines.map(() => 0);
+  return shuffle(Array.from({ length: n }, (_, i) => i)).map((i) => {
+    const li = i % lines.length;
+    const el = lines[li]!;
+    const k = used[li]!;
+    used[li] = k + 1;
+    const lo0 = 8;
+    const span = el.getBoundingClientRect().width - W - 16;
+    const seg = span / share[li]!;
+    const lo = lo0 + seg * k;
+    const hi = lo + seg;
+    // 起点在这段的一头附近，终点在另一头附近，保证真的走了一段
+    const a = rnd(lo, lo + seg * 0.3);
+    const b = rnd(hi - seg * 0.3, hi);
+    return Math.random() < 0.5 ? { el, a, b } : { el, a: b, b: a };
+  });
 }
+
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** 点到这些「信息栏」时小动物们会动一下 */
 const TRIGGER = '.card, [class*="_kpi_"], nav a, [class*="_tile_"], [class*="_cell_"]';
 
+/** 松手时找最近的边框线：小动物脚底到各条上边框的距离最小的那条 */
+type Snap = { el: Element; fx: number; left: number; top: number; width: number };
+function nearestPerch(x: number, y: number): Snap | null {
+  const main = document.querySelector('main');
+  if (!main) return null;
+  const fx0 = x + W / 2; // 脚底中点（页面坐标）
+  const fy0 = y + H;
+  let best: Snap | null = null;
+  let bestD = Infinity;
+  for (const el of main.querySelectorAll(PERCH)) {
+    const r = el.getBoundingClientRect();
+    if (r.width < W + 16 || r.height <= 0) continue;
+    const left = r.left + scrollX;
+    const top = r.top + scrollY;
+    const lo = left + 8 + W / 2;
+    const hi = left + r.width - 8 - W / 2;
+    const cx = Math.min(hi, Math.max(lo, fx0));
+    const d = Math.hypot(cx - fx0, top - fy0);
+    if (d < bestD) {
+      bestD = d;
+      best = { el, fx: cx - W / 2 - left, left, top, width: r.width };
+    }
+  }
+  return best;
+}
+
+type Drag = { i: number; ox: number; oy: number; x: number; y: number; sx: number; sy: number; moved: boolean; snap: Snap | null };
+type Say = { text: string; side: 'left' | 'center' | 'right'; n: number };
+
 export function Pets() {
   const { pathname } = useLocation();
-  const [spots, setSpots] = useState(place);
+  const names = usePetNames();
+  const [pets, setPets] = useState<Pet[]>(() => PETS.map(() => ({ el: null, fx: 0, dir: 1, to: null, shown: false })));
   const [acts, setActs] = useState<number[]>(() => PETS.map(() => 0));
   const [delays, setDelays] = useState<number[]>(() => PETS.map(() => 0));
+  const [says, setSays] = useState<(Say | null)[]>(() => PETS.map(() => null));
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const [snapping, setSnapping] = useState<number | null>(null);
+  const [, setTick] = useState(0);
   const lastType = useRef(0);
+  const timers = useRef<{ i: number; t: number }[]>([]);
+  const sayTimers = useRef<number[]>([]);
 
-  // 换页面时重新随机找位置坐
+  const patch = (i: number, p: Partial<Pet>) => setPets((ps) => ps.map((x, j) => (j === i ? { ...x, ...p } : x)));
+  const later = (i: number, ms: number, f: () => void) => { timers.current.push({ i, t: window.setTimeout(f, ms) }); };
+  /** 清掉散步的计时器（不给 i 就全部清掉） */
+  const clearTimers = (i?: number) => {
+    timers.current = timers.current.filter((x) => {
+      if (i !== undefined && x.i !== i) return true;
+      window.clearTimeout(x.t);
+      return false;
+    });
+  };
+
+  /** 直接坐到新位置（换页面、框没了的时候） */
+  const settle = useCallback(() => {
+    clearTimers();
+    const ps = plan(PETS.length);
+    setPets(ps.map((p) => (p ? { el: p.el, fx: p.b, dir: p.b >= p.a ? 1 : -1, to: null, shown: true } : { el: null, fx: 0, dir: 1, to: null, shown: false })));
+  }, []);
+
+  /** 散步：先在原地淡出，出现在新的边框线上，沿着线走 5 秒，然后停下来不动 */
+  const stroll = useCallback(() => {
+    if (reduced()) { settle(); return; }
+    clearTimers();
+    plan(PETS.length).forEach((p, i) => {
+      const d = Math.round(Math.random() * 1500);
+      later(i, d, () => setPets((ps) => ps.map((x, j) => (j === i ? { ...x, fx: x.to ?? x.fx, to: null, shown: false } : x))));
+      if (!p) return;
+      const dir = p.b >= p.a ? 1 : -1;
+      // 出现在起点，随即开始走；走完（动画结束）时由 onAnimationEnd 把位置定在终点
+      later(i, d + 300, () => patch(i, { el: p.el, fx: p.a, dir, to: p.b, shown: true }));
+    });
+  }, [settle]);
+
+  // 打开程序时走一圈，之后每 10 分钟走一次（页面在后台时跳过）
+  useEffect(() => {
+    const start = window.setTimeout(stroll, 700);
+    const every = window.setInterval(() => { if (!document.hidden) stroll(); }, EVERY_MS);
+    return () => { window.clearTimeout(start); window.clearInterval(every); clearTimers(); sayTimers.current.forEach((t) => window.clearTimeout(t)); };
+  }, [stroll]);
+
+  // 换页面：直接坐到新页面的框上
   const first = useRef(true);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
-    setSpots(place());
-  }, [pathname]);
+    const t = window.setTimeout(settle, 300);
+    return () => window.clearTimeout(t);
+  }, [pathname, settle]);
+
+  // 页面布局变化（窗口大小、内容增减）时跟着框重新算位置；站着的框没了就换个地方
+  useEffect(() => {
+    let raf = 0;
+    const bump = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setTick((t) => t + 1)); };
+    const ro = new ResizeObserver(bump);
+    ro.observe(document.body);
+    const main = document.querySelector('main');
+    const mo = new MutationObserver(bump);
+    if (main) mo.observe(main, { childList: true, subtree: true });
+    window.addEventListener('resize', bump);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); mo.disconnect(); window.removeEventListener('resize', bump); };
+  }, []);
+  const lost = pets.some((p) => p.el && !p.el.isConnected);
+  useEffect(() => { if (lost) settle(); }, [lost, settle]);
 
   const actAll = useCallback(() => {
     setDelays(PETS.map(() => Math.round(Math.random() * 260)));
@@ -315,6 +459,21 @@ export function Pets() {
   const actOne = (i: number) => {
     setDelays((d) => d.map((x, j) => (j === i ? 0 : x)));
     setActs((a) => a.map((n, j) => (j === i ? n + 1 : n)));
+  };
+
+  /** 点一下：做自己的小动作，并冒出一句打气的话（不和上一句重复） */
+  const speak = (i: number, x: number) => {
+    actOne(i);
+    const side = x < 110 ? 'left' : x + W + 110 > document.documentElement.clientWidth ? 'right' : 'center';
+    setSays((s) => s.map((v, j) => {
+      if (j !== i) return v;
+      const name = names[PETS[i]!.key];
+      const all = PETS[i]!.says.map((t) => t.replace('{name}', name));
+      const rest = all.filter((t) => t !== v?.text);
+      return { text: rest[Math.floor(Math.random() * rest.length)]!, side, n: (v?.n ?? 0) + 1 };
+    }));
+    window.clearTimeout(sayTimers.current[i]);
+    sayTimers.current[i] = window.setTimeout(() => setSays((s) => s.map((v, j) => (j === i ? null : v))), 3600);
   };
 
   useEffect(() => {
@@ -337,26 +496,94 @@ export function Pets() {
     return () => { document.removeEventListener('click', onClick); document.removeEventListener('input', onInput); };
   }, [actAll]);
 
+  /** 现在画在页面上的位置（页面坐标） */
+  const posOf = (p: Pet) => {
+    if (!p.el?.isConnected) return { x: 0, y: 0 };
+    const r = p.el.getBoundingClientRect();
+    return { x: r.left + scrollX + p.fx, y: r.top + scrollY - H + 3 };
+  };
+
+  // ---------- 拖动：按住拖走，松手吸附到最近的边框上；几乎没动就当作点了一下 ----------
+  const onDown = (i: number, e: RPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const p = pets[i]!;
+    // 量走路那一层：正在走的时候它比座位多平移了一段
+    const box = (e.currentTarget.querySelector(`.${css.walker}`) ?? e.currentTarget).getBoundingClientRect();
+    const x = box.left + scrollX;
+    const y = box.top + scrollY;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDrag({ i, ox: e.pageX - x, oy: e.pageY - y, x, y, sx: e.pageX, sy: e.pageY, moved: false, snap: null });
+    if (p.to !== null) { clearTimers(i); patch(i, { fx: x - (posOf(p).x - p.fx), to: null }); }
+  };
+  const onMove = (e: RPointerEvent<HTMLDivElement>) => {
+    if (!drag) return;
+    const moved = drag.moved || Math.hypot(e.pageX - drag.sx, e.pageY - drag.sy) > 5;
+    const x = e.pageX - drag.ox;
+    const y = e.pageY - drag.oy;
+    setDrag({ ...drag, x, y, moved, snap: moved ? nearestPerch(x, y) : null });
+    if (moved && e.movementX) patch(drag.i, { dir: e.movementX > 0 ? 1 : -1 });
+  };
+  const onUp = () => {
+    if (!drag) return;
+    const { i, moved, x, y } = drag;
+    setDrag(null);
+    if (!moved) { speak(i, x); return; }
+    const s = nearestPerch(x, y);
+    if (s) {
+      // 先从松手的地方弹到线上
+      setSnapping(i);
+      patch(i, { el: s.el, fx: s.fx, to: null, shown: true });
+      window.setTimeout(() => setSnapping((v) => (v === i ? null : v)), 320);
+    }
+  };
+
+  const guide = drag?.moved && drag.snap ? drag.snap : null;
+
   return (
-    <div className={css.layer} aria-hidden="true">
-      {PETS.map(({ key, name, Art }, i) => {
-        const s = spots[i]!;
+    <div className={css.layer}>
+      {guide && (
+        <div className={css.guide} style={{ transform: `translate(${guide.left + 6}px, ${guide.top - 2}px)`, width: guide.width - 12 }} />
+      )}
+      {PETS.map(({ key, Art }, i) => {
+        const p = pets[i]!;
+        const held = drag?.i === i && drag.moved;
+        const { x, y } = held ? { x: drag.x, y: drag.y } : posOf(p);
+        const say = says[i];
         return (
           <div
             key={key}
             className={css.seat}
-            data-turn={s.turn || undefined}
-            style={{ ...s.style, '--tilt': `${s.tilt}deg`, '--turn': `${s.turn}deg` } as CSSProperties}
+            data-walking={p.to !== null && !held ? '' : undefined}
+            data-shown={(p.shown && p.el) || held ? '' : undefined}
+            data-held={held ? '' : undefined}
+            data-snap={snapping === i ? '' : undefined}
+            style={{ width: W, height: H, transform: `translate(${x}px, ${y}px)`, '--face': p.dir === 1 ? -1 : 1 } as CSSProperties}
+            onPointerDown={(e) => onDown(i, e)}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={() => setDrag(null)}
           >
+            {say && (
+              <div key={say.n} className={css.bubble} data-side={say.side} role="status">
+                <b>{names[key]}：</b>{say.text}
+              </div>
+            )}
+            {/* 走路是这一层的 CSS 动画（从起点平移到终点），卡片位置变了也不会打断 */}
             <span
-              key={acts[i]}
-              className={`${css.pet} ${css[key]}`}
-              data-act={acts[i]! > 0 ? '' : undefined}
-              style={{ '--d': `${delays[i]}ms` } as CSSProperties}
-              title={name}
-              onClick={() => actOne(i)}
+              className={css.walker}
+              style={{ '--dx': `${(p.to ?? p.fx) - p.fx}px`, '--walk': `${WALK_MS}ms` } as CSSProperties}
+              onAnimationEnd={(e) => { if (e.target === e.currentTarget) setPets((ps) => ps.map((q, j) => (j === i && q.to !== null ? { ...q, fx: q.to, to: null } : q))); }}
             >
-              <Art />
+              <span
+                key={acts[i]}
+                className={`${css.pet} ${css[key]}`}
+                data-act={acts[i]! > 0 ? '' : undefined}
+                style={{ '--d': `${delays[i]}ms` } as CSSProperties}
+                title={`${names[key]}（${PET_INFO.find((p) => p.key === key)?.breed}）：点一点，或拖到别的框上`}
+              >
+                <Art />
+              </span>
             </span>
           </div>
         );

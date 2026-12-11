@@ -7,6 +7,8 @@ import {
   supportsFolderBackup, useBackup,
 } from '../store/autoBackup';
 import { setTheme, THEMES, useTheme } from '../lib/theme';
+import { PET_INFO, PET_NAME_MAX, resetPetNames, setPetName, usePetNames, type PetKey } from '../lib/petNames';
+import { PETS } from '../components/Pets';
 import { useStore } from '../store/useStore';
 import css from './Settings.module.css';
 
@@ -26,6 +28,7 @@ export default function Settings() {
         <AutoBackupCard />
         <div className={css.side}>
           <ThemeCard />
+          <PetNamesCard />
           <ManualBackupCard />
           <DemoDataCard />
           <StorageCard />
@@ -253,6 +256,48 @@ function ThemeCard() {
         ))}
       </div>
       <p className={css.small}>只改变外观，数据不受影响；侧栏底部也有快捷开关。</p>
+    </section>
+  );
+}
+
+/* ---------- 小动物的名字（手账风里的四只小猫和一只小狗） ---------- */
+
+function PetNamesCard() {
+  const names = usePetNames();
+  const [draft, setDraft] = useState(names);
+  useEffect(() => setDraft(names), [names]);
+  const isDefault = PET_INFO.every((p) => names[p.key] === p.name);
+
+  const change = (key: PetKey, v: string) => {
+    setDraft((d) => ({ ...d, [key]: v }));
+    if (v.trim()) setPetName(key, v); // 留空时先不存，离开输入框再恢复默认名
+  };
+  const blur = (key: PetKey) => {
+    if (!draft[key].trim()) setPetName(key, '');
+    setDraft(names);
+  };
+
+  return (
+    <section className="card">
+      <div className="card-head">
+        <span className="card-title">小动物的名字</span>
+        {!isDefault && <button type="button" className="card-link" onClick={resetPetNames}>恢复默认</button>}
+      </div>
+      <div className={css.pets}>
+        {PET_INFO.map((p) => {
+          const Art = PETS.find((x) => x.key === p.key)!.Art;
+          const id = `pet-name-${p.key}`;
+          return (
+            <div key={p.key} className={css.petRow}>
+              <span className={css.petArt} aria-hidden="true"><Art /></span>
+              <label htmlFor={id} className={css.petBreed}>{p.breed}</label>
+              <input id={id} className="input" value={draft[p.key]} maxLength={PET_NAME_MAX} placeholder={p.name}
+                onChange={(e) => change(p.key, e.target.value)} onBlur={() => blur(p.key)} />
+            </div>
+          );
+        })}
+      </div>
+      <p className={css.small}>改完立即生效，点小动物时它会用新名字说话。最多 {PET_NAME_MAX} 个字，留空恢复默认名。只在手账风里出现。</p>
     </section>
   );
 }

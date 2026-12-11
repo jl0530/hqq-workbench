@@ -59,3 +59,10 @@
 .swSketch i:nth-child(3) { background: #FFF6DA; transform: rotate(2deg); }
 .swSketch i { border: 1.8px solid #4A3F42; border-radius: 10px 3px 8px 4px / 4px 8px 3px 10px; box-shadow: 1.5px 1.5px 0 rgba(74,63,66,.25); }
 .swSketch i:nth-child(2) { background: #FDE3E8; transform: rotate(-3deg); }
+
+/* 小动物的名字 */
+.pets { display: flex; flex-direction: column; gap: 8px; }
+.petRow { display: grid; grid-template-columns: 40px 96px minmax(0, 1fr); align-items: center; gap: 10px; }
+.petArt { width: 40px; height: 37px; display: block; }
+.petArt svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.petBreed { font-size: 13.5px; color: var(--sub); }

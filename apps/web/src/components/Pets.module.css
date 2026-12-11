@@ -1,24 +1,54 @@
-/* 手账风的五只小动物（components/Pets）。平时静止，被叫到时用各自的动作动一下。窄屏不显示。 */
-.layer { position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+/* 手账风的五只小动物（components/Pets）。站在卡片上边框上，定时沿边框走 5 秒；平时静止，被叫到时用各自的动作动一下。窄屏不显示。 */
+.layer { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4; pointer-events: none; }
 
+/* 一只小动物的位置：用 transform 放到页面坐标上（站在某个框的上边框）；走路在里面的 .walker 上 */
 .seat {
-  position: fixed; width: 62px; height: 57px;
-  transform-origin: 50% 100%; transform: translateY(4px) rotate(var(--tilt));
+  position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .25s;
 }
-/* 从右边缘 / 侧栏边上探出来：身子转 90°，头朝里 */
-.seat[data-turn] { transform-origin: 50% 50%; }
-.seat[data-turn='-90'] { transform: translateX(17px) rotate(-90deg) rotate(var(--tilt)); }
-.seat[data-turn='90'] { transform: translateX(-17px) rotate(90deg) rotate(var(--tilt)); }
+.seat[data-shown] { opacity: 1; }
+.walker { display: block; width: 100%; height: 100%; }
+.seat[data-walking] .walker { animation: walk var(--walk) linear both; }
+@keyframes walk { from { transform: none; } to { transform: translateX(var(--dx)); } }
+.seat:not([data-shown]) .pet svg * { pointer-events: none; }
+/* 走路：一左一右地摇摆、一颠一颠 */
+.seat[data-walking] .pet { animation: waddle .32s ease-in-out infinite alternate; }
+@keyframes waddle { from { transform: rotate(-5deg); } to { transform: translateY(-3px) rotate(5deg); } }
 
-.pet { display: block; width: 100%; height: 100%; cursor: pointer; }
-.pet svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pet { display: block; width: 100%; height: 100%; cursor: pointer; transform-origin: 50% 100%; }
+.pet svg { display: block; width: 100%; height: 100%; overflow: visible; transform: scaleX(var(--face, 1)); }
 /* 只有画出来的部分接收点击，空白处不挡下面的内容 */
 .pet svg * { pointer-events: visiblePainted; }
+
+/* ---------- 拖动 ---------- */
+.pet svg * { cursor: grab; touch-action: none; }
+.seat[data-held] { z-index: 2; }
+.seat[data-held] .walker { transform: translateY(-4px) rotate(-6deg) scale(1.08); filter: drop-shadow(3px 6px 3px rgba(90, 74, 78, .25)); }
+.seat[data-held] .pet svg * { cursor: grabbing; }
+/* 松手：弹一下落到边框线上 */
+.seat[data-snap] { transition: opacity .25s, transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+/* 拖动时提示会吸附到哪条边框线 */
+.guide {
+  position: absolute; left: 0; top: 0; height: 0; pointer-events: none;
+  border-top: 3px dashed var(--hqq-red, #E4574D); opacity: .7; border-radius: 2px;
+}
+
+/* ---------- 点一下冒出来的话 ---------- */
+.bubble {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; z-index: 3; width: max-content; max-width: 230px;
+  padding: 6px 11px; font-size: 14px; font-weight: 700; line-height: 1.45; color: #B93E36; pointer-events: none;
+  background: #FFFEFA; border: 2px solid #5A4A4E; border-radius: 16px 14px 15px 4px / 14px 16px 15px 4px;
+  box-shadow: 2px 3px 0 rgba(90, 74, 78, .2);
+  transform: translateX(-50%); animation: pop .22s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+.bubble b { color: #5A4A4E; font-weight: 700; }
+.bubble[data-side='left'] { left: 0; transform: none; }
+.bubble[data-side='right'] { left: auto; right: 0; transform: none; }
+@keyframes pop { from { opacity: 0; scale: .6; } }
 
 .pet g, .pet path { transform-box: view-box; }
 .heart { opacity: 0; transform-origin: 60px 16px; }
 
-/* ---------- 金渐层·胖毛：胖墩墩地弹一下，尾巴一甩 ---------- */
+/* ---------- 金渐层（金宝）：胖墩墩地弹一下，尾巴一甩 ---------- */
 .jiggle { transform-origin: 36px 64px; }
 .golden[data-act] .jiggle { animation: jiggle .75s ease-out var(--d) both; }
 @keyframes jiggle {
@@ -85,5 +115,8 @@
 
 @media (max-width: 760px) { .layer { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .pet[data-act] * { animation: none !important; }
+  .pet[data-act] *, .seat[data-walking] .pet { animation: none !important; }
+  .seat[data-walking] .walker { animation-duration: 1ms; }
+  .seat[data-snap] { transition: none; }
+  .bubble { animation: none; }
 }
