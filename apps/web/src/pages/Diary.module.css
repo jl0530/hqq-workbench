@@ -1,16 +1,51 @@
 .wrap { container-type: inline-size; }
 
-/* 窄屏：列表 + 阅读两栏，统计卡片落到下方；宽屏：三栏 */
+/*
+ * 宽屏（≥1100px）：列表 / 阅读 / 统计 / 心情树洞 四栏，整页正好一屏，各栏在自己里面滚动。
+ * 中等（880–1100px）：列表 / 阅读 / 心情树洞 三栏占满一屏，统计卡片横排在下方。
+ * 更窄：列表 + 阅读两栏，统计和树洞落到下方；手机：单栏。
+ */
 .layout {
   display: grid; gap: var(--gap); align-items: start;
   grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
-  grid-template-areas: 'list reader' 'side side';
+  grid-template-areas: 'list reader' 'side side' 'chat chat';
 }
-@container (min-width: 1040px) {
-  .layout { grid-template-columns: minmax(260px, 300px) minmax(0, 1fr) minmax(220px, 250px); grid-template-areas: 'list reader side'; }
-}
+.chat { grid-area: chat; height: min(640px, 85vh); display: flex; flex-direction: column; min-height: 0; }
 @container (max-width: 620px) {
-  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'list' 'reader' 'side'; }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'list' 'reader' 'side' 'chat'; }
+}
+@container (min-width: 880px) {
+  .layout {
+    align-items: stretch;
+    grid-template-columns: minmax(200px, 250px) minmax(260px, 1fr) minmax(290px, 360px);
+    grid-template-areas: 'list reader chat' 'side side side';
+  }
+  .chat { height: auto; min-height: 520px; }
+  .side { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (min-height: 600px) {
+    .layout { grid-template-rows: calc(100dvh - 40px) auto; }
+    .listPane, .reader, .chat { min-height: 0; height: 100%; }
+    .list { max-height: none; flex: 1; }
+    .reader { overflow-y: auto; overscroll-behavior: contain; }
+  }
+}
+@container (min-width: 1100px) {
+  .layout {
+    align-items: stretch;
+    grid-template-columns: minmax(200px, 270px) minmax(280px, 1fr) minmax(220px, 250px) minmax(300px, 440px);
+    grid-template-areas: 'list reader side chat'; grid-template-rows: auto;
+  }
+  .chat { height: auto; min-height: 560px; }
+  .side { display: flex; flex-direction: column; align-content: start; }
+  /* 窗口够高时整页锁成一屏（减去外框的上下留白），每栏各自滚动 */
+  @media (min-height: 600px) {
+    .wrap { height: calc(100dvh - 40px); }
+    .layout { height: 100%; grid-template-rows: minmax(0, 1fr); }
+    .listPane, .reader, .side, .chat { min-height: 0; height: 100%; }
+    .list { max-height: none; flex: 1; }
+    .reader, .side { overflow-y: auto; overscroll-behavior: contain; }
+    .side { padding: 22px 6px 10px 2px; }
+  }
 }
 
 /* ---------- 列表 ---------- */
@@ -143,6 +178,3 @@ label.joy .input { border-color: var(--yellow-line); padding: 8px 12px; }
 .distRow { display: grid; grid-template-columns: 32px minmax(0, 1fr) 20px; gap: 8px; align-items: center; font-size: 12.5px; color: var(--sub); }
 .distRow b { text-align: right; color: var(--ink); font-size: 13px; }
 
-@container (min-width: 1040px) {
-  .side { display: flex; flex-direction: column; }
-}

@@ -10,6 +10,7 @@ import { Bar } from '../components/Ring';
 import { today, useStore } from '../store/useStore';
 import { MOOD_STYLE } from '../lib/ui';
 import css from './Diary.module.css';
+import TreeHollow from './TreeHollow';
 
 /** 心情圆点 / 条形图用的深色（与设计稿一致） */
 const MOOD_DOT: Record<Mood, string> = {
@@ -298,6 +299,11 @@ export default function Diary() {
             )}
           </section>
         </aside>
+
+        {/* ---------- 最右：心情树洞 ---------- */}
+        <div className={css.chat}>
+          <TreeHollow diary={all} />
+        </div>
       </div>
     </div>
   );
