@@ -63,7 +63,7 @@ export default function FinanceEdit() {
       )}
 
       <div className={css.layout}>
-        <nav ref={tabsRef} className={css.tabs} aria-label="录入分类">
+        <nav ref={tabsRef} className={css.tabs} data-slot="pill-tabs" aria-label="录入分类">
           {TABS.map((t) => (
             <button key={t.key} type="button" aria-current={tab === t.key ? 'page' : undefined}
               className={tab === t.key ? css.tabOn : undefined} onClick={() => setTab(t.key)}>

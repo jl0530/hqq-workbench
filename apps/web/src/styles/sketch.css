@@ -17,7 +17,7 @@
   --ink: #3E3437;
   --sub: #6E5F63;
   --font: 'KaiTi', 'STKaiti', '楷体', 'Segoe Print', 'Bradley Hand', cursive;
-  --num: Nunito, 'Segoe Print', 'Bradley Hand', 'KaiTi', sans-serif;
+  --num: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', 'KaiTi', cursive;
   --wob-a: 18px 6px 16px 7px / 7px 16px 6px 18px;
   --wob-b: 7px 17px 8px 15px / 15px 8px 17px 7px;
   --wob-c: 14px 9px 19px 6px / 9px 18px 7px 15px;
@@ -44,7 +44,7 @@
 @media (hover: none), (max-width: 860px) {
   [data-theme='sketch'] body { background-attachment: scroll; }
 }
-[data-theme='sketch'] .num { font-weight: 700; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+[data-theme='sketch'] .num { font-weight: 700; letter-spacing: .02em; font-variant-numeric: normal; }
 
 /* ---------- 卡片：不规则圆角 + 抖动铅笔线 + 纸片阴影 ---------- */
 [data-theme='sketch'] .card {

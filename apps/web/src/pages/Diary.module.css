@@ -125,6 +125,7 @@ label.joy :global(.input) { border-color: var(--yellow-line); padding: 8px 12px;
   font-size: 16px; line-height: 1.9; color: #4A3F42; padding: 12px 14px; resize: vertical; min-height: 220px;
 }
 .bodyInput:focus { border-color: var(--pink-ink); box-shadow: 0 0 0 3px var(--pink); }
+:global([data-theme='sketch']) .bodyInput:focus { box-shadow: 2px 2px 0 rgba(168, 80, 106, .22); }
 .tagField { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--sub); }
 .tagField > span { flex: none; }
 

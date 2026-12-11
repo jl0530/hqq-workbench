@@ -9,7 +9,7 @@
   --hqq-red-soft: #FBE1DD;
   --hqq-sun: #F6C453;
   --i-flag: url('../assets/hqq/flag.svg');
-  accent-color: var(--hqq-red-deep);
+  accent-color: var(--hqq-red);
 }
 [data-theme='sketch'] ::selection { background: rgba(228, 87, 77, .22); }
 
@@ -41,9 +41,12 @@
   background: var(--i-flag) center / contain no-repeat;
 }
 
-/* ---------- 主按钮：深旗旗红保证白字 5.52:1 对比度 ---------- */
-[data-theme='sketch'] .btn.primary { background: var(--hqq-red-deep); border-color: var(--ink-line); color: #fff; }
-[data-theme='sketch'] .btn.primary:hover:not(:disabled) { background: #A6352E; }
+/* ---------- 主按钮：明亮的旗旗红；白字加一圈深红描边保证看得清 ---------- */
+[data-theme='sketch'] .btn.primary {
+  background: var(--hqq-red); border-color: var(--ink-line); color: #fff;
+  text-shadow: 0 0 1px var(--hqq-red-deep), 0 1px 1px var(--hqq-red-deep);
+}
+[data-theme='sketch'] .btn.primary:hover:not(:disabled) { background: #EA6A60; }
 [data-theme='sketch'] .btn.primary::before { filter: brightness(0) invert(1); opacity: .92; }
 
 /* ---------- 品牌胶带：HQQ ♡ ---------- */
@@ -51,8 +54,8 @@
   width: 92px; background: url('../assets/hqq/washi-hqq.svg') 0 0 / 46px 18px repeat-x;
 }
 
-/* ---------- 今天：日历上用深旗旗红圈出来 ---------- */
-html[data-theme='sketch'] [data-slot='today'] { background: var(--hqq-red-deep); color: #fff; }
+/* ---------- 今天：日历上用旗旗红圈出来 ---------- */
+html[data-theme='sketch'] [data-slot='today'] { background: var(--hqq-red); color: #fff; font-weight: 700; }
 
 /* ---------- 今日全部完成：盖一枚「旗开得胜」 ---------- */
 [data-theme='sketch'] [data-slot='kpi'][data-win]::after {
@@ -65,7 +68,7 @@ html[data-theme='sketch'] [data-slot='today'] { background: var(--hqq-red-deep);
 /* ---------- 侧栏底部：署名（精确绑定侧栏页脚，不再误命中导入面板底部按钮栏） ---------- */
 [data-theme='sketch'] [data-slot='sidebar-foot']::after {
   content: '—— 旗旗的小手账 ♡'; order: -1; align-self: flex-end; transform: rotate(-3deg);
-  font-family: var(--font); font-size: 13.5px; font-weight: 700; color: var(--hqq-red-deep);
+  font-family: var(--font); font-size: 13.5px; font-weight: 700; color: var(--hqq-red);
 }
 [data-theme='sketch'] [data-slot='sidebar-foot']::before { order: -2; }
 

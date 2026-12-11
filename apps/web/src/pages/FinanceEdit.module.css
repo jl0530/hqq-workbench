@@ -63,6 +63,7 @@
   font-family: var(--num); font-weight: 800; font-size: 24px; color: var(--ink); max-width: 320px;
 }
 .amountBox:focus-within { border-color: var(--pink-strong); box-shadow: 0 0 0 3px var(--pink); }
+:global([data-theme='sketch']) .amountBox:focus-within { border-color: var(--pink-ink); box-shadow: 2px 2px 0 rgba(168, 80, 106, .22); }
 .amountBox input { flex: 1; border: 0; outline: none; background: transparent; font: inherit; }
 .cats { display: flex; gap: 8px; flex-wrap: wrap; }
 .cats button { height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 13.5px; color: var(--sub); }

@@ -156,7 +156,7 @@ export default function Review() {
             ))}
           </div>
           <div className={css.subhead}>每一天的心情</div>
-          <div className={css.days}>
+          <div className={css.days} data-slot="pill-tabs">
             {days.map((d) => (
               <span key={d.n} className="num" style={{ background: d.c }} title={d.mood ? `${d.n}日 · ${MOOD_LABEL[d.mood]}` : `${d.n}日 · 没有日记`}>{d.n}</span>
             ))}
@@ -172,7 +172,7 @@ export default function Review() {
             const done = goalDone(g);
             return (
               <div key={g.id} className={css.goal}>
-                <span className={`${css.box} ${done ? css.boxOn : ''}`} aria-hidden="true">{done && <Icon name="check" size={11} stroke={2.6} />}</span>
+                <span className={`${css.box} ${done ? css.boxOn : ''}`} data-slot="check-circle" aria-hidden="true">{done && <Icon name="check" size={11} stroke={2.6} />}</span>
                 <span style={{ flex: 1, color: done ? 'var(--ink)' : 'var(--sub)' }}>
                   {g.name}<span className="sr-only">{done ? '（已完成）' : '（未完成）'}</span>
                 </span>

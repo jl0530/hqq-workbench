@@ -146,7 +146,7 @@ export default function Diary() {
               <input aria-label="搜索日记" placeholder="搜索日记、标签" value={q} onChange={(e) => setQ(e.target.value)} />
               {q && <button type="button" className={css.clear} aria-label="清除搜索" onClick={() => setQ('')}><Icon name="close" size={14} stroke={2} /></button>}
             </label>
-            <div role="tablist" aria-label="日记分类" className={css.tabs}>
+            <div role="tablist" aria-label="日记分类" className={css.tabs} data-slot="pill-tabs">
               {TABS.map(([k, label]) => (
                 <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? css.tabOn : undefined} onClick={() => setTab(k)}>{label}</button>
               ))}

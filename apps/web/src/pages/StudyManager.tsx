@@ -78,7 +78,7 @@ export function StudyManager({ onClose }: { onClose: () => void }) {
               </li>
             ) : (
               <li key={p.id} className={css.row}>
-                <span className={css.dot} style={{ background: TONE_BAR[p.tone] }} />
+                <span className={css.dot} data-slot="check-circle" style={{ background: TONE_BAR[p.tone] }} />
                 <div className={css.main}>
                   <div className={css.title}>{p.name}{p.tag && <span className={`pill tone-${p.tone}`}>{p.tag}</span>}</div>
                   <div className={css.sub}>{p.done} / {p.total} {p.unit} · {wb.studyItems.filter((i) => i.projectId === p.id).length} 个打卡项</div>

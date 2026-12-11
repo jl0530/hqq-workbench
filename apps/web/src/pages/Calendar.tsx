@@ -103,7 +103,7 @@ export default function Calendar() {
               </button>
             ))}
           </div>
-          <div role="tablist" aria-label="视图" className={css.tabs}>
+          <div role="tablist" aria-label="视图" className={css.tabs} data-slot="pill-tabs">
             {VIEWS.map((v) => (
               <button key={v.id} type="button" role="tab" aria-selected={view === v.id} className={view === v.id ? css.tabOn : undefined} onClick={() => setView(v.id)}>{v.label}</button>
             ))}
