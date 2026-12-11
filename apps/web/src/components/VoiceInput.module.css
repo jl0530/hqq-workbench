@@ -1,0 +1,72 @@
+/* 语音输入按钮。清爽风用全局变量；手账风（data-theme="sketch"）在文件末尾加手绘边框。 */
+.wrap { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.bar { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+
+.mic {
+  flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%;
+  color: var(--pink-ink); background: var(--card); border-color: var(--pink-line); position: relative;
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+.mic:hover { background: var(--pink); }
+.mic[data-on] { background: var(--pink-strong); border-color: var(--pink-strong); color: #fff; }
+.mic[data-on]::after {
+  content: ''; position: absolute; inset: -5px; border-radius: 50%;
+  border: 2px solid var(--pink-strong); animation: ripple 1.4s ease-out infinite; pointer-events: none;
+}
+.mic[data-busy] { color: var(--sub); }
+@keyframes ripple { from { opacity: .8; transform: scale(.9); } to { opacity: 0; transform: scale(1.35); } }
+
+.line { flex: 1; min-width: 0; font-size: 14px; line-height: 1.6; color: var(--sub); }
+.hint { color: var(--sub); }
+.partial { color: var(--ink); background: var(--yellow); border-radius: 8px; padding: 2px 8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--pink-ink); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.error { color: var(--pink-ink); }
+
+.progress { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.track { display: block; height: 6px; border-radius: 999px; background: var(--line-soft); overflow: hidden; max-width: 320px; }
+.fill { display: block; height: 100%; background: var(--pink-strong); border-radius: inherit; transition: width .2s; }
+
+.spinner {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.gear {
+  flex: none; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+  border: none; background: none; color: var(--muted); border-radius: 50%; cursor: pointer;
+}
+.gear:hover:not(:disabled) { background: var(--line-soft); color: var(--ink); }
+.gear:disabled { opacity: .4; cursor: default; }
+
+.panel {
+  border: 1px solid var(--line); border-radius: var(--r-inner); background: var(--card);
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px;
+}
+.panel p { margin: 0; line-height: 1.7; color: var(--ink); }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.grow { flex: 1; }
+.choices { display: flex; flex-direction: column; gap: 8px; }
+.choice { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; line-height: 1.5; }
+.choice input { margin-top: 4px; accent-color: var(--pink-ink); }
+.choice small { display: block; color: var(--sub); font-size: 12.5px; }
+.fields { display: grid; gap: 8px; }
+.fields label { display: grid; gap: 4px; font-size: 13px; color: var(--sub); }
+.note { color: var(--sub); font-size: 12.5px; }
+.warn { color: var(--yellow-ink); background: var(--yellow); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; line-height: 1.6; }
+.link { border: none; background: none; padding: 0; color: var(--sub); font-size: 12.5px; text-decoration: underline; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mic[data-on]::after, .caret, .spinner { animation-duration: 3s; }
+}
+
+/* 手账风：手绘边框、墨线、彩铅高亮 */
+:global([data-theme='sketch']) .mic { border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; color: var(--ink-line); }
+:global([data-theme='sketch']) .mic[data-on] { background: #F9CFD8; border-color: var(--ink-line); color: var(--ink-line); }
+:global([data-theme='sketch']) .mic[data-on]::after { border-color: var(--ink-line); border-style: dashed; border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; }
+:global([data-theme='sketch']) .panel { border: 2px solid var(--ink-line); border-radius: var(--wob-b); box-shadow: 3px 3px 0 var(--ink-soft); }
+:global([data-theme='sketch']) .partial { background: linear-gradient(transparent 45%, #F7E3A1 45%, #F7E3A1 88%, transparent 88%); border-radius: 0; padding: 0 2px; }
+:global([data-theme='sketch']) .track { border: 1.5px solid var(--ink-line); height: 9px; }
+:global([data-theme='sketch']) .fill { background: repeating-linear-gradient(-45deg, #F4B6C2 0 5px, #F9CFD8 5px 10px); }
+:global([data-theme='sketch']) .warn { border: 1.5px dashed var(--yellow-ink); background: transparent; }

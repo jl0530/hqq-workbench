@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "ocr:models": "node tools/fetch-ocr-models.mjs",
+    "asr:models": "node tools/fetch-asr-models.mjs",
     "dev": "vite",
     "build": "tsc -p tsconfig.json && vite build",
     "preview": "vite preview",

@@ -24,3 +24,6 @@ Thumbs.db
 
 # 本机 OCR 模型（npm run ocr:models 下载，约 21.5 MB，不进仓库）
 apps/web/public/ocr/
+
+# 本机语音识别引擎和模型（npm run asr:models 下载，约 177 MB，不进仓库）
+apps/web/public/asr/

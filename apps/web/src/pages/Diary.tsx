@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   addDays, addMonths, diaryInMonth, formatMonthDay, moodCounts, MOOD_LABEL, MOOD_ORDER, topMood, weekdayLabel,
@@ -11,6 +11,7 @@ import { today, useStore } from '../store/useStore';
 import { MOOD_STYLE } from '../lib/ui';
 import css from './Diary.module.css';
 import TreeHollow from './TreeHollow';
+import VoiceInput from '../components/VoiceInput';
 
 /** 心情圆点 / 条形图用的深色（与设计稿一致） */
 const MOOD_DOT: Record<Mood, string> = {
@@ -333,6 +334,7 @@ function Editor({ entry, date, initialMood, onCancel, onSave }: {
   const [mood, setMood] = useState<Mood>(initialMood ?? entry?.mood ?? 'calm');
   const [title, setTitle] = useState(entry?.title ?? '');
   const [body, setBody] = useState(entry?.body ?? '');
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
   const [joys, setJoys] = useState<string[]>(() => [0, 1, 2].map((i) => entry?.joys[i] ?? ''));
   const [tags, setTags] = useState((entry?.tags ?? []).join('，'));
   const canSave = title.trim() !== '' || body.trim() !== '';
@@ -368,8 +370,9 @@ function Editor({ entry, date, initialMood, onCancel, onSave }: {
         </label>
         <label>
           <span className="sr-only">正文</span>
-          <textarea className={css.bodyInput} placeholder="今天发生了什么？慢慢写…" value={body} onChange={(e) => setBody(e.target.value)} rows={9} />
+          <textarea ref={bodyRef} className={css.bodyInput} placeholder="今天发生了什么？慢慢写…" value={body} onChange={(e) => setBody(e.target.value)} rows={9} />
         </label>
+        <VoiceInput target={bodyRef} value={body} onChange={setBody} />
         <fieldset className={css.joys}>
           <legend className={css.joysTitle}>今天的三件小确幸</legend>
           {joys.map((j, i) => (
