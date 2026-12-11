@@ -1,8 +1,8 @@
-# 红旗工作台 · HQQ Workbench
+# 红旗旗工作台 · HQQ Workbench
 
-红旗工作台（英文名 HQQ Workbench）is a personal workbench: diary, study check-ins, monthly plans, monthly reviews and a calendar, plus the finance module **财智 WealthIQ**.
+红旗旗工作台（英文名 HQQ Workbench）is a personal workbench: diary, study check-ins, monthly plans, monthly reviews and a calendar, plus the finance module **红旗财智**.
 
-Naming: the product is 红旗工作台 / HQQ Workbench; packages are `@hqq/core` and `@hqq/web`; the local browser database is `hqq-workbench`. 「财智 WealthIQ」 remains the name of the finance module only.
+Naming: the product is 红旗旗工作台 / HQQ Workbench; packages are `@hqq/core` and `@hqq/web`; the local browser database is `hqq-workbench`. 「红旗财智」 is the name of the finance module only.
 
 This repo currently contains the **PC web version**. All data is stored in this computer's browser (IndexedDB) and is never uploaded.
 

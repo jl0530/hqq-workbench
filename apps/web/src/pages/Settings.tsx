@@ -20,7 +20,7 @@ export default function Settings() {
     <>
       <header className="page-head">
         <div>
-          <div className="page-sub">红旗工作台 · HQQ Workbench</div>
+          <div className="page-sub">红旗旗工作台 · HQQ Workbench</div>
           <h1 className="page-title">设置</h1>
         </div>
       </header>

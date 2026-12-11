@@ -2,7 +2,7 @@
   "name": "@hqq/core",
   "version": "0.1.0",
   "private": true,
-  "description": "红旗工作台核心：财务计算引擎、还款日历引擎、工作台数据模型（无 UI，可供 Web / 移动端共用）",
+  "description": "红旗旗工作台核心：财务计算引擎、还款日历引擎、工作台数据模型（无 UI，可供 Web / 移动端共用）",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"

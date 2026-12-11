@@ -36,8 +36,8 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         id: '/',
-        name: '红旗工作台 · HQQ Workbench',
-        short_name: '红旗工作台',
+        name: '红旗旗工作台 · HQQ Workbench',
+        short_name: '红旗旗工作台',
         description: '日记、学习打卡、月度计划与总结、日历，以及财智财务管理。数据只保存在本机。',
         lang: 'zh-CN',
         start_url: '/',

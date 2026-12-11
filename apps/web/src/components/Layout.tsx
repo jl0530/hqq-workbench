@@ -16,7 +16,7 @@ export const NAV: { to: string; name: string; icon: IconName; gap?: boolean }[] 
   { to: '/review', name: '月度总结', icon: 'review' },
   { to: '/calendar', name: '日历总览', icon: 'calendar' },
   { to: '/kids', name: '子女教育', icon: 'child', gap: true },
-  { to: '/wealth', name: '财智 WealthIQ', icon: 'wealth' },
+  { to: '/wealth', name: '红旗财智', icon: 'wealth' },
   { to: '/settings', name: '设置', icon: 'settings' },
 ];
 
@@ -27,7 +27,7 @@ export function Layout() {
       <aside className={css.side}>
         <div className={css.brand}>
           <span className={css.logo}>H</span>
-          <span className={css.brandText}><span className={css.brandName}>红旗工作台</span><span className={css.brandEn}>HQQ Workbench</span></span>
+          <span className={css.brandText}><span className={css.brandName}>红旗旗工作台</span><span className={css.brandEn}>HQQ Workbench</span></span>
         </div>
         <nav aria-label="主导航" className={css.nav}>
           {NAV.map((n) => (

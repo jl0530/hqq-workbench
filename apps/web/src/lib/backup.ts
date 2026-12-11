@@ -45,7 +45,7 @@ export async function readBackup(file: File): Promise<BackupFile> {
   } catch {
     throw new Error('这不是有效的 JSON 文件');
   }
-  if (!isObj(data) || data.app !== 'hqq-workbench') throw new Error('这不是红旗工作台的备份文件');
+  if (!isObj(data) || data.app !== 'hqq-workbench') throw new Error('这不是红旗旗工作台的备份文件');
   if (data.version !== 1) throw new Error(`不支持的备份版本：${String(data.version)}`);
   const { wb, fin } = data;
   if (!isObj(wb) || !WB_LISTS.every((k) => Array.isArray(wb[k]))) throw new Error('备份里的工作台数据不完整');

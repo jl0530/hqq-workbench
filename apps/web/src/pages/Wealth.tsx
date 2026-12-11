@@ -111,7 +111,7 @@ export default function Wealth() {
     <>
       <header className="page-head">
         <div>
-          <div className="page-sub">WealthIQ · 你的财务小管家</div>
+          <div className="page-sub">红旗财智 · 你的财务小管家</div>
           <h1 className="page-title">财智总览</h1>
         </div>
         <div className={css.tools}>

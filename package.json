@@ -2,7 +2,7 @@
   "name": "hqq-workbench",
   "private": true,
   "version": "0.1.0",
-  "description": "红旗工作台 HQQ Workbench：日记、学习打卡、月度计划与总结、日历，以及财智 WealthIQ 财务模块",
+  "description": "红旗旗工作台 HQQ Workbench：日记、学习打卡、月度计划与总结、日历，以及红旗财智财务模块",
   "type": "module",
   "workspaces": [
     "packages/*",
