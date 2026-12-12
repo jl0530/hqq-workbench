@@ -44,6 +44,19 @@ export function creditLedger(fin: AppState, card: CreditAccount, fallback?: stri
   const opening = cents(card.openingAmount ?? card.usedAmount);
   const keys = new Set([...(months?.keys() ?? []), ...Object.keys(card.payments ?? {})]);
   if (opening) keys.add(openingYm);
+  const split = new Map<string, Map<string, number>>();
+  const openingDue = onDay(openingYm, card.dueDay);
+  const splitOpening = !!opening && !!months?.has(openingYm) && months.get(openingYm)?.due !== openingDue;
+  if (months && (splitOpening || [...months.values()].some(row => row.mixed))) {
+    for (const e of fin.expenses) {
+      if (e.paymentId !== card.id || !e.creditDueDate) continue;
+      const ym = e.creditDueDate.slice(0, 7);
+      if (!months.get(ym)?.mixed && !(splitOpening && ym === openingYm)) continue;
+      const dates = split.get(ym) ?? new Map<string, number>();
+      dates.set(e.creditDueDate, (dates.get(e.creditDueDate) ?? 0) + cents(e.amount));
+      split.set(ym, dates);
+    }
+  }
   let surplus = 0;
   const bills: Statement[] = [];
   for (const ym of [...keys].sort()) {
@@ -62,6 +75,18 @@ export function creditLedger(fin: AppState, card: CreditAccount, fallback?: stri
     surplus -= offset;
     bill.offset = offset / 100;
     bill.outstanding = (unpaid - offset) / 100;
+    const dates = split.get(bill.ym);
+    if (dates && bill.outstanding > 0) {
+      let applied = cents(bill.paid) + offset;
+      if (bill.ym === openingYm && opening) {
+        const due = onDay(openingYm, card.dueDay);
+        dates.set(due, (dates.get(due) ?? 0) + opening);
+      }
+      for (const due of [...dates.keys()].sort()) {
+        applied -= dates.get(due)!;
+        if (applied < 0) { bill.due = due; break; }
+      }
+    }
     balance += unpaid - offset;
   }
   const ledger = { bills, balance: balance / 100, surplus: surplus / 100 };
@@ -116,7 +141,8 @@ export function setCreditPaid(state: AppState, id: string, ym: string, amount: n
   }
   const next = { ...fin, paidCalendarItems, creditAccounts: fin.creditAccounts.map(c => c === card ? updated : c) };
   // 多付或抵扣可能影响其他期，必须重新分摊。普通还款只触及这一期。
-  if (ledger.surplus || bill.paid > bill.amount || ledger.bills.some(b => b.offset > 0)) return reconcileCredit(next);
+  if ((card.openingAmount && ym === card.openingYm) ||
+      expenseIndex(fin.expenses).cards.get(id)?.get(ym)?.mixed || ledger.surplus || bill.paid > bill.amount || ledger.bills.some(b => b.offset > 0)) return reconcileCredit(next);
   const bills = ledger.bills.slice();
   bills[index] = { ...bill, paid: amount, outstanding: (cents(bill.amount) - cents(amount)) / 100 };
   updated.usedAmount = (cents(ledger.balance) + cents(bill.paid) - cents(amount)) / 100;

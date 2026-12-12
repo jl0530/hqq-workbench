@@ -10,7 +10,7 @@ import { isImageFile, isTableFile, readTableFile, type SheetData } from '../lib/
 import { progressText, recognizeLocally } from '../lib/ocr/localOcr';
 import { parseBillLines } from '../lib/ocr/billLayout';
 import { fmtYuan2 } from '../lib/wealth';
-import { today, uid, useStore } from '../store/useStore';
+import { flushPendingSaves, today, uid, useStore } from '../store/useStore';
 import css from './ImportPanel.module.css';
 
 const NATURES: ExpenseNature[] = ['必要刚性', '品质改善', '非必要消费'];
@@ -187,7 +187,7 @@ export default function ImportPanel() {
   const chosen = useMemo(() => drafts.filter((d) => d.include), [drafts]);
   const invalid = useMemo(() => chosen.filter((d) => draftError(d)), [chosen]);
   const allInvalidCount = useMemo(() => drafts.filter((d) => Boolean(draftError(d))).length, [drafts]);
-  const chosenTotal = useMemo(() => chosen.reduce((s, d) => s + (Number(d.amount) || 0), 0), [chosen]);
+  const chosenTotal = useMemo(() => chosen.reduce((s, d) => s + Math.round((Number(d.amount) || 0) * 100), 0) / 100, [chosen]);
   const dupCount = useMemo(() => drafts.filter((d) => dups.get(d.key)).length, [drafts, dups]);
 
   const filtered = useMemo(() => {
@@ -217,7 +217,7 @@ export default function ImportPanel() {
     setPage(0);
   };
 
-  const save = () => {
+  const save = async () => {
     if (!chosen.length || invalid.length) return;
     const recs: ExpenseRecord[] = chosen.map((d) => {
       const pay = payments.find((p) => p.id === d.paymentId) ?? payments[0]!;
@@ -226,9 +226,10 @@ export default function ImportPanel() {
         paymentId: pay.id, paymentName: pay.name, ...(d.note.trim() ? { note: d.note.trim() } : {}),
       };
     });
-    importExpenses(recs);
+    try { importExpenses(recs); }
+    catch (e) { setError(String(e)); return; }
     const latest = recs.map((r) => r.date).sort().at(-1)!;
-    setSaved({ count: recs.length, total: chosenTotal, ym: latest.slice(0, 7) });
+    setSaved(null);
     const remaining = drafts.filter((d) => !d.include);
     setDrafts(remaining);
     if (remaining.length === 0) setUploadExpanded(true);
@@ -236,6 +237,8 @@ export default function ImportPanel() {
     setPage(0);
     setLog([]);
     setImages([]);
+    if (await flushPendingSaves()) setSaved({ count: recs.length, total: chosenTotal, ym: latest.slice(0, 7) });
+    else setError('导入尚未写入数据库，请导出当前修改并检查保存提示。');
   };
 
   const hasContentBelow = Boolean(table || drafts.length > 0);
@@ -546,7 +549,7 @@ function AiSettings({ value, waiting, onSave, onCancel }: { value: AiConfig | nu
         <label>服务商
           <select className="input" value={form.preset} onChange={(e) => {
             const p = AI_PRESETS.find((x) => x.id === e.target.value)!;
-            setForm({ ...form, preset: p.id, protocol: p.protocol, baseUrl: p.id === 'custom' ? form.baseUrl : p.baseUrl, model: p.model || (p.id === 'custom' ? form.model : '') });
+            setForm({ ...form, apiKey: '', preset: p.id, protocol: p.protocol, baseUrl: p.id === 'custom' ? form.baseUrl : p.baseUrl, model: p.model || (p.id === 'custom' ? form.model : '') });
           }}>
             {AI_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
@@ -560,7 +563,7 @@ function AiSettings({ value, waiting, onSave, onCancel }: { value: AiConfig | nu
           </label>
         )}
         <label className={css.aiWide}>接口地址
-          <input className="input" value={form.baseUrl} placeholder="https://…/v1" onChange={(e) => setForm({ ...form, baseUrl: e.target.value })} />
+          <input className="input" value={form.baseUrl} placeholder="https://…/v1" onChange={(e) => setForm({ ...form, apiKey: '', baseUrl: e.target.value })} />
         </label>
         <label>模型
           <input className="input" value={form.model} placeholder="支持看图的模型名" onChange={(e) => setForm({ ...form, model: e.target.value })} />

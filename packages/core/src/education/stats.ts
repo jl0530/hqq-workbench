@@ -102,7 +102,7 @@ export function eduDayItems(s: EduState, date: Ymd): DayItem[] {
   const hw = homeworkOn(s, date);
   if (hw.length) {
     const done = hw.filter((h) => h.done).length;
-    const checked = hw.filter((h) => h.checked).length;
+    const checked = hw.filter((h) => h.done && h.checked).length;
     out.push({
       kind: 'kids',
       title: `作业 ${done}/${hw.length}`,
@@ -152,12 +152,12 @@ export function eduMonthSummary(s: EduState, ym: string, today: Ymd) {
   return {
     days: days.length,
     checkin: { eligibleDays: progress.length, activeDays, goodDays, avgPct, starsIn, starsOut, perTask },
-    homework: { total: hw.length, done: hw.filter((h) => h.done).length, checked: hw.filter((h) => h.checked).length },
+    homework: { total: hw.length, done: hw.filter((h) => h.done).length, checked: hw.filter((h) => h.done && h.checked).length },
     reading: { minutes: reading.reduce((a, l) => a + l.minutes, 0), days: readingDaysN },
     scores,
     mistakes: { total: mistakes.length, mastered: mistakes.filter((x) => x.mastered).length },
     screen: { avg: screenAvg, overDays: screenDays.filter((d) => (s.screen[d] ?? 0) > s.child.screenLimit).length, recorded: screenDays.length },
     notes,
-    empty: logs.length + hw.length + reading.length + scores.length + mistakes.length + notes.length === 0,
+    empty: logs.length + hw.length + reading.length + scores.length + mistakes.length + notes.length + screenDays.length === 0 && !s.redemptions.some(r => inMonth(r.date)),
   };
 }

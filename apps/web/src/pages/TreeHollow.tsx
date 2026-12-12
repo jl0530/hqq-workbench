@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import type { DiaryEntry } from '@hqq/core';
 import { hostOf, type AiConfig } from '../lib/aiVision';
 import {
-  CHAT_PRESETS, loadHistory, loadOwnChatConfig, loadUseDiary, providerName, resolveChatConfig, saveHistory,
-  saveOwnChatConfig, saveUseDiary, streamChat, systemPrompt, type ChatMsg,
+  CHAT_PRESETS, loadHistory, loadOwnChatConfig, providerName, resolveChatConfig, saveHistory,
+  saveOwnChatConfig, streamChat, systemPrompt, type ChatMsg,
 } from '../lib/treeChat';
 import css from './TreeHollow.module.css';
 
@@ -19,7 +19,8 @@ export default function TreeHollow({ diary }: { diary: DiaryEntry[] }) {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const [useDiary, setUseDiary] = useState(loadUseDiary);
+  const [consent, setConsent] = useState<typeof resolved>(null);
+  const useDiary = !!resolved && consent === resolved;
   const [askDiary, setAskDiary] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const reqIdRef = useRef(0);
@@ -29,7 +30,11 @@ export default function TreeHollow({ diary }: { diary: DiaryEntry[] }) {
 
   // 别的页面（识图模型设置）改了配置，回到这里时重新读取
   useEffect(() => {
-    const sync = () => setResolved(resolveChatConfig());
+    const sync = () => {
+      const next = resolveChatConfig();
+      setResolved(old => JSON.stringify(old) === JSON.stringify(next) ? old : next);
+      setAskDiary(false);
+    };
     window.addEventListener('storage', sync);
     window.addEventListener('focus', sync);
     return () => { window.removeEventListener('storage', sync); window.removeEventListener('focus', sync); };
@@ -139,7 +144,7 @@ export default function TreeHollow({ diary }: { diary: DiaryEntry[] }) {
   };
 
   const toggleDiary = () => {
-    if (useDiary) { setUseDiary(false); saveUseDiary(false); setAskDiary(false); } else setAskDiary(true);
+    if (useDiary) { setConsent(null); setAskDiary(false); } else setAskDiary(true);
   };
 
   return (
@@ -164,7 +169,7 @@ export default function TreeHollow({ diary }: { diary: DiaryEntry[] }) {
           {showSettings ? (
             <div className={css.scroller}>
               <ChatSettings
-                onSaved={() => { setResolved(resolveChatConfig()); setShowSettings(false); }}
+                onSaved={() => { setAskDiary(false); setConsent(null); setResolved(resolveChatConfig()); setShowSettings(false); }}
                 onCancel={() => setShowSettings(false)}
               />
             </div>
@@ -189,10 +194,10 @@ export default function TreeHollow({ diary }: { diary: DiaryEntry[] }) {
 
           {askDiary && (
             <div className={css.consent} role="region" aria-label="确认发送日记">
-              <span>打开后，最近 {DIARY_N} 篇日记的日期、心情、标题和正文摘要会随每条消息一起发给{resolved ? `「${provider}」` : '模型服务商'}。确定吗？</span>
+              <span>打开后，最近 {DIARY_N} 篇日记的日期、心情、标题和正文摘要会随每条消息一起发给{resolved ? `「${provider} · ${host}」` : '模型服务商'}。确定吗？</span>
               <span className={css.consentBtns}>
                 <button type="button" className={css.toolBtn} onClick={() => setAskDiary(false)}>先不要</button>
-                <button type="button" className={`${css.toolBtn} ${css.toolOn}`} onClick={() => { setUseDiary(true); saveUseDiary(true); setAskDiary(false); }}>同意发送</button>
+                <button type="button" className={`${css.toolBtn} ${css.toolOn}`} onClick={() => { setConsent(resolved); setAskDiary(false); }}>同意发送</button>
               </span>
             </div>
           )}
@@ -317,14 +322,14 @@ function ChatSettings({ onSaved, onCancel }: { onSaved: () => void; onCancel: ()
         <span>服务商</span>
         <select className="input" value={form.preset} onChange={(e) => {
           const p = CHAT_PRESETS.find((x) => x.id === e.target.value)!;
-          set({ preset: p.id, protocol: p.protocol, baseUrl: p.baseUrl || form.baseUrl, model: p.model });
+          set({ apiKey: '', preset: p.id, protocol: p.protocol, baseUrl: p.baseUrl || form.baseUrl, model: p.model });
         }}>
           {CHAT_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       </label>
       <label>
         <span>接口地址</span>
-        <input className="input" value={form.baseUrl} onChange={(e) => set({ baseUrl: e.target.value })} placeholder="https://…/v1" />
+        <input className="input" value={form.baseUrl} onChange={(e) => set({ apiKey: '', baseUrl: e.target.value })} placeholder="https://…/v1" />
       </label>
       <label>
         <span>模型</span>

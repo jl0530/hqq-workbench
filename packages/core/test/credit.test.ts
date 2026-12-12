@@ -83,3 +83,14 @@ it('修改账单规则后同月多到期日，移除最早一笔仍显示正确�
   const removed = deleteExpense(second,'x');
   expect(creditLedger(removed,removed.creditAccounts[0]!).bills[0]?.due).toBe('2027-01-12');
 });
+
+it('提前清偿同月第一笔后，剩余账单按下一到期日提醒', () => {
+  const first = saveExpense(base(), tx('x','2026-12-05',20));
+  const changed = { ...first, creditAccounts: first.creditAccounts.map(c => ({ ...c, dueDay:12 })) };
+  const second = saveExpense(changed, tx('y','2026-12-09',30));
+  const paid = setCreditPaid(second,'a','2027-01',20);
+  const events = getNaturalMonthEvents('2027-01', paid, undefined, new Date(2027,0,9)).events;
+  expect(events[0]).toMatchObject({ day:12, daysLeft:3, outstanding:30 });
+  const undo = setCreditPaid(paid,'a','2027-01',19);
+  expect(creditLedger(undo, undo.creditAccounts[0]!).bills[0]?.due).toBe('2027-01-08');
+});

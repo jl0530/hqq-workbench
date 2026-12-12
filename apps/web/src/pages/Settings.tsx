@@ -1,3 +1,4 @@
+import { createEmptyWorkbench, createEmptyEducation } from '@hqq/core';
 import { useEffect, useState } from 'react';
 import { ConfirmButton } from '../components/Form';
 import { Icon } from '../components/Icon';
@@ -163,7 +164,7 @@ function CloudCard() {
   </section>;
 }
 
-function ManualBackupCard() {
+export function ManualBackupCard({ rescue = false }: { rescue?: boolean }) {
   const wb = useStore((s) => s.wb);
   const fin = useStore((s) => s.fin);
   const edu = useStore((s) => s.edu);
@@ -173,7 +174,9 @@ function ManualBackupCard() {
 
   const [busy, setBusy] = useState(false);
   const [hasPrevious, setHasPrevious] = useState(false);
-  useEffect(() => { void hasRestoreSnapshot().then(setHasPrevious).catch(() => {}); }, []);
+  useEffect(() => {
+    if (!hasPrevious) void hasRestoreSnapshot().then(setHasPrevious).catch(() => {});
+  }, [wb, edu, fin, hasPrevious]);
   const exportPrevious = async () => {
     setBusy(true);
     try {
@@ -214,9 +217,9 @@ function ManualBackupCard() {
   return (
     <section className="card">
       <div className="card-head"><span className="card-title">手动备份与恢复</span></div>
-      <p className={css.desc}>导出的文件保存到浏览器的下载文件夹。恢复会覆盖备份中包含的模块。</p>
+      <p className={css.desc}>导出的文件保存到浏览器的下载文件夹。恢复会覆盖备份中包含的模块。重置或恢复前自动留存一份快照，可通过下方恢复前数据按钮导出。</p>
       <div className={`${css.btnRow} ${css.btnRowStart}`}>
-        <button type="button" className="btn" onClick={() => { downloadBackup(wb, fin, edu); setMsg({ ok: true, text: '备份文件已下载。' }); }}>导出备份</button>
+        {!rescue && <button type="button" className="btn" onClick={() => { downloadBackup(wb, fin, edu); setMsg({ ok: true, text: '备份文件已下载。' }); }}>导出备份</button>}
         <label className="btn">
           从备份恢复…
           <input type="file" disabled={busy} accept="application/json,.json" className="sr-only" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
@@ -226,7 +229,7 @@ function ManualBackupCard() {
         onClick={() => void exportPrevious()}>导出上次恢复前的数据</button>}
       {pending && (
         <div className={css.confirm} role="alert">
-          <div>这个备份导出于 <b>{new Date(pending.exportedAt).toLocaleString('zh-CN')}</b>，包含 {pending.wb.diary.length} 篇日记、{pending.fin.expenses.length} 笔记账。恢复前将保留一份本机快照，随后<b>覆盖</b>{pending.edu ? '全部三个模块。' : '工作台和财智。此旧备份不含子女教育记录，将保留本机教育数据。'}</div>
+          <div>这个备份导出于 <b>{new Date(pending.exportedAt).toLocaleString('zh-CN')}</b>，包含 {pending.wb.diary.length} 篇日记、{pending.fin.expenses.length} 笔记账。{rescue ? '救援将保留损坏的原始数据并重新加载页面，需完整备份。随后' : '操作将替换上次快照并保留当前快照，随后'}<b>覆盖</b>{pending.edu ? '全部三个模块。' : '工作台和财智。此旧备份不含子女教育记录，将保留本机教育数据。'}</div>
           <div className={css.btnRow}>
             <button type="button" className="btn" disabled={busy} onClick={() => setPending(null)}>取消</button>
             <button type="button" className="btn primary" disabled={busy} onClick={() => void restore(pending)}>{busy ? '正在恢复…' : '确认恢复'}</button>
@@ -246,23 +249,25 @@ function DemoDataCard() {
   const [msg, setMsg] = useState('');
   // 演示数据使用固定编号（如 dy-1、sp-en），用户新建的编号带时间戳
   const isDemo = wb.diary.some((d) => d.id === 'dy-1') || wb.projects.some((p) => p.id === 'sp-en');
-  const isEmpty = wb.diary.length + wb.projects.length + wb.studyItems.length + wb.goals.length + wb.habits.length + wb.todos.length + wb.events.length + wb.reviews.length === 0;
+  const edu = useStore(s => s.edu);
+  const isEmpty = JSON.stringify(wb) === JSON.stringify(createEmptyWorkbench()) &&
+    JSON.stringify(edu) === JSON.stringify(createEmptyEducation());
   return (
     <section className="card">
       <div className="card-head"><span className="card-title">工作台数据</span></div>
       <p className={css.desc}>
-        {isDemo ? '现在显示的日记、学习打卡、计划、总结、日程和子女教育都是演示用的示例。' : isEmpty ? '工作台是空的，可以开始记录了。' : '工作台里是你自己的数据。'}
-        清空后从零开始；财智的数据在「财智录入 → 参数与重置」里单独清空。
+        {isDemo ? '当前含演示记录，可能同时有个人数据。' : isEmpty ? '工作台是空的，可以开始记录了。' : '工作台里是你自己的数据。'}
+        清空或换回演示均会覆盖工作台和子女教育，包括 {wb.diary.length} 篇日记、{edu.homework.length} 条作业。财智的数据在「财智录入 → 参数与重置」里单独清空。
       </p>
       <p className={css.small}>操作前建议先点上面的「导出备份」留一份。</p>
       <div className={`${css.btnRow} ${css.btnRowStart}`}>
         {!isEmpty && (
           <ConfirmButton className="btn" label="清空工作台数据" confirmLabel="确认清空？再点一次"
-            onConfirm={() => { resetWorkbench('empty'); setMsg('已清空工作台，可以开始记录自己的内容了。'); }} />
+            onConfirm={() => { resetWorkbench('empty'); setMsg('已请求清空，请检查保存状态。'); }} />
         )}
         {!isDemo && (
           <ConfirmButton className="btn" label="换回演示数据" confirmLabel={isEmpty ? '确认换回？再点一次' : '会覆盖你的数据，确认？'}
-            onConfirm={() => { resetWorkbench('demo'); setMsg('已换回演示数据。'); }} />
+            onConfirm={() => { resetWorkbench('demo'); setMsg('已请求恢复演示，请检查保存状态。'); }} />
         )}
       </div>
       {msg && <p className={css.ok} role="status">{msg}</p>}

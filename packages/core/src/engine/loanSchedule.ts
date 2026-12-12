@@ -18,3 +18,22 @@ export function loanPeriod(loan: LoanItem & { currentBalance: number }, ym: stri
       index >= (combo?.totalPeriods ?? loan.remainingPeriods)) return -1;
   return index;
 }
+
+/** 期数从零开始，银行给出的指定期金额优先。 */
+export function loanPayment(loan: LoanItem & { currentBalance: number }, index: number) {
+  const exact = loan.exactMonthlyOverrides?.[index];
+  if (exact != null) return exact;
+  const rate = loan.annualRate / 1200;
+  const c = loan.comboConfig;
+  const principal = c?.originalPrincipal ?? loan.currentBalance;
+  const total = c?.totalPeriods ?? loan.remainingPeriods;
+  let amount = loan.monthlyPayment;
+  if (c || loan.method.includes('等额本金')) {
+    const grace = Math.min(c?.interestOnlyPeriods ?? 0, total - 1);
+    const part = principal / (total - grace);
+    amount = index < grace ? principal * rate : part + (principal - (index - grace) * part) * rate;
+  } else if (loan.method === '先息后本' && index === total - 1) {
+    amount += principal;
+  }
+  return Number(amount.toFixed(2));
+}

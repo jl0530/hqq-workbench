@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import { useBackup } from '../store/autoBackup';
@@ -32,7 +33,10 @@ interface InstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+const Rescue = lazy(() => import('../pages/Settings').then(m => ({ default: m.ManualBackupCard })));
+
 export function Layout() {
+  const damaged = useStore(s => s.hydrateError);
   const theme = useTheme();
   const { pathname } = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -199,7 +203,7 @@ export function Layout() {
         <div className={css.inner} data-screen={screenFit}>
           <StorageNotice />
           <BackupNotice />
-          <Outlet />
+          {damaged ? <Suspense fallback="正在加载恢复工具…"><Rescue rescue /></Suspense> : <Outlet />}
         </div>
       </main>
 
@@ -303,7 +307,7 @@ function StorageNotice() {
       <span>
         {hydrateError
           ? `读取本机数据遇到问题（${hydrateError}），为保护你的备份文件，本次已暂停自动备份，请刷新页面，读取正常后再操作。`
-          : `最新修改写入本机数据库失败（${saveError}），请检查磁盘空间后点击重试。`}
+          : `最新修改写入本机数据库失败（${saveError}），请按提示处理，刷新前先导出修改。`}
       </span>
       {saveError && (
         <button type="button" className="btn primary" onClick={() => void flushPendingSaves()}>立即重试保存</button>

@@ -73,7 +73,7 @@ export const MARKET_FIELDS: Field[] = [
 
 /* ---------- 列表 ---------- */
 
-const uid = (p: string) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+const uid = (p: string) => `${p}-${crypto.randomUUID()}`;
 
 const assets: Section<'assets'> = {
   key: 'assets', title: '资产', desc: '房产、车辆、存款理财、基金股票等。车辆可以填负的年化来表示折旧。', addLabel: '添加资产',

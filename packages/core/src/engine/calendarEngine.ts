@@ -3,7 +3,7 @@ import { computeMetrics } from './financeEngine.js';
 
 import { creditLedger } from './credit.js';
 import { toYm } from '../workbench/dates.js';
-import { loanPeriod, monthDiff } from './loanSchedule.js';
+import { loanPayment, loanPeriod, monthDiff } from './loanSchedule.js';
 export { monthDiff };
 
 /**
@@ -36,68 +36,17 @@ export function getNaturalMonthEvents(
   for (const loan of metrics.coreLoans) {
     const idxFromBase = loanPeriod(loan, ym, baseStartYm ?? currentYm);
     if (idxFromBase < 0) continue;
-    if (loan.isCoreMortgage) {
-      pushEvent({
-        id: `ev-${loan.id}`,
-        day: loan.dueDay || 1,
-        title: loan.name,
-        category: '房贷',
-        amount: loan.monthlyPayment,
-        gjjOffset: loan.type === '公积金房贷',
-        note: loan.type === '公积金房贷' ? '每月公积金可全额或部分对冲' : `${loan.method} (${loan.annualRate}%)`,
-      });
-      continue;
-    }
-
-    // Combo Loan (e.g., first 12 periods interest-only, remaining periods equal principal)
-    if (loan.comboConfig) {
-      const pNum = idxFromBase + 1;
-      if (pNum >= 1 && pNum <= loan.comboConfig.totalPeriods) {
-        const r = loan.annualRate / 100 / 12;
-        const P0 = loan.comboConfig.originalPrincipal;
-        let amt = P0 * r;
-        let note = `第 ${pNum}/${loan.comboConfig.totalPeriods} 期（先息后本阶段）`;
-        if (pNum > loan.comboConfig.interestOnlyPeriods) {
-          const prinPeriods = loan.comboConfig.totalPeriods - loan.comboConfig.interestOnlyPeriods;
-          const pIdx = pNum - loan.comboConfig.interestOnlyPeriods - 1;
-          const prinPer = P0 / prinPeriods;
-          const remPrin = P0 - pIdx * prinPer;
-          amt = prinPer + remPrin * r;
-          note = `第 ${pNum}/${loan.comboConfig.totalPeriods} 期（本金期，月供跳升预警）`;
-        }
-        pushEvent({
-          id: `ev-${loan.id}`,
-          day: loan.dueDay || 6,
-          title: loan.name,
-          category: '消费贷',
-          amount: Number(amt.toFixed(2)),
-          gjjOffset: false,
-          note,
-        });
-      }
-      continue;
-    }
-
-    // Standard Consumer Loan with optional exact bank overrides
-    if (idxFromBase >= 0 && idxFromBase < loan.remainingPeriods) {
-      let amt = loan.monthlyPayment;
-      if (loan.exactMonthlyOverrides && loan.exactMonthlyOverrides[idxFromBase] != null) {
-        amt = loan.exactMonthlyOverrides[idxFromBase]!;
-      } else if (String(loan.method).includes('等额本金')) {
-        const prinPer = loan.remainingPrincipal / loan.remainingPeriods;
-        const remPrin = loan.remainingPrincipal - idxFromBase * prinPer;
-        amt = prinPer + remPrin * (loan.annualRate / 100 / 12);
-      }
-      pushEvent({
-        id: `ev-${loan.id}`,
-        day: loan.dueDay || 15,
-        title: loan.name,
-        category: '消费贷',
-        amount: Number(amt.toFixed(2)),
-        gjjOffset: false,
-        note: `第 ${idxFromBase + 1}/${loan.remainingPeriods} 期`,
-      });
-    }
+    const combo = loan.comboConfig;
+    const stage = combo ? (idxFromBase < combo.interestOnlyPeriods ? '（先息后本阶段）' : '（本金期，月供跳升预警）') : '';
+    pushEvent({
+      id: 'ev-' + loan.id,
+      day: loan.dueDay || (loan.isCoreMortgage ? 1 : combo ? 6 : 15),
+      title: loan.name,
+      category: loan.isCoreMortgage ? '房贷' : '消费贷',
+      amount: loanPayment(loan, idxFromBase),
+      gjjOffset: loan.type === '公积金房贷',
+      note: '第 ' + (idxFromBase + 1) + '/' + (combo?.totalPeriods ?? loan.remainingPeriods) + ' 期' + stage,
+    });
   }
 
   // 2. 按到期月展示，保留历史账单及其还款状态。
@@ -170,7 +119,7 @@ export function buildIcsContent(summaries: NaturalMonthSummary[]): string {
   for (const summary of summaries) {
     const daysInMonth = new Date(summary.year, summary.month, 0).getDate();
     for (const ev of summary.events) {
-      if (ev.category === '信用卡' && ev.paid) continue;
+      if (ev.paid) continue;
       const mo = String(summary.month).padStart(2, '0');
       const d = String(Math.min(ev.day, daysInMonth)).padStart(2, '0');
       lines.push('BEGIN:VEVENT');
@@ -181,7 +130,7 @@ export function buildIcsContent(summaries: NaturalMonthSummary[]): string {
       lines.push('BEGIN:VALARM');
       lines.push('TRIGGER:-P1D');
       lines.push('ACTION:DISPLAY');
-      lines.push(`DESCRIPTION:明日到期：${ev.title} ¥${ev.amount.toFixed(2)}`);
+      lines.push(`DESCRIPTION:明日到期：${ev.title} ¥${(ev.outstanding ?? ev.amount).toFixed(2)}`);
       lines.push('END:VALARM');
       lines.push('END:VEVENT');
     }

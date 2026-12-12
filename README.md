@@ -79,7 +79,7 @@ Three features can read images, audio or text. Two of them work on this computer
 
 - **Bill screenshots (红旗财智 → 上传导入).** Read on this computer by the PaddleOCR model above. Excel and CSV files (`.xlsx`, `.xls`, `.xlsm`, `.xlsb`, `.ods`, `.csv`) are parsed on this computer with SheetJS. Optionally, a multimodal model can read screenshots instead (通义千问, 豆包, 智谱, OpenAI, Claude or any OpenAI-compatible API). That needs your own API key, and the image is sent to that provider.
 - **Voice input (日记).** Recognized on this computer by the sherpa-onnx model above. It works offline after the first use. Optionally, a cloud transcription API can be used instead, for example 硅基流动, OpenAI or Groq. That needs your own API key, and the audio is sent to that provider.
-- **心情树洞 (bottom of 日记).** A chat with a large language model, so it always needs an API key and sends the conversation to the chosen provider. It reuses the screenshot model setting, or it can have its own. Diary content is sent only if you turn that on. The chat history stays in this browser and is not in backups.
+- **心情树洞 (bottom of 日记).** A chat with a large language model, so it always needs an API key and sends the conversation to the chosen provider. It reuses the screenshot model setting, or it can have its own. Diary context requires consent on this page. Changing the provider clears the key and requires new consent. Only dates, moods, titles and body excerpts are included. The chat history stays in this browser and is not in backups.
 
 The models are downloaded into the browser's offline cache the first time each feature is used, from this app's own address (`/ocr/`, `/asr/`), never from a third-party CDN. They are not part of the app's precache, so installing or updating the app stays small (about 1.6 MB).
 
@@ -106,7 +106,7 @@ npm run build        # production build to apps/web/dist
 
 - **Build:** Vite, React 19, TypeScript, React Router
 - **State:** Zustand
-- **Local storage** uses IndexedDB via Dexie. Database version 2 reads the original full finance record and stores ledgers of 1,024 or more transactions in tail-aligned pages when next saved. New writes update only changed pages and metadata in one transaction. JSON backups still contain the full ledger. Before downgrading, export a JSON backup. Older builds cannot reliably read the upgraded database.
+- **Local storage** uses IndexedDB via Dexie. Database version 3 tracks a shared revision for all three modules and rejects stale writes and restores. Export pending changes in a stale tab before refreshing. A reset or restore replaces the previous rollback snapshot. If a finance page is missing, the recovery view accepts a complete three-module backup and preserves the damaged records in IndexedDB. This version reads the original full finance record and stores ledgers of 1,024 or more transactions in tail-aligned pages when next saved. New writes update only changed pages and metadata in one transaction. JSON backups still contain the full ledger. Before downgrading, export a JSON backup. Older builds cannot reliably read the upgraded database.
 - **Styles:** CSS variables plus CSS Modules. The variables in `apps/web/src/styles/global.css` match the design canvas one to one.
 - **Tests** use Vitest and an in-memory IndexedDB for storage checks. The browser suite uses Playwright with an installed Edge browser, an isolated temporary profile and a separate loopback port. It checks backup recovery, cross-year finances, cloud settings with a dummy key and task history. For Chrome, run `$env:TEST_BROWSER='chrome'; npm run test:browser` in PowerShell.
 
@@ -183,9 +183,10 @@ Open 财智 → 「录入我的数据」, or go to `/wealth/edit` directly. Sect
 
 How it behaves:
 
-- **Clearing demo data:** the first time, use 「清空演示，开始录入」 to remove the demo finance data. Workbench data such as the diary and plans is not affected.
+- **Clearing demo data:** on an unchanged sample ledger, use 「清空演示，开始录入」 to remove the demo finance data. Workbench data such as the diary and plans is not affected.
 - **Credit accounts** group purchases by due month. Purchases through the statement day enter that cycle. A due day at or before the statement day falls in the following month. Short months use their last day. New entries retain their computed due date. Legacy balances become opening bills, with historical expenses already included. A legacy paid flag for the opening month counts as settlement.
 - **Repayments** reduce debt without creating another expense or automatically debiting cash. The credit account panel supports partial repayment and reversal of the entire month's payments. Excess after a correction offsets the oldest open bill on that card. No bank synchronization, fees or interest accrual is assumed.
+- **CSV regression** runs via `npm run test:import`. Set `IMPORT_ROUNDS` to repeat it. Each fresh browser profile imports 100,000 synthetic credit purchases through the upload page and checks IDs, notes, amounts and balances after reload.
 - **Decade test** uses synthetic data from 2017 through 2026, with two additional calendar months for final due dates. It checks every bill, repeats 100 single-record edits, validates the full backup and compares the three modules after a browser restore. Timings are in milliseconds. The test reports full navigation, in-page navigation and IndexedDB payment transaction timings separately. See [the performance report](PERFORMANCE.md) for methodology. Use the same TEST_BROWSER setting as the browser regression suite.
 - **Backups:** see 设置 above. Backup files (`hqq-backup-*.json`) contain all workbench and finance data, and `.gitignore` excludes them so personal data never gets committed.
 - **Confirmations:** delete and clear actions use an inline "tap again to confirm" button, never browser pop-ups.

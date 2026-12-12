@@ -23,16 +23,16 @@ const MISTAKE_FIELDS: Field[] = [
   { key: 'reason', label: '错在哪里', type: 'text', wide: true, hint: '粗心、概念不清、审题不仔细……让孩子自己说' },
 ];
 
-export function HomeworkTab({ t }: P) {
+export function HomeworkTab({ t, initial }: P & { initial: string | null }) {
   const edu = useStore((s) => s.edu);
   const updateEdu = useStore((s) => s.updateEdu);
-  const [day, setDay] = useState(t);
+  const [day, setDay] = useState(initial && /^\d{4}-\d{2}-\d{2}$/.test(initial) ? initial : t);
   const [filter, setFilter] = useState<'open' | 'all'>('open');
   const [draft, setDraft] = useState<Mistake | null>(null);
   const list = homeworkOn(edu, day);
   const mistakes = edu.mistakes.filter((m) => filter === 'all' || !m.mastered).sort((a, b) => b.date.localeCompare(a.date));
 
-  const flip = (id: string, k: 'done' | 'checked') => updateEdu((x) => ({ homework: x.homework.map((h) => (h.id === id ? { ...h, [k]: !h[k] } : h)) }));
+  const flip = (id: string, k: 'done' | 'checked') => updateEdu((x) => ({ homework: x.homework.map((h) => (h.id === id ? { ...h, [k]: !h[k], checked: k === 'done' ? false : h.done && !h.checked } : h)) }));
 
   return (
     <div className={css.cols}>
@@ -303,7 +303,7 @@ export function RewardsTab({ t }: P) {
     updateEdu((x) => ({ rewards: [...x.rewards, { id: uid('rw'), name: name.trim(), cost: c }] }));
     setName('');
   };
-  const redeem = (r: Reward) => updateEdu((x) => ({ redemptions: [{ id: uid('rd'), date: t, name: r.name, cost: r.cost }, ...x.redemptions] }));
+  const redeem = (r: Reward) => updateEdu((x) => starBalance(x) < r.cost ? {} : ({ redemptions: [{ id: uid('rd'), date: t, name: r.name, cost: r.cost }, ...x.redemptions] }));
 
   return (
     <div className={css.cols}>

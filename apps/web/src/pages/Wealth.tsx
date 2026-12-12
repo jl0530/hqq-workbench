@@ -61,8 +61,8 @@ export default function Wealth() {
     const rows = Array.from({ length: 13 }, (_, i) => {
       const mYm = addMonths(ym, i);
       const s = wealthMonth(fin, mYm, t);
-      const creditPaid = s.events.reduce((sum, e) => sum + (e.paidAmount ?? 0), 0);
-      return { ym: mYm, fullLabel: formatYm(mYm), label: `${Number(mYm.slice(5))}月`, amount: s.debtTotal - creditPaid };
+      const paidDebt = s.events.reduce((sum, e) => sum + (e.paidAmount ?? (e.paid && (e.category === '房贷' || e.category === '消费贷') ? e.amount : 0)), 0);
+      return { ym: mYm, fullLabel: formatYm(mYm), label: `${Number(mYm.slice(5))}月`, amount: Math.max(0, s.debtTotal - paidDebt) };
     });
     const max = Math.max(1, ...rows.map((r) => r.amount));
     const base = rows[0]?.amount ?? 0;
@@ -86,7 +86,7 @@ export default function Wealth() {
   const kpis = [
     { label: '总资产', dot: 'var(--blue-strong)', value: fmtWan(metrics.totalAssets), note: '房产、存款、黄金等合计' },
     { label: '总负债', dot: 'var(--pink-strong)', value: fmtWan(metrics.totalLiabilities), note: '房贷、消费贷、信用卡' },
-    { label: '净资产', dot: 'var(--yellow-strong)', value: fmtWan(metrics.netWorth), note: `资产负债率 ${metrics.debtToAssetRatio.toFixed(1)}%` },
+    { label: '净资产', dot: 'var(--yellow-strong)', value: fmtWan(metrics.netWorth), note: `资产负债率 ${metrics.debtToAssetRatio == null ? '—' : metrics.debtToAssetRatio.toFixed(1) + '%'}` },
     metrics.annualGap > 0
       ? { label: '年度缺口', dot: 'var(--lilac-strong)', value: fmtWan(metrics.annualGap), note: '收入减全口径刚性支出', warn: true }
       : { label: '年度缺口', dot: 'var(--lilac-strong)', value: '无缺口', note: '收入覆盖全口径刚性支出' },

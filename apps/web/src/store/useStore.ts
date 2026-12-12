@@ -33,7 +33,7 @@ import { db, loadKey, saveKey } from './db';
 const KEY_WB = 'workbench';
 const KEY_EDU = 'education';
 
-export const uid = (p = 'id') => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+export const uid = (p = 'id') => `${p}-${crypto.randomUUID()}`;
 
 interface Actions {
   // 日记
@@ -61,7 +61,8 @@ interface Actions {
   addTodo: (t: Omit<Todo, 'id' | 'done'>) => void;
   toggleTodo: (id: string) => void;
   deleteTodo: (id: string) => void;
-  addEvent: (date: Ymd, title: string, note: string) => void;
+  addEvent: (date: Ymd, title: string, note: string, id?: string) => void;
+  deleteEvent: (id: string) => void;
   // 总结
   saveReview: (r: MonthReview) => void;
   setMonthKeyword: (ym: Ym, text: string) => void;
@@ -103,6 +104,11 @@ const wbUpdate = (set: Set, fn: (wb: WorkbenchState) => Partial<WorkbenchState>)
 
 function upsertById<T extends { id: string }>(list: T[], item: T): T[] {
   return list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
+}
+
+function normalizeEducation(edu: EduState) {
+  if (!edu.homework.some(h => h.checked && !h.done)) return edu;
+  return { ...edu, homework: edu.homework.map(h => h.checked && !h.done ? { ...h, checked: false } : h) };
 }
 
 const finUpdate = (set: Set, fn: (fin: AppState) => AppState) => set((s) => ({ fin: fn(s.fin) }));
@@ -165,7 +171,10 @@ export const useStore = create<Store>((set, get) => ({
   addTodo: (t) => wbUpdate(set, (wb) => ({ todos: [...wb.todos, { ...t, id: uid('td'), done: false }] })),
   toggleTodo: (id) => wbUpdate(set, (wb) => ({ todos: wb.todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)) })),
   deleteTodo: (id) => wbUpdate(set, (wb) => ({ todos: wb.todos.filter((t) => t.id !== id) })),
-  addEvent: (date, title, note) => wbUpdate(set, (wb) => ({ events: [...wb.events, { id: uid('ev'), date, title, note }] })),
+  addEvent: (date, title, note, id) => wbUpdate(set, wb => ({
+    events: upsertById(wb.events, { id: id ?? uid('ev'), date, title, note }),
+  })),
+  deleteEvent: id => wbUpdate(set, wb => ({ events: wb.events.filter(e => e.id !== id) })),
 
   saveReview: (r) => wbUpdate(set, (wb) => ({ reviews: [r, ...wb.reviews.filter((x) => x.month !== r.month)] })),
   setMonthKeyword: (ym, text) => wbUpdate(set, (wb) => ({ monthKeywords: { ...wb.monthKeywords, [ym]: text } })),
@@ -196,18 +205,48 @@ export const useStore = create<Store>((set, get) => ({
   removeFin: (key, id) => finUpdate(set, (f) => removeItem(f, key, id)),
   saveExpense: (rec) => finUpdate(set, (f) => opSaveExpense(f, rec)),
   deleteExpense: (id) => finUpdate(set, (f) => opDeleteExpense(f, id)),
-  importExpenses: (recs) => finUpdate(set, (f) => saveExpenses(f, recs)),
-  resetFinance: (to) => set(() => ({ fin: to === 'empty' ? createEmptyFinanceState() : reconcileCredit(createDemoState()) })),
+  importExpenses: recs => finUpdate(set, f => {
+    const next = saveExpenses(f, recs);
+    const sum = (rows: ExpenseRecord[]) => rows.reduce((n, r) => n + cents(r.amount), 0);
+    if (next.expenses.length !== f.expenses.length + recs.length ||
+        sum(next.expenses) !== sum(f.expenses) + sum(recs)) throw new Error('导入笔数或金额不一致，已取消');
+    return next;
+  }),
+  resetFinance: to => resetModules({ fin: to === 'empty' ? createEmptyFinanceState() : reconcileCredit(createDemoState()) }),
   importBackup: async (data) => {
+    if (!restoring && get().hydrateError) {
+      if (!data.edu) throw new Error('救援需要包含三个模块的完整备份');
+      restoring = true;
+      try {
+        const edu = data.edu;
+        await db.transaction('rw', db.kv, async () => {
+          // 只在数据库仍无法读取时允许救援，原始记录和分块留作排查。
+          let damaged = false;
+          try { await loadFinance(); } catch { damaged = true; }
+          if (!damaged) throw new Error('当前账本可读，请刷新后正常恢复');
+          const rows = await db.kv.filter(r => ['finance', KEY_WB, KEY_EDU].includes(r.key) || r.key.startsWith('expense-page/')).toArray();
+          await saveKey('rescue-' + crypto.randomUUID(), rows);
+          await db.kv.delete('finance');
+          await db.kv.where('key').startsWith('expense-page/').delete();
+          await writeFinance(reconcileCredit(data.fin, data.exportedAt ? toYm(new Date(data.exportedAt)) : undefined));
+          await saveKey(KEY_WB, data.wb);
+          await saveKey(KEY_EDU, edu);
+          await saveKey(VERSION, crypto.randomUUID());
+        });
+        window.location.reload();
+        return;
+      } finally { restoring = false; }
+    }
     if (restoring || get().hydrateError) throw new Error('请先刷新并确认本机数据库可正常读取。');
-    if (!await flushPendingSaves() || restoring) throw new Error('当前修改尚未保存，已取消恢复。');
+    const initial = snapshot(get());
+    if (!await flushPendingSaves() || restoring || !same(initial, get())) throw new Error('当前修改尚未保存，已取消恢复。');
     restoring = true;
     try {
       const before = snapshot(get());
-      const next = { wb: data.wb, fin: reconcileCredit(data.fin, data.exportedAt ? toYm(new Date(data.exportedAt)) : undefined), edu: data.edu ?? before.edu };
+      const next = { wb: data.wb, fin: reconcileCredit(data.fin, data.exportedAt ? toYm(new Date(data.exportedAt)) : undefined), edu: data.edu ? normalizeEducation(data.edu) : before.edu };
       await writeSnapshot(next, before);
       committed = next;
-      set(next);
+      set({ ...next, saveError: undefined });
     } finally {
       restoring = false;
       if (committed && !same(committed, get())) void flushPendingSaves();
@@ -215,10 +254,15 @@ export const useStore = create<Store>((set, get) => ({
   },
   updateEdu: (fn) => set((s) => ({ edu: { ...s.edu, ...fn(s.edu) } })),
 
-  resetWorkbench: (to) => set(() => (to === 'empty'
+  resetWorkbench: (to) => resetModules(to === 'empty'
     ? { wb: createEmptyWorkbench(), edu: createEmptyEducation() }
-    : { wb: createWorkbenchSeed(), edu: createEducationSeed() })),
+    : { wb: createWorkbenchSeed(), edu: createEducationSeed() }),
 }));
+
+function resetModules(patch: Partial<Snapshot>) {
+  const state = useStore.getState();
+  void state.importBackup({ ...snapshot(state), ...patch }).catch(e => useStore.setState({ saveError: String(e) }));
+}
 
 type Snapshot = Pick<Store, 'wb' | 'fin' | 'edu'>;
 const snapshot = ({ wb, fin, edu }: Store): Snapshot => ({ wb, fin, edu });
@@ -228,11 +272,23 @@ export const hasRestoreSnapshot = async () => (await db.kv.where('key').equals(P
 export const beforeRestore = () => loadKey<Snapshot>(PREVIOUS);
 
 // 初次落盘与整库恢复写全量，常规编辑仅写引用发生变化的模块。
+const VERSION = 'snapshot-revision';
+let version: string | undefined;
+export async function isCurrentSnapshot() {
+  return !!committed && !restoring && await loadKey(VERSION) === version;
+}
 let needsInitialization = false;
 async function writeSnapshot(s: Snapshot, before?: Snapshot) {
   const previous = before || needsInitialization ? undefined : committed;
+  const nextVersion = crypto.randomUUID();
   const commitRevision = await db.transaction('rw', db.kv, async () => {
-    if (before) await saveKey(PREVIOUS, before);
+    if (await loadKey(VERSION) !== version) throw new Error('其他窗口已更新数据，请导出本页修改后刷新');
+    await saveKey(VERSION, nextVersion);
+    if (before) await saveKey(PREVIOUS, {
+      wb: await loadKey(KEY_WB) ?? before.wb,
+      fin: await loadFinance() ?? before.fin,
+      edu: await loadKey(KEY_EDU) ?? before.edu,
+    });
     if (previous?.wb !== s.wb) await saveKey(KEY_WB, s.wb);
     const commit = previous?.fin !== s.fin ? await writeFinance(s.fin, previous?.fin) : undefined;
     if (previous?.edu !== s.edu) await saveKey(KEY_EDU, s.edu);
@@ -244,6 +300,7 @@ async function writeSnapshot(s: Snapshot, before?: Snapshot) {
     }
     return commit;
   });
+  version = nextVersion;
   commitRevision?.();
   needsInitialization = false;
 }
@@ -279,13 +336,14 @@ export async function flushPendingSaves() {
 /** 启动时从本地数据库读取；之后每次变化自动保存。返回是否成功读取真实数据 */
 export async function hydrate(): Promise<boolean> {
   try {
-    const [wb, fin, edu] = await db.transaction('r', db.kv, () => Promise.all([
-      loadKey<WorkbenchState>(KEY_WB), loadFinance(), loadKey<EduState>(KEY_EDU),
+    const [wb, fin, edu, revision] = await db.transaction('r', db.kv, () => Promise.all([
+      loadKey<WorkbenchState>(KEY_WB), loadFinance(), loadKey<EduState>(KEY_EDU), loadKey<string>(VERSION),
     ]));
+    version = revision;
     // 已有工作台数据但还没有教育数据（老用户升级）时：工作台若是演示数据就给演示，否则给空白
     const eduInit = edu ?? (wb && !wb.diary.some((d) => d.id === 'dy-1') ? createEmptyEducation() : undefined);
     const migrated = fin && reconcileCredit(withLoanDates(fin, toYm(new Date())));
-    useStore.setState((s) => ({ ready: true, hydrateError: undefined, wb: wb ?? s.wb, fin: migrated ?? reconcileCredit(s.fin), edu: eduInit ?? s.edu }));
+    useStore.setState((s) => ({ ready: true, hydrateError: undefined, wb: wb ?? s.wb, fin: migrated ?? reconcileCredit(s.fin), edu: normalizeEducation(eduInit ?? s.edu) }));
     needsInitialization = !wb || !fin || !edu;
     committed = snapshot(useStore.getState());
     if (fin && migrated !== fin) committed.fin = fin;

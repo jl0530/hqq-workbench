@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { backupFileName, backupJson } from '../lib/backup';
 import { loadKey, saveKey } from './db';
-import { useStore } from './useStore';
+import { isCurrentSnapshot, useStore } from './useStore';
 
 /*
  * 自动备份到用户选择的文件夹。
@@ -84,8 +84,7 @@ export async function pickFolder(): Promise<boolean> {
     dir = h;
     await saveKey(KEY_DIR, h);
     await refreshFolderState();
-    await runBackup('manual');
-    return true;
+    return await runBackup('manual');
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') return false; // 用户取消
     await persistSettings({ lastError: describe(e), lastErrorAt: new Date().toISOString() });
@@ -132,6 +131,7 @@ export async function runBackup(kind: 'auto' | 'manual'): Promise<boolean> {
   if (!dir || useBackup.getState().running) return false;
   useBackup.setState({ running: true });
   try {
+    if (!await isCurrentSnapshot()) throw new Error('账本已变化或读取异常，请刷新后再备份');
     const { wb, fin, edu } = useStore.getState();
     const name = backupFileName(new Date(), kind === 'manual');
     const content = backupJson(wb, fin, edu);

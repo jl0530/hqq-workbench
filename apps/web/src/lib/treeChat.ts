@@ -19,7 +19,6 @@ export const CHAT_PRESETS = AI_PRESETS.map((p) => ({ ...p, model: CHAT_MODEL[p.i
 
 const CHAT_KEY = 'hqq-ai-chat';
 const HISTORY_KEY = 'hqq-tree-chat';
-const USE_DIARY_KEY = 'hqq-tree-use-diary';
 const MAX_KEEP = 200;
 
 export type ChatSource = 'own' | 'vision';
@@ -71,16 +70,6 @@ export function saveHistory(list: ChatMsg[]) {
   } catch { /* 存满或无痕模式：只在本次页面里保留 */ }
 }
 
-export function loadUseDiary() {
-  try { return localStorage.getItem(USE_DIARY_KEY) === '1'; } catch { return false; }
-}
-export function saveUseDiary(on: boolean) {
-  try {
-    if (on) localStorage.setItem(USE_DIARY_KEY, '1');
-    else localStorage.removeItem(USE_DIARY_KEY);
-  } catch { /* 忽略 */ }
-}
-
 /* ---------- 人设 ---------- */
 export function systemPrompt(diary: DiaryEntry[] | null) {
   const lines = [
@@ -97,8 +86,7 @@ export function systemPrompt(diary: DiaryEntry[] | null) {
     lines.push('', '对方同意你参考最近几篇日记（只用来更懂对方，不要逐条复述，也不要主动提起细节，除非对方聊到）：');
     for (const e of diary) {
       const body = e.body.replace(/\s+/g, ' ').slice(0, 160);
-      const joys = e.joys.filter((j) => j.trim()).join('、');
-      lines.push(`- ${e.date} 心情「${MOOD_LABEL[e.mood]}」《${e.title}》${body ? `：${body}` : ''}${joys ? `（小确幸：${joys}）` : ''}`);
+      lines.push(`- ${e.date} 心情「${MOOD_LABEL[e.mood]}」《${e.title}》${body ? `：${body}` : ''}`);
     }
   }
   return lines.join('\n');

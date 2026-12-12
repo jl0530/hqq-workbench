@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { ConfirmButton } from '../components/Form';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   addDays, addMonths, diaryInMonth, formatMonthDay, formatYm, monthCalendar, parseYmd, studyDaysInMonth,
@@ -33,9 +34,26 @@ export default function Calendar() {
 
   const [view, setView] = useState<View>('month');
   const [hidden, setHidden] = useState<Set<DayKind>>(new Set());
+  const deleteEvent = useStore(s => s.deleteEvent);
+  const [editing, setEditing] = useState<string>();
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
+
+  useEffect(() => { setAdding(false); setEditing(undefined); setNote(''); setTitle(''); }, [sel]);
+  const eventActions = (id: string) => {
+    const e = wb.events.find(row => row.id === id);
+    if (!e) return null;
+    return <>
+      <button className="btn" type="button" onClick={() => {
+        setTitle(e.title); setNote(e.note ?? ''); setEditing(e.id); setAdding(true);
+      }}>编辑日程</button>
+      <ConfirmButton ariaLabel={'删除日程 ' + e.title} onConfirm={() => {
+        deleteEvent(e.id);
+        if (editing === e.id) { setAdding(false); setEditing(undefined); }
+      }} />
+    </>;
+  };
 
   const edu = useStore((s) => s.edu);
   const kids = (d: Ymd) => eduDayItems(edu, d);
@@ -74,7 +92,8 @@ export default function Calendar() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    addEvent(sel, title.trim(), note.trim());
+    addEvent(sel, title.trim(), note.trim(), editing);
+    setEditing(undefined);
     setTitle(''); setNote(''); setAdding(false);
   };
 
@@ -179,7 +198,7 @@ export default function Calendar() {
           {view === 'day' && (
             <section className="card" aria-label="日视图">
               <div className="card-title">{dayTitle(sel, t)}</div>
-              <ItemList items={selItems} />
+              <ItemList date={sel} actions={eventActions} items={selItems} />
             </section>
           )}
 
@@ -215,7 +234,7 @@ export default function Calendar() {
           <section className={`card ${css.dayCard}`}>
             <div className="card-head">
               <span className={css.dayHead}>{dayTitle(sel, t)}</span>
-              <button type="button" className={`card-link blue ${css.linkBtn}`} aria-expanded={adding} onClick={() => setAdding((a) => !a)}>{adding ? '收起' : '+ 添加'}</button>
+              <button type="button" className={`card-link blue ${css.linkBtn}`} aria-expanded={adding} onClick={() => { setEditing(undefined); setTitle(''); setNote(''); setAdding(a => !a); }}>{adding ? '收起' : '+ 添加'}</button>
             </div>
             {adding && (
               <form className={css.form} onSubmit={submit}>
@@ -223,10 +242,10 @@ export default function Calendar() {
                 <input id="ev-title" className="input" placeholder={`${formatMonthDay(sel)}要做什么？`} value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
                 <label className="sr-only" htmlFor="ev-note">备注</label>
                 <input id="ev-note" className="input" placeholder="备注（可选）" value={note} onChange={(e) => setNote(e.target.value)} />
-                <button type="submit" className="btn primary block" disabled={!title.trim()}>添加日程</button>
+                <button type="submit" className="btn primary block" disabled={!title.trim()}>{editing ? '保存日程' : '添加日程'}</button>
               </form>
             )}
-            {view !== 'day' && <ItemList items={selItems} />}
+            {view !== 'day' && <ItemList date={sel} actions={eventActions} items={selItems} />}
             {view === 'day' && selItems.length > 0 && <div className={css.hint}>共 {selItems.length} 项，已在日视图中完整展开</div>}
           </section>
 
@@ -245,17 +264,18 @@ export default function Calendar() {
   );
 }
 
-function ItemList({ items }: { items: DayItem[] }) {
+function ItemList({ items, date, actions }: { items: DayItem[]; date: string; actions: (id: string) => React.ReactNode }) {
   if (items.length === 0) return <div className={css.empty}>这一天还空着，留给自己好好休息吧</div>;
   return (
     <ul className={css.items}>
       {items.map((x, i) => (
-        <li key={i}>
+        <li key={x.eventId ?? i}>
           <span className={css.badge} style={{ background: KIND_COLOR[x.kind].bg, color: KIND_COLOR[x.kind].fg }}>{SHORT[x.kind]}</span>
           <span className={css.itemText}>
-            <span>{x.kind === 'kids' ? <Link to={x.title.startsWith('作业') ? '/kids?t=homework' : '/kids'} className={css.kidsLink}>{x.title}</Link> : x.title}</span>
+            <span>{x.kind === 'kids' ? <Link to={x.title.startsWith('作业') ? '/kids?t=homework&d=' + date : '/kids'} className={css.kidsLink}>{x.title}</Link> : x.title}</span>
             <span className={css.meta}>{x.kind === 'wealth' ? `财智 · ${x.note ?? ''}` : x.note}</span>
           </span>
+          {x.eventId && actions(x.eventId)}
           {x.amount !== undefined && <b className={`num ${css.amount}`}>{fmtYuan2(x.amount)}</b>}
         </li>
       ))}

@@ -79,6 +79,8 @@ export function parseDate(raw: string, fallbackYear: number): string {
   if (m) return validYmd(Number(m[1]), Number(m[2]), Number(m[3]));
   m = /^(\d{4})(\d{2})(\d{2})(?:\D|$)/.exec(s);
   if (m) return validYmd(Number(m[1]), Number(m[2]), Number(m[3]));
+  m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})(?:\s|$)/.exec(s);
+  if (m) return validYmd(Number(m[3]), Number(m[1]), Number(m[2]));
   m = /(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?/.exec(s);
   if (m) return validYmd(fallbackYear, Number(m[1]), Number(m[2]));
   // Excel 日期序列号（CSV 里偶尔出现）
@@ -205,10 +207,10 @@ export function buildDrafts(records: RawRecord[], source: string, accounts: Cred
   for (const r of records) {
     const dir = (r.direction ?? '').trim();
     const status = r.status ?? '';
-    if (/关闭|失败|撤销|已退款|全额退款|退款成功|已全额退/.test(status)) { out.skippedStatus++; continue; }
+    if (/关闭|失败|撤销|^退款$|已退款|全额退款|退款成功|已全额退/.test(status)) { out.skippedStatus++; continue; }
     let amount = r.amount;
     if (!Number.isFinite(amount) || amount === 0) { out.skippedInvalid++; continue; }
-    if (/收入|入账|收款|^收$|^贷$/.test(dir)) { out.skippedIncome++; continue; }
+    if (/退款|退货|退回|还款|收入|入账|收款|^收$|^贷$/.test(dir)) { out.skippedIncome++; continue; }
     if (/不计|^\/$|其他/.test(dir)) { out.skippedIncome++; continue; }
     if (!/支出|付款|^支$|^借$/.test(dir)) {
       // 没有收/支列：负数是支出；整列都没有负数时，全部按支出
@@ -274,6 +276,6 @@ export function findDuplicates(drafts: Draft[], expenses: ExpenseRecord[]): Map<
 export function draftError(d: Draft): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) return '缺日期';
   const n = Number(d.amount);
-  if (!(n > 0)) return '金额不对';
+  if (!(n > 0) || !Number.isSafeInteger(Math.round(n * 100)) || Math.round(n * 100) / 100 !== n) return '金额不对';
   return '';
 }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  creditLedger, creditDueDate, cents, addMonths, computeInstallmentIRR, EXPENSE_CATEGORIES, expenseCount, expenseSummary, expensesInMonth, formatMonthDay, ymOf,
+  createDemoState, reconcileCredit, creditLedger, creditDueDate, cents, addMonths, computeInstallmentIRR, EXPENSE_CATEGORIES, expenseCount, expenseSummary, expensesInMonth, formatMonthDay, ymOf,
   type AppState, type ExpenseNature, type ExpenseRecord, type FinListKey,
 } from '@hqq/core';
 import { Icon } from '../components/Icon';
@@ -36,6 +36,8 @@ export default function FinanceEdit() {
     activeBtn?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }, [tab]);
   const { metrics } = wealthOverview(fin, today());
+  const pureDemo = useMemo(() => isDemoFinance(fin) && !fin.expenses.length &&
+    JSON.stringify(fin) === JSON.stringify(reconcileCredit(createDemoState())), [fin]);
   const section = SECTIONS.find((s) => s.key === tab);
 
   return (
@@ -52,7 +54,8 @@ export default function FinanceEdit() {
         </div>
       </header>
 
-      {isDemoFinance(fin) && (
+      {isDemoFinance(fin) && !pureDemo && <p role="note">当前账本含示例和已修改的数据。请逐项核对，完整重置会删除全部 {fin.expenses.length} 笔流水。</p>}
+      {pureDemo && (
         <div className={css.demo} role="note">
           <div>
             <b>现在显示的是演示数据。</b>
@@ -123,6 +126,14 @@ function ListPanel({ section }: { section: Section }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [draftNew, setDraftNew] = useState<AppState[FinListKey][number] | null>(null);
 
+  const validate = (item: AppState[FinListKey][number]): Record<string, string> => {
+    if ('method' in item && item.method === '组合还款') {
+      const c = item.comboConfig;
+      if (!c?.totalPeriods || c.interestOnlyPeriods >= c.totalPeriods)
+        return { 'comboConfig.interestOnlyPeriods': '只还利息期数必须小于总期数' };
+    }
+    return {};
+  };
   const save = (item: AppState[FinListKey][number]) => {
     const v = section.normalize ? section.normalize(item) : item;
     upsertFin(section.key, v as never);
@@ -140,7 +151,7 @@ function ListPanel({ section }: { section: Section }) {
 
       {draftNew && (
         <div className={css.editBox}>
-          <ItemForm title={section.addLabel} fields={section.fields} value={draftNew} saveLabel="添加" onSave={save} onCancel={() => setDraftNew(null)} />
+          <ItemForm title={section.addLabel} fields={section.fields} validate={validate} value={draftNew} saveLabel="添加" onSave={save} onCancel={() => setDraftNew(null)} />
         </div>
       )}
 
@@ -152,7 +163,7 @@ function ListPanel({ section }: { section: Section }) {
           if (editing === item.id) {
             return (
               <li key={item.id} className={css.editBox}>
-                <ItemForm title={`编辑：${s.title}`} fields={section.fields} value={item} onSave={save} onCancel={() => setEditing(null)} />
+                <ItemForm title={`编辑：${s.title}`} fields={section.fields} validate={validate} value={item} onSave={save} onCancel={() => setEditing(null)} />
               </li>
             );
           }
@@ -286,7 +297,7 @@ function ExpensePanel() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const amount = Math.round(Number(form.amount) * 100) / 100;
-    if (!(amount > 0)) { setError('请填写大于 0 的金额'); amountRef.current?.focus(); return; }
+    if (!(amount > 0) || !Number.isSafeInteger(cents(amount)) || amount !== Number(form.amount)) { setError('请填写大于 0 的金额，最多两位小数'); amountRef.current?.focus(); return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date)) { setError('请选择日期'); return; }
     const pay = payments.find((p) => p.id === form.paymentId) ?? payments[0]!;
     const rec: ExpenseRecord = {
@@ -429,7 +440,7 @@ function SettingsPanel() {
 
       <section className="card">
         <div className="card-head"><span className="card-title">重置财智数据</span></div>
-        <p className={css.desc}>只影响财智部分，日记、学习、计划不受影响。操作前建议先导出备份。</p>
+        <p className={css.desc}>清空或恢复演示会覆盖全部财智数据，包括 {fin.expenses.length} 笔流水。请先导出备份。</p>
         <div className={css.btnRow}>
           <ConfirmButton label="清空财智数据" confirmLabel="再点一次确认清空" onConfirm={() => resetFinance('empty')} />
           <ConfirmButton label="恢复演示数据" confirmLabel="再点一次确认恢复" onConfirm={() => resetFinance('demo')} />

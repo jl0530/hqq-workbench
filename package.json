@@ -16,6 +16,7 @@
     "build": "npm run build -w @hqq/web",
     "preview": "npm run preview -w @hqq/web",
     "test:decade": "npm run build && vitest run scripts/decade.test.ts --disableConsoleIntercept",
+    "test:import": "npm run build && node apps/web/tools/importStress.mjs",
     "test:browser": "npm run build && node apps/web/tools/regression.mjs",
     "test": "vitest run packages/core/test apps/web/test",
     "typecheck": "npm run typecheck -w @hqq/core && npm run typecheck -w @hqq/web"

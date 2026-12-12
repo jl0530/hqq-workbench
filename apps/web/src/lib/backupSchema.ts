@@ -56,7 +56,7 @@ const fin = z.object({
     aaRatio: num, prepaidBalance: num, remainingLessons: note, note })),
   annualExpenses: z.array(z.object({ ...named, ...reminder, category: str, annualAmount: num, showInCalendar: bool.optional(), note })),
   creditAccounts: z.array(z.object({ ...named, platform: str, fixedLimit: num.optional(), creditLimit: num,
-    usedAmount: money, openingAmount: money.optional(), openingYm: month.optional(),
+    usedAmount: money, openingAmount: num.nonnegative().transform(n => Math.round(n * 100) / 100).pipe(money).optional(), openingYm: month.optional(),
     payments: z.record(month, money).optional(), billDay: day, dueDay: day, installmentAmount: num.optional(), installmentApr: num.optional(), note })),
   expenses: z.array(z.object({ ...dated, amount: num, category: str, nature: z.enum(['必要刚性','品质改善','非必要消费']),
     paymentId: str, paymentName: str, creditDueDate: date.optional(), note })),

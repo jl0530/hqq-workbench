@@ -13,8 +13,9 @@ try {
   const baseURL = server.resolvedUrls.local[0];
   assert.notEqual(new URL(baseURL).port, '5777');
   browser = await chromium.launch({ channel: process.env.TEST_BROWSER || 'msedge', headless: true });
-  const page = await browser.newPage({ baseURL, timezoneId: 'Asia/Singapore', viewport: { width: 1440, height: 1000 } });
-  page.setDefaultTimeout(5000);
+  const context = await browser.newContext({ baseURL, timezoneId: 'Asia/Singapore', viewport: { width: 1440, height: 1000 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
   await page.clock.setFixedTime(new Date('2027-01-03T04:00:00Z'));
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -121,6 +122,45 @@ try {
   await visible(/录入收入、资产或贷款后/);
   assert.equal(await page.getByText('从这里开始录入').count(), 0);
   console.log('PASS 任务跨日归档、备份再恢复、仅有信用卡时的提示');
+  await page.goto('/settings');
+  await upload(original);
+  await button('确认恢复').click();
+  await visible(/已恢复备份/);
+  await page.goto('/wealth/edit?s=expense');
+  const other = await page.context().newPage();
+  other.setDefaultTimeout(5000);
+  await other.goto('/wealth/edit?s=expense');
+  await other.getByPlaceholder('0.00').first().waitFor();
+  async function add(tab, amount) {
+    await tab.getByPlaceholder('0.00').first().fill(amount);
+    await tab.getByRole('button', { name:'记下', exact:true }).click();
+  }
+  await add(page, '22.22');
+  await visible(/当前账本含示例/);
+  assert.equal(await button('清空演示，开始录入').count(), 0);
+  await page.waitForTimeout(400);
+  await add(other, '33.33');
+  await other.getByRole('alert').filter({ hasText:'其他窗口' }).waitFor();
+  await other.close();
+  await page.goto('/settings');
+  assert.equal((await download('导出备份')).fin.expenses[0].amount, 22.22);
+  console.log('PASS 多窗口写冲突、混合账本隐藏清空演示入口');
+
+  await page.goto('/diary');
+  const chat = page.getByRole('region', { name:'心情树洞' });
+  await button('模型设置').click();
+  await chat.getByLabel('接口地址').fill('https://a.invalid/v1');
+  await chat.getByLabel('API Key', {exact:true}).fill('fixture-only');
+  await chat.getByRole('button', { name:'保存', exact:true }).click();
+  await chat.getByRole('checkbox').click();
+  await button('同意发送').click();
+  await button('模型设置').click();
+  await chat.getByLabel('接口地址').fill('https://b.invalid/v1');
+  assert.equal(await chat.getByLabel('API Key', {exact:true}).inputValue(), '');
+  await chat.getByLabel('API Key', {exact:true}).fill('fixture-b');
+  await chat.getByRole('button', { name:'保存', exact:true }).click();
+  assert.equal(await chat.getByRole('checkbox').isChecked(), false);
+  console.log('PASS 树洞更换接口后清除密钥和授权');
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();

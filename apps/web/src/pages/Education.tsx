@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  dayProgress, eduStreak, eduWeek, homeworkOn, readingOn, starBalance, starsOn, SUBJECTS, TASK_GROUPS, WEEK_LABELS,
+  addDays, dayProgress, eduStreak, eduWeek, homeworkOn, readingOn, starBalance, starsOn, SUBJECTS, TASK_GROUPS, WEEK_LABELS,
   type ChildProfile, type KidTask, type Subject,
 } from '@hqq/core';
 import { ConfirmButton, ItemForm } from '../components/Form';
@@ -68,7 +68,7 @@ export default function Education() {
       </nav>
 
       {tab === 'today' && <TodayTab t={t} />}
-      {tab === 'homework' && <HomeworkTab t={t} />}
+      {tab === 'homework' && <HomeworkTab t={t} initial={params.get('d')} />}
       {tab === 'reading' && <ReadingTab t={t} />}
       {tab === 'scores' && <ScoresTab t={t} />}
       {tab === 'rewards' && <RewardsTab t={t} />}
@@ -127,10 +127,12 @@ function TaskCard({ t }: { t: string }) {
   const [manage, setManage] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<KidTask | null>(null);
+  const availableStars = starBalance(edu);
   const doneLog = (id: string) => edu.taskLogs.find((l) => l.date === t && l.taskId === id);
 
   const toggle = (task: KidTask) => updateEdu((e) => {
     const has = e.taskLogs.find((l) => l.date === t && l.taskId === task.id);
+    if (has && starBalance(e) < has.stars) return {};
     return { taskLogs: has ? e.taskLogs.filter((l) => l !== has) : [...e.taskLogs, { id: uid('kl'), date: t, taskId: task.id, stars: task.stars }] };
   });
   const save = (task: KidTask) => updateEdu((e) => ({
@@ -169,11 +171,13 @@ function TaskCard({ t }: { t: string }) {
                     <button type="button" className={css.small} onClick={() => setEditing(task.id)} aria-label={`编辑 ${task.name}`}>编辑</button>
                     <ConfirmButton ariaLabel={`删除 ${task.name}`} onConfirm={() => updateEdu((e) => ({
                       tasks: e.tasks.filter(x => x.id !== task.id),
-                      archivedTasks: [...(e.archivedTasks ?? []), { ...task, endDate: t }],
+                      archivedTasks: [...(e.archivedTasks ?? []), { ...task, endDate: doneLog(task.id) ? addDays(t, 1) : t }],
                     }))} />
                   </>
                 ) : (
                   <button type="button" className={doneLog(task.id) ? css.checked : css.go} aria-pressed={Boolean(doneLog(task.id))}
+                    disabled={!!doneLog(task.id) && availableStars < doneLog(task.id)!.stars}
+                    title={doneLog(task.id) && availableStars < doneLog(task.id)!.stars ? '星星已使用，请先撤销兑换' : undefined}
                     aria-label={doneLog(task.id) ? `${task.name} 已完成，点击取消` : `${task.name} 打卡`} onClick={() => toggle(task)}>
                     {doneLog(task.id) ? <><Icon name="check" size={13} stroke={2.4} />完成</> : '打卡'}
                   </button>
@@ -208,7 +212,7 @@ function TodayHomework({ t }: { t: string }) {
     updateEdu((x) => ({ homework: [...x.homework, { id: uid('hw'), date: t, subject, content: text.trim(), done: false, checked: false }] }));
     setText('');
   };
-  const flip = (id: string, k: 'done' | 'checked') => updateEdu((x) => ({ homework: x.homework.map((h) => (h.id === id ? { ...h, [k]: !h[k] } : h)) }));
+  const flip = (id: string, k: 'done' | 'checked') => updateEdu((x) => ({ homework: x.homework.map((h) => (h.id === id ? { ...h, [k]: !h[k], checked: k === 'done' ? false : h.done && !h.checked } : h)) }));
   const done = list.filter((h) => h.done).length;
 
   return (

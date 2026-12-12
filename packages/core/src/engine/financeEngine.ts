@@ -1,6 +1,6 @@
 import { cents, expenseIndex } from './expenseIndex.js';
 import { toYm } from '../workbench/dates.js';
-import { loanPeriod } from './loanSchedule.js';
+import { loanPayment, loanPeriod } from './loanSchedule.js';
 import type {
   AdviceItem,
   AppState,
@@ -254,15 +254,14 @@ export function computeMetrics(state: AppState, referenceDate = new Date()) {
     fixedAssetsValue + goldTotalValue + fxTotalCny + policyAssetIncluded + (Number(state.profile.liquidCash) || 0);
   const totalLiabilities = mortgageDebt + otherLoanDebt + manualAssetDebts + totalCreditUsed;
   const netWorth = totalAssets - totalLiabilities;
-  const debtToAssetRatio = totalAssets > 0 ? (totalLiabilities / totalAssets) * 100 : 0;
+  const debtToAssetRatio = totalAssets > 0 ? (totalLiabilities / totalAssets) * 100 : totalLiabilities > 0 ? null : 0;
 
   // 5. Cashflow & Annual Rigid Gap
   const ym = toYm(referenceDate);
   const activeLoans = coreLoans.filter(l => loanPeriod(l, ym, ym) >= 0);
-  const monthlyMortgagePayment = activeLoans.filter((l) => l.isCoreMortgage).reduce((s, l) => s + l.monthlyPayment, 0);
-  const monthlyOtherLoanPayment = activeLoans.filter((l) => !l.isCoreMortgage).reduce((s, l) => s + l.monthlyPayment, 0);
-  const homeAsset = state.assets.find((a) => a.linkedToMortgage);
-  const monthlyHousingMiscAvg = (homeAsset?.annualHoldingCost || 0) / 12;
+  const monthlyMortgagePayment = activeLoans.filter((l) => l.isCoreMortgage).reduce((s, l) => s + loanPayment(l, loanPeriod(l, ym, ym)), 0);
+  const monthlyOtherLoanPayment = activeLoans.filter((l) => !l.isCoreMortgage).reduce((s, l) => s + loanPayment(l, loanPeriod(l, ym, ym)), 0);
+  const monthlyHousingMiscAvg = state.assets.reduce((sum, a) => sum + (a.annualHoldingCost || 0), 0) / 12;
   const monthlyTotalLoans = monthlyMortgagePayment + monthlyOtherLoanPayment;
 
   const salary = Number(state.profile.monthlySalary) || 0;
@@ -289,7 +288,7 @@ export function computeMetrics(state: AppState, referenceDate = new Date()) {
 
   // 6. Financial IQ Score (0-100)
   let scoreLeverage = 30;
-  if (debtToAssetRatio > 75) scoreLeverage = 10;
+  if (debtToAssetRatio == null || debtToAssetRatio > 75) scoreLeverage = 10;
   else if (debtToAssetRatio > 60) scoreLeverage = Math.round(30 - (debtToAssetRatio - 50) * 0.7);
   else if (debtToAssetRatio > 50) scoreLeverage = Math.round(30 - (debtToAssetRatio - 50) * 0.4);
 
@@ -304,7 +303,7 @@ export function computeMetrics(state: AppState, referenceDate = new Date()) {
   );
   let scoreCredit = 20;
   if (creditUtilRate > 70) scoreCredit = 5;
-  else if (creditUtilRate > 30) scoreCredit = Math.round(20 - (creditUtilRate - 30) * 0.35);
+  else if (creditUtilRate > 30) scoreCredit = Math.round(18 - (creditUtilRate - 30) * 0.325);
   else if (creditUtilRate > 20) scoreCredit = 18;
   if (hasHighAprInstallment) scoreCredit = Math.max(4, scoreCredit - 5);
 

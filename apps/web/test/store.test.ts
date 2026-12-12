@@ -23,7 +23,7 @@ it('单独改财智只写财智模块', async () => {
   try {
     useStore.getState().updateProfile({ monthlySalary: 999 });
     expect(await flushPendingSaves()).toBe(true);
-    expect(keys).toEqual(['finance']);
+    expect(keys).toEqual(['snapshot-revision', 'finance']);
   } finally {
     db.kv.hook('updating').unsubscribe(record);
   }
@@ -71,4 +71,48 @@ it('恢复失败保留原状态，成功后可取回旧快照', async () => {
   expect(useStore.getState().edu.tasks).toEqual([]);
   await current.importBackup({ wb: current.wb, fin: current.fin });
   expect(useStore.getState().edu).toEqual(next.edu);
+});
+
+it('批量导入编号重复时取消整批写入', () => {
+  const old = useStore.getState();
+  const rec = { id:'duplicate', date:'2026-12-01', amount:1, category:'餐饮', nature:'必要刚性',
+    paymentId:'cash', paymentName:'现金' } as const;
+  expect(() => old.importExpenses([rec, rec])).toThrow('导入笔数');
+  expect(useStore.getState().fin).toBe(old.fin);
+});
+
+it('旧窗口不可覆盖任一模块或替换恢复前快照', async () => {
+  const prior = await beforeRestore();
+  const revision = await loadKey('snapshot-revision');
+  await saveKey('snapshot-revision', 'external');
+  const state = useStore.getState();
+  await expect(state.importBackup(state)).rejects.toThrow('其他窗口');
+  expect(await beforeRestore()).toEqual(prior);
+  state.addEvent('2026-12-10', '冲突日程', '');
+  expect(await flushPendingSaves()).toBe(false);
+  expect(useStore.getState().saveError).toContain('其他窗口');
+  await saveKey('snapshot-revision', revision);
+  expect(await flushPendingSaves()).toBe(true);
+});
+
+it('单独编辑删除日程，不影响其他日程', async () => {
+  const state = useStore.getState();
+  const id = state.wb.events.at(-1)!.id;
+  state.addEvent('2026-12-10', '更正后', '备注', id);
+  expect(useStore.getState().wb.events.at(-1)?.title).toBe('更正后');
+  state.deleteEvent(id);
+  expect(useStore.getState().wb.events).toEqual(state.wb.events.slice(0,-1));
+  expect(await flushPendingSaves()).toBe(true);
+});
+
+it('首次文件夹备份写入失败时不报告成功', async () => {
+  const { pickFolder, useBackup } = await import('../src/store/autoBackup');
+  class FullFolder {
+    name = 'test-folder';
+    async getFileHandle() { throw new Error('模拟磁盘已满'); }
+  }
+  Object.assign(window, { showDirectoryPicker: async () => new FullFolder() });
+  expect(await pickFolder()).toBe(false);
+  expect(useBackup.getState().settings.lastError).toContain('模拟磁盘已满');
+  expect(useBackup.getState().settings.lastSuccessAt).toBeUndefined();
 });

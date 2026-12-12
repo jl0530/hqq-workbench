@@ -43,6 +43,12 @@ function diaryStreak(dates: Set<Ymd>, t: Ymd) {
   return n;
 }
 
+function topTags(entries: DiaryEntry[]) {
+  const counts = new Map<string, number>();
+  for (const entry of entries) for (const tag of entry.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 8);
+}
+
 export default function Diary() {
   const wb = useStore((s) => s.wb);
   const saveDiary = useStore((s) => s.saveDiary);
@@ -123,13 +129,8 @@ export default function Diary() {
   const streak = diaryStreak(dates, t);
   const joyCount = monthEntries.reduce((n, e) => n + e.joys.filter((j) => j.trim()).length, 0);
   const week = weekOf(t).map((d) => ({ date: d, entry: all.find((e) => e.date === d), future: d > t }));
-  const tagCounts = Object.entries(
-    monthEntries.flatMap((e) => e.tags).reduce<Record<string, number>>((acc, tag) => ({ ...acc, [tag]: (acc[tag] ?? 0) + 1 }), {}),
-  ).sort((a, b) => b[1] - a[1]).slice(0, 8);
-  // 全部日记里最常用的标签，阅读时一键给这篇加上，写日记时一键填入
-  const commonTags = useMemo(() => Object.entries(
-    wb.diary.flatMap((e) => e.tags).reduce<Record<string, number>>((acc, tag) => ({ ...acc, [tag]: (acc[tag] ?? 0) + 1 }), {}),
-  ).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([tag]) => tag), [wb.diary]);
+  const tagCounts = topTags(monthEntries);
+  const commonTags = useMemo(() => topTags(wb.diary).map(([tag]) => tag), [wb.diary]);
   const addTag = (e: DiaryEntry, tag: string) => {
     if (e.tags.includes(tag)) return;
     saveDiary({ ...e, tags: [...e.tags, tag] });

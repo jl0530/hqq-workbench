@@ -132,6 +132,7 @@ export function habitWeek(s: WorkbenchState, today: Ymd) {
 export type DayKind = 'diary' | 'study' | 'plan' | 'kids' | 'wealth';
 
 export interface DayItem {
+  eventId?: string;
   kind: DayKind;
   title: string;
   note?: string;
@@ -148,7 +149,7 @@ export interface WealthDue {
 /** 某天的日程条目；传入 kids（子女教育的当天条目函数）时一起列出 */
 export function dayItems(s: WorkbenchState, date: Ymd, wealth: WealthDue[] = [], kids?: (date: Ymd) => DayItem[]): DayItem[] {
   const out: DayItem[] = [];
-  for (const e of onDate(s.events, date)) out.push({ kind: 'plan', title: e.title, note: e.note });
+  for (const e of onDate(s.events, date)) out.push({ kind: 'plan', eventId: e.id, title: e.title, note: e.note });
   for (const t of onDate(s.todos, date)) if (t.tag === '计划') out.push({ kind: 'plan', title: t.text, note: t.done ? '已完成' : '待办' });
   const mins = studyMinutesOn(s, date);
   if (mins > 0) {

@@ -33,6 +33,9 @@ function fromDraft<T>(fields: Field[], base: T, draft: Draft): { value: T; error
       if (!Number.isFinite(n)) { errors[f.key] = '请输入数字'; continue; }
       if (f.min != null && n < f.min) { errors[f.key] = `不能小于 ${f.min}`; continue; }
       if (f.max != null && n > f.max) { errors[f.key] = `不能大于 ${f.max}`; continue; }
+      if (f.step === 0.01 && (!Number.isSafeInteger(Math.round(n * 100)) || Math.round(n * 100) / 100 !== n)) {
+        errors[f.key] = '最多保留两位小数'; continue;
+      }
       if (f.step === 1 && !Number.isInteger(n)) { errors[f.key] = '请输入整数'; continue; }
       value = setPath(value, f.key, n);
       continue;

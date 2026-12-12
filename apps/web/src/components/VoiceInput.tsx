@@ -193,7 +193,7 @@ function VoiceSettings({ config, onSave, onCancel }: { config: VoiceConfig; onSa
 
   const pickPreset = (id: string) => {
     const p = CLOUD_ASR_PRESETS.find((x) => x.id === id)!;
-    setCloud((c) => ({ ...c, preset: id, baseUrl: p.baseUrl || c.baseUrl, model: p.model || '' }));
+    setCloud((c) => ({ ...c, apiKey: '', preset: id, baseUrl: p.baseUrl || c.baseUrl, model: p.model || '' }));
   };
 
   const clearLocal = async () => {
@@ -223,7 +223,7 @@ function VoiceSettings({ config, onSave, onCancel }: { config: VoiceConfig; onSa
             </select>
           </label>
           <label>接口地址
-            <input className="input" value={cloud.baseUrl} placeholder="https://…/v1" onChange={(e) => setCloud({ ...cloud, baseUrl: e.target.value })} />
+            <input className="input" value={cloud.baseUrl} placeholder="https://…/v1" onChange={(e) => setCloud({ ...cloud, apiKey: '', baseUrl: e.target.value })} />
           </label>
           <label>模型
             <input className="input" value={cloud.model} placeholder="服务商的语音识别模型名" onChange={(e) => setCloud({ ...cloud, model: e.target.value })} />
