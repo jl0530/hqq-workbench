@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  addMonths, daysInMonth, diffDays, formatMonthDay, formatYm, goalDone, goalPct, goalsByCategory, goalsInMonth,
+  addMonths, daysInMonth, monthSpending, diffDays, formatMonthDay, formatYm, goalDone, goalPct, goalsByCategory, goalsInMonth,
   habitWeek, monthProgress, todosOn, WEEK_LABELS, ymOf, GOAL_CATEGORIES,
   type Goal, type GoalCategory, type TodoTag, type Ym, type Ymd,
 } from '@hqq/core';
@@ -81,7 +81,7 @@ export default function Plan() {
 
   // 预算
   const budget = Number(fin.profile.monthlyExpenseBudget) || 0;
-  const spent = fin.expenses.filter((e) => e.date.startsWith(ym)).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const spent = monthSpending(fin.expenses, ym);
   const usedPct = budget > 0 ? Math.round((spent / budget) * 100) : 0;
   const passedPct = ym === curYm ? Math.round((Number(t.slice(8)) / total) * 100) : ym < curYm ? 100 : 0;
   const pace = budget <= 0 ? '还没设置预算' : usedPct > 100 ? '已超出预算' : usedPct > passedPct + 5 ? '花得略快一点' : '节奏刚刚好';

@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  addMonths, computeInstallmentIRR, EXPENSE_CATEGORIES, expenseSummary, expensesInMonth, formatMonthDay, ymOf,
+  creditLedger, creditDueDate, cents, addMonths, computeInstallmentIRR, EXPENSE_CATEGORIES, expenseCount, expenseSummary, expensesInMonth, formatMonthDay, ymOf,
   type AppState, type ExpenseNature, type ExpenseRecord, type FinListKey,
 } from '@hqq/core';
 import { Icon } from '../components/Icon';
 import { Bar } from '../components/Ring';
 import { ConfirmButton, ItemForm } from '../components/Form';
 import { MARKET_FIELDS, PROFILE_FIELDS, SECTIONS, type Section } from '../lib/finSchema';
-import { fmtYuan, fmtYuan2, hasFinanceData, isDemoFinance, wealthOverview } from '../lib/wealth';
+import { fmtYuan, fmtYuan2, canScoreFinance, hasFinanceData, isDemoFinance, wealthOverview } from '../lib/wealth';
 import { today, uid, useStore } from '../store/useStore';
 import ImportPanel from './ImportPanel';
 import css from './FinanceEdit.module.css';
@@ -47,7 +47,7 @@ export default function FinanceEdit() {
         </div>
         <div className={css.headStats}>
           <div><span>净资产</span><b className="num">{fmtYuan(metrics.netWorth)}</b></div>
-          <div><span>财商评分</span><b className="num">{hasFinanceData(fin) ? metrics.iqScore : '—'}</b></div>
+          <div><span>财商评分</span><b className="num">{canScoreFinance(fin) ? metrics.iqScore : '—'}</b></div>
           <div><span>应急金</span><b className="num">{metrics.emergencyMonths.toFixed(1)} 个月</b></div>
         </div>
       </header>
@@ -87,7 +87,7 @@ export default function FinanceEdit() {
 }
 
 function countOf(fin: AppState, key: TabKey) {
-  if (key === 'expense') return expensesInMonth(fin, ymOf(today())).length || '';
+  if (key === 'expense') return expenseCount(fin, ymOf(today())) || '';
   if (key === 'income' || key === 'settings' || key === 'import') return '';
   return (fin[key] as unknown[]).length || '';
 }
@@ -107,7 +107,7 @@ function IncomePanel() {
       {hasFinanceData(fin) && <div className={css.calc}>
         <span>算下来：月收入约 <b className="num">{fmtYuan(metrics.monthlyIncome)}</b></span>
         <span>每月刚性支出约 <b className="num">{fmtYuan(metrics.monthlyRigidOutflow)}</b></span>
-        <span>每月结余约 <b className="num">{fmtYuan(metrics.monthlySurplus)}</b></span>
+        <span>按预算每月结余约 <b className="num">{fmtYuan(metrics.budgetSurplus)}</b></span>
       </div>}
     </section>
   );
@@ -172,13 +172,71 @@ function ListPanel({ section }: { section: Section }) {
         })}
       </ul>
 
-      {section.key === 'creditAccounts' && <IrrCalculator />}
+      {section.key === 'creditAccounts' && <><CreditBills /><IrrCalculator /></>}
     </section>
   );
 }
 
-/* ---------- 分期真实年化计算 ---------- */
+/* ---------- 信用账单 ---------- */
 
+function CreditBills() {
+  const fin = useStore(s => s.fin);
+  const pay = useStore(s => s.payCredit);
+  const [filter, setFilter] = useState('');
+  const [showAll, setShowAll] = useState(false);
+  const [limit, setLimit] = useState(12);
+  const [draft, setDraft] = useState<{ key: string; amount: string } | null>(null);
+  const t = today();
+  const selected = fin.creditAccounts.some(c => c.id === filter) ? filter : '';
+  const accounts = useMemo(() => fin.creditAccounts.filter(c => !selected || selected === c.id)
+    .map(c => ({ c, ...creditLedger(fin, c) })), [fin, selected]);
+  const rows = accounts.flatMap(({ c, bills }) => bills.map(b => ({ c, b })))
+    .filter(({ b }) => showAll || b.outstanding > 0)
+    .sort((a, b) => showAll ? b.b.due.localeCompare(a.b.due) : a.b.due.localeCompare(b.b.due));
+  const surplus = accounts.reduce((s, a) => s + a.surplus, 0);
+  const total = accounts.reduce((s, a) => s + a.balance, 0);
+  if (!fin.creditAccounts.length) return null;
+  return <div className={css.bills}>
+    <div className="card-head">
+      <span className="card-title">信用账单 · 待还 {fmtYuan2(total)}</span>
+      <select className="input" aria-label="筛选信用账户" value={selected} onChange={e => { setFilter(e.target.value); setLimit(12); }}>
+        <option value="">全部账户</option>
+        {fin.creditAccounts.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+      </select>
+      <button className={css.ghost} onClick={() => { setShowAll(!showAll); setLimit(12); }}>{showAll ? '只看待还' : '全部账单'}</button>
+    </div>
+    <p className={css.desc}>还款仅冲减信用负债，不重复记支出。修改已还消费产生的多付款会抵扣同卡最早的欠款。{surplus > 0 && ' 剩余溢缴款 ' + fmtYuan2(surplus)}</p>
+    {!rows.length && <p className={css.rowSub}>{showAll ? '暂无账单' : '没有待还账单'}</p>}
+    {rows.slice(0, limit).map(({ c, b }) => {
+      const key = c.id + ':' + b.ym;
+      const paying = draft?.key === key;
+      const amount = paying ? Number(draft.amount) : 0;
+      const valid = amount > 0 && cents(amount) <= cents(b.outstanding) && cents(amount) / 100 === amount;
+      const settle = (sum: number) => { pay(c.id, b.ym, sum); setDraft(null); };
+      return <div key={key} className={css.row}>
+        <div className={css.rowMain}>
+          <div className={css.rowTitle}>{c.name} · {b.due} {b.outstanding === 0 ? '已结清' : b.due < t ? '已逾期' : '到期'}</div>
+          <div className={css.rowSub}>账单 {fmtYuan2(b.amount)} · 已还 {fmtYuan2(b.paid)}{b.offset > 0 && ' · 抵扣 ' + fmtYuan2(b.offset)}</div>
+        </div>
+        <b className="num">{fmtYuan2(b.outstanding)}</b>
+        <div className={css.rowActions}>
+          {paying ? <>
+            <input className="input" aria-label="本次还款金额" type="number" min="0.01" step="0.01" max={b.outstanding}
+              value={draft.amount} onChange={e => setDraft({ key, amount: e.target.value })} />
+            <button className="btn primary" disabled={!valid} onClick={() => settle((cents(amount) + cents(b.paid)) / 100)}>确认还款</button>
+            <button className={css.ghost} onClick={() => setDraft(null)}>取消</button>
+          </> : <>
+            {b.outstanding > 0 && <button className={css.ghost} onClick={() => setDraft({ key, amount: b.outstanding.toFixed(2) })}>登记还款</button>}
+            {b.paid > 0 && <ConfirmButton label="撤销还款" confirmLabel="撤销本期全部还款？" onConfirm={() => settle(0)} />}
+          </>}
+        </div>
+      </div>;
+    })}
+    {rows.length > limit && <button className="card-link" onClick={() => setLimit(limit + 24)}>查看更多账单</button>}
+  </div>;
+}
+
+/* ---------- 分期真实年化计算 ---------- */
 function IrrCalculator() {
   const [p, setP] = useState('12000');
   const [n, setN] = useState('12');
@@ -220,8 +278,10 @@ function ExpensePanel() {
   const [error, setError] = useState('');
   const amountRef = useRef<HTMLInputElement>(null);
 
-  const list = expensesInMonth(fin, ym);
-  const sum = expenseSummary(fin, ym);
+  const list = useMemo(() => expensesInMonth(fin, ym), [fin, ym]);
+  const sum = useMemo(() => expenseSummary(fin, ym), [fin, ym]);
+  const [shown, setShown] = useState(50);
+  useEffect(() => setShown(50), [ym]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -248,6 +308,11 @@ function ExpensePanel() {
   };
 
   const credit = form.paymentId !== 'cash';
+  const card = fin.creditAccounts.find(c => c.id === form.paymentId);
+  const original = useMemo(() => editId ? fin.expenses.find(e => e.id === editId) : undefined, [editId, fin.expenses]);
+  const creditHint = !card || !form.date ? '' : original?.paymentId === card.id && !original.creditDueDate
+    ? '旧流水已计入期初余额' : '预计还款日 ' + (original?.paymentId === card.id && original.date === form.date
+      ? original.creditDueDate : creditDueDate(form.date, card));
 
   return (
     <>
@@ -284,7 +349,7 @@ function ExpensePanel() {
           </div>
           <div className={css.quickFoot}>
             <span className={error ? css.errText : css.hintText} role={error ? 'alert' : undefined}>
-              {error || (credit ? '用信用账户支付，会自动加到它的待还金额里。' : '')}
+              {error || (credit ? creditHint : '')}
             </span>
             {editId && <button type="button" className="btn" onClick={() => { setEditId(null); setForm(blank); }}>取消修改</button>}
             <button type="submit" className="btn primary">{editId ? '保存修改' : '记下'}</button>
@@ -316,11 +381,11 @@ function ExpensePanel() {
         )}
         {list.length === 0 ? <div className={css.empty}>这个月还没有记账。</div> : (
           <ul className={css.list}>
-            {list.map((r) => (
+            {list.slice(0, shown).map((r) => (
               <li key={r.id} className={`${css.row} ${editId === r.id ? css.rowEditing : ''}`}>
                 <div className={css.rowMain}>
                   <div className={css.rowTitle}>{r.category}<span className={`pill ${NATURE_TONE[r.nature]}`}>{r.nature}</span></div>
-                  <div className={css.rowSub}>{formatMonthDay(r.date)} · {r.paymentName}{r.note ? ` · ${r.note}` : ''}</div>
+                  <div className={css.rowSub}>{formatMonthDay(r.date)} · {r.paymentName}{r.creditDueDate && ' · ' + r.creditDueDate + ' 到期'}{r.note ? ` · ${r.note}` : ''}</div>
                 </div>
                 <b className={`num ${css.rowValue}`}>{fmtYuan2(r.amount)}</b>
                 <div className={css.rowActions}>
@@ -329,6 +394,8 @@ function ExpensePanel() {
                 </div>
               </li>
             ))}
+            {shown < list.length && <li><button className="card-link" onClick={() => setShown(shown + 100)}>
+              显示更多（已显示 {shown} / {list.length} 笔）</button></li>}
           </ul>
         )}
       </section>

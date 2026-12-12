@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { addMonths, formatYm, ymOf, type AdviceLevel, type CalendarEvent } from '@hqq/core';
+import { creditLedger, addMonths, formatYm, ymOf, type AdviceLevel, type CalendarEvent } from '@hqq/core';
 import { Icon } from '../components/Icon';
 import { Bar, Ring } from '../components/Ring';
 import { today, useStore } from '../store/useStore';
-import { fmtWan, fmtYuan, fmtYuan2, scoreLight, wealthMonth, wealthOverview, wealthUpcoming, isDemoFinance, hasFinanceData } from '../lib/wealth';
+import { fmtWan, fmtYuan, fmtYuan2, scoreLight, wealthMonth, wealthOverview, wealthUpcoming, isDemoFinance, canScoreFinance, hasFinanceData } from '../lib/wealth';
 import css from './Wealth.module.css';
 
 type Tone = 'pink' | 'yellow' | 'blue' | 'lilac';
@@ -47,7 +47,7 @@ export default function Wealth() {
   const fin = useStore((s) => s.fin);
   const togglePaid = useStore((s) => s.togglePaid);
   const demo = isDemoFinance(fin);
-  const ready = hasFinanceData(fin);
+  const ready = canScoreFinance(fin);
 
   const t = today();
   const ym = ymOf(t);
@@ -61,7 +61,8 @@ export default function Wealth() {
     const rows = Array.from({ length: 13 }, (_, i) => {
       const mYm = addMonths(ym, i);
       const s = wealthMonth(fin, mYm, t);
-      return { ym: mYm, fullLabel: formatYm(mYm), label: `${Number(mYm.slice(5))}月`, amount: s.debtTotal };
+      const creditPaid = s.events.reduce((sum, e) => sum + (e.paidAmount ?? 0), 0);
+      return { ym: mYm, fullLabel: formatYm(mYm), label: `${Number(mYm.slice(5))}月`, amount: s.debtTotal - creditPaid };
     });
     const max = Math.max(1, ...rows.map((r) => r.amount));
     const base = rows[0]?.amount ?? 0;
@@ -78,7 +79,9 @@ export default function Wealth() {
   const next = upcoming[0];
 
   const events = [...month.events].sort((a, b) => a.day - b.day);
-  const paidTotal = events.filter((e) => e.paid).reduce((s, e) => s + e.amount, 0);
+  const paidTotal = events.reduce((s, e) => s + (e.paidAmount ?? (e.paid ? e.amount : 0)), 0);
+  const overdue = fin.creditAccounts.flatMap(c => creditLedger(fin, c).bills)
+    .filter(b => b.due < t && b.outstanding > 0);
 
   const kpis = [
     { label: '总资产', dot: 'var(--blue-strong)', value: fmtWan(metrics.totalAssets), note: '房产、存款、黄金等合计' },
@@ -98,9 +101,9 @@ export default function Wealth() {
 
   const keyNums = [
     { label: '月收入（含公积金）', value: fmtYuan(metrics.monthlyIncome) },
-    { label: '月结余', value: fmtYuan(metrics.monthlySurplus), warn: metrics.monthlySurplus < 0 },
+    { label: metrics.usesExpenseBudget ? '本月结余（按预算）' : '本月结余（按记账）', value: fmtYuan(metrics.monthlySurplus), warn: metrics.monthlySurplus < 0 },
     { label: '月供合计', value: fmtYuan(metrics.monthlyTotalLoans) },
-    { label: '月供收入比', value: `${metrics.dtiRatio.toFixed(1)}%`, warn: metrics.dtiRatio > 35 },
+    { label: '月供收入比', value: metrics.dtiRatio == null ? '—' : `${metrics.dtiRatio.toFixed(1)}%`, warn: metrics.dtiRatio != null && metrics.dtiRatio > 35 },
     { label: '应急金可撑', value: `${metrics.emergencyMonths.toFixed(1)} 个月`, warn: metrics.emergencyMonths < 6 },
     { label: '信用额度使用率', value: `${metrics.creditUtilRate.toFixed(1)}%`, warn: metrics.creditUtilRate > 30 },
     { label: '黄金市值', value: fmtYuan(metrics.goldTotalValue) },
@@ -122,10 +125,10 @@ export default function Wealth() {
         </div>
       </header>
 
-      {!ready && (
+      {!hasFinanceData(fin) && (
         <section className={`card pink ${css.start}`}>
           <div className="card-title">从这里开始录入</div>
-          <p>按顺序填这几项，大约 5 分钟。填完收入和资产后，就能看到财商评分和建议。</p>
+          <p>按顺序填这几项，大约 5 分钟。填入收入、资产或贷款后，就能看到财商评分和建议。</p>
           <ol>
             <li><Link to="/wealth/edit?s=income">收入与现金</Link><span>月薪、可动用现金、每月预算</span></li>
             <li><Link to="/wealth/edit?s=assets">资产</Link><span>房、车、存款理财</span></li>
@@ -136,6 +139,9 @@ export default function Wealth() {
         </section>
       )}
 
+      {overdue.length > 0 && <Link className="card pink" to="/wealth/edit?s=creditAccounts">
+        信用账户有 {overdue.length} 期已过还款日，待还 {fmtYuan2(overdue.reduce((s, b) => s + b.outstanding, 0))} · 查看账单 ›
+      </Link>}
       <Link to={next ? `/calendar?d=${next.date}` : '/calendar'} className={css.alert}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14z" /><path d="M10 20.5h4" />
@@ -144,7 +150,7 @@ export default function Wealth() {
         <span className={css.alertText}>
           {next
             ? `${next.month}月${next.day}日 ${next.title} · ${fmtYuan2(next.amount)} · ${dayText(next.daysLeft)}`
-            : '可以安心，近期的账单都处理好了'}
+            : overdue.length ? '仍有逾期账单，请核对' : '近期没有待还提醒'}
         </span>
         <span className={css.alertLink}>在日历中查看 ›</span>
       </Link>
@@ -166,7 +172,7 @@ export default function Wealth() {
             <span className="card-title">财商健康评分</span>
             {ready && <span className={`pill tone-${tone}`}>{light.label} · {metrics.iqGradeLabel}</span>}
           </div>
-          {!ready ? <p className={css.empty}>录入收入和资产后，这里会显示 0–100 分的财商评分。</p> : <div className={css.scoreRow}>
+          {!ready ? <p className={css.empty}>录入收入、资产或贷款后，这里会显示 0–100 分的财商评分。</p> : <div className={css.scoreRow}>
             <Ring pct={metrics.iqScore} size={104} width={10} track="var(--yellow)" color={light.color}
               label={String(metrics.iqScore)} labelColor={light.textColor} fontSize={28}
               ariaLabel={`财商评分 ${metrics.iqScore} 分，${light.label}`} />
@@ -188,7 +194,7 @@ export default function Wealth() {
           <div className={`card-head ${css.wrapHead}`}>
             <span className="card-title">未来 13 个月还款趋势</span>
             <span className={css.hint}>
-              {firstUp ? `${firstUp.fullLabel}起月供上升，建议提前预留差额` : '贷款月供与信用卡待还合计（不含保单）'}
+              {firstUp ? `${firstUp.fullLabel}起月供上升，建议提前预留差额` : '贷款月供与已记账的信用账户账单'}
             </span>
           </div>
           {activeBar && (
@@ -284,6 +290,7 @@ export default function Wealth() {
         <section className={`card ${css.wide} ${css.aRepay} ${css.repayCard}`}>
           <div className={`card-head ${css.listHead}`}>
             <span className="card-title">{curMonth}月还款清单</span>
+            <Link to="/wealth/edit?s=creditAccounts" className="card-link">信用账单与部分还款 ›</Link>
             <Link to="/calendar" className="card-link">还款日历 ›</Link>
           </div>
           {events.map((e) => (
@@ -295,7 +302,7 @@ export default function Wealth() {
                 </div>
                 <div className={css.eventNote}>{e.note}{e.gjjOffset ? ' · 公积金对冲' : ''}{!e.paid && e.daysLeft >= 0 ? ` · ${dayText(e.daysLeft)}` : ''}</div>
               </div>
-              <b className={`num ${css.eventAmt}`}>{fmtYuan2(e.amount)}</b>
+              <b className={`num ${css.eventAmt}`}>{fmtYuan2(e.paid ? e.amount : e.outstanding ?? e.amount)}</b>
               <button type="button" className={`${css.paidBtn} ${e.paid ? css.paidOn : ''}`} aria-pressed={e.paid}
                 aria-label={`${e.title} ${e.paid ? '已还，点击撤销' : '标记已还'}`} onClick={() => togglePaid(e.key)}>
                 {e.paid ? <><Icon name="check" size={14} stroke={2.4} />已还</> : '标记已还'}
@@ -306,7 +313,7 @@ export default function Wealth() {
           <div className={css.totals}>
             <div><span>本月应还合计</span><b className="num">{fmtYuan2(month.grandTotal)}</b></div>
             <div><span>公积金对冲</span><b className={`num ${css.gjjNum}`}>- {fmtYuan2(month.gjjTotal)}</b></div>
-            <div><span>实际现金支出</span><b className={`num ${css.cashNum}`}>{fmtYuan2(month.cashOutOfPocket)}</b></div>
+            <div><span>应付现金总额</span><b className={`num ${css.cashNum}`}>{fmtYuan2(month.cashOutOfPocket)}</b></div>
             <div><span>已标记还款</span><b className="num">{fmtYuan2(paidTotal)}</b></div>
           </div>
         </section>

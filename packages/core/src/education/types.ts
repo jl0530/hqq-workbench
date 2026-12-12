@@ -19,6 +19,8 @@ export interface ChildProfile {
 
 /** 每日打卡项 */
 export interface KidTask {
+  /** 旧任务无起始日期，沿用原来的全时段统计。 */
+  startDate?: Ymd;
   id: string;
   name: string;
   group: TaskGroup;
@@ -112,6 +114,8 @@ export interface KidNote {
 export interface EduState {
   child: ChildProfile;
   tasks: KidTask[];
+  /** 删除当天停止计入，保留此前的打卡分母及任务名称。 */
+  archivedTasks?: (KidTask & { endDate: Ymd })[];
   taskLogs: TaskLog[];
   homework: Homework[];
   mistakes: Mistake[];

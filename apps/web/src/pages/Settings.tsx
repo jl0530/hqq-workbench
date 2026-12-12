@@ -9,7 +9,8 @@ import {
 import { setTheme, THEMES, useTheme } from '../lib/theme';
 import { PET_INFO, PET_NAME_MAX, resetPetNames, setPetName, usePetNames, type PetKey } from '../lib/petNames';
 import { PETS } from '../components/Pets';
-import { useStore } from '../store/useStore';
+import { clearCloudSettings } from '../lib/cloudSession';
+import { beforeRestore, hasRestoreSnapshot, useStore } from '../store/useStore';
 import css from './Settings.module.css';
 
 const fmtTime = (iso?: string | number) =>
@@ -33,6 +34,7 @@ export default function Settings() {
         </div>
         <div className={css.side}>
           <ThemeCard />
+          <CloudCard />
           <DemoDataCard />
         </div>
         <div className={css.side}>
@@ -142,6 +144,25 @@ function AutoBackupCard() {
 
 /* ---------- 手动备份与恢复 ---------- */
 
+function CloudCard() {
+  const [message, setMessage] = useState('');
+  const clear = () => {
+    try {
+      if (clearCloudSettings()) {
+        setMessage('当前标签页的云端配置已清除。');
+        return;
+      }
+    } catch { /* 存储不可访问 */ }
+    setMessage('无法确认清除结果，请检查浏览器存储权限。');
+  };
+  return <section className="card">
+    <div className="card-head"><span className="card-title">云端模型</span></div>
+    <p className={css.desc}>识图、树洞和语音的 API Key 仅用于当前标签页会话。其他已打开的标签页需单独清除。</p>
+    <button type="button" className="btn" onClick={clear}>清除本页云端配置和密钥</button>
+    {message && <p role="status">{message}</p>}
+  </section>;
+}
+
 function ManualBackupCard() {
   const wb = useStore((s) => s.wb);
   const fin = useStore((s) => s.fin);
@@ -150,6 +171,35 @@ function ManualBackupCard() {
   const [pending, setPending] = useState<BackupFile | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
+  const [busy, setBusy] = useState(false);
+  const [hasPrevious, setHasPrevious] = useState(false);
+  useEffect(() => { void hasRestoreSnapshot().then(setHasPrevious).catch(() => {}); }, []);
+  const exportPrevious = async () => {
+    setBusy(true);
+    try {
+      const previous = await beforeRestore();
+      if (!previous) throw new Error('找不到恢复前快照');
+      downloadBackup(previous.wb, previous.fin, previous.edu);
+    } catch (e) {
+      setMsg({ ok: false, text: e instanceof Error ? e.message : '读取快照失败' });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const restore = async (backup: BackupFile) => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      await importBackup(backup);
+      setHasPrevious(true);
+      setPending(null);
+      setMsg({ ok: true, text: '已恢复备份。可导出恢复前的数据，下一次恢复将替换该快照。' });
+    } catch (e) {
+      setMsg({ ok: false, text: e instanceof Error ? e.message : '恢复失败，未覆盖本机数据。' });
+    } finally {
+      setBusy(false);
+    }
+  };
   const onFile = async (file: File | undefined) => {
     if (!file) return;
     try {
@@ -164,20 +214,22 @@ function ManualBackupCard() {
   return (
     <section className="card">
       <div className="card-head"><span className="card-title">手动备份与恢复</span></div>
-      <p className={css.desc}>导出的文件保存到浏览器的下载文件夹。恢复会覆盖现在的全部数据。</p>
+      <p className={css.desc}>导出的文件保存到浏览器的下载文件夹。恢复会覆盖备份中包含的模块。</p>
       <div className={`${css.btnRow} ${css.btnRowStart}`}>
         <button type="button" className="btn" onClick={() => { downloadBackup(wb, fin, edu); setMsg({ ok: true, text: '备份文件已下载。' }); }}>导出备份</button>
         <label className="btn">
           从备份恢复…
-          <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
+          <input type="file" disabled={busy} accept="application/json,.json" className="sr-only" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
       </div>
+      {hasPrevious && <button type="button" className="card-link" disabled={busy}
+        onClick={() => void exportPrevious()}>导出上次恢复前的数据</button>}
       {pending && (
         <div className={css.confirm} role="alert">
-          <div>这个备份导出于 <b>{new Date(pending.exportedAt).toLocaleString('zh-CN')}</b>，包含 {pending.wb.diary.length} 篇日记、{pending.fin.expenses.length} 笔记账。恢复后会<b>覆盖</b>现在的全部数据。</div>
+          <div>这个备份导出于 <b>{new Date(pending.exportedAt).toLocaleString('zh-CN')}</b>，包含 {pending.wb.diary.length} 篇日记、{pending.fin.expenses.length} 笔记账。恢复前将保留一份本机快照，随后<b>覆盖</b>{pending.edu ? '全部三个模块。' : '工作台和财智。此旧备份不含子女教育记录，将保留本机教育数据。'}</div>
           <div className={css.btnRow}>
-            <button type="button" className="btn" onClick={() => setPending(null)}>取消</button>
-            <button type="button" className="btn primary" onClick={() => { importBackup({ wb: pending.wb, fin: pending.fin, edu: pending.edu }); setPending(null); setMsg({ ok: true, text: '已恢复备份。' }); }}>确认恢复</button>
+            <button type="button" className="btn" disabled={busy} onClick={() => setPending(null)}>取消</button>
+            <button type="button" className="btn primary" disabled={busy} onClick={() => void restore(pending)}>{busy ? '正在恢复…' : '确认恢复'}</button>
           </div>
         </div>
       )}

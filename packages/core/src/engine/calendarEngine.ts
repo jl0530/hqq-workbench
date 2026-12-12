@@ -1,11 +1,10 @@
 import type { AppState, CalendarEvent, NaturalMonthSummary } from '../types/finance.js';
 import { computeMetrics } from './financeEngine.js';
 
-export function monthDiff(ymA: string, ymB: string): number {
-  const [yA = 2026, mA = 1] = ymA.split('-').map(Number);
-  const [yB = 2026, mB = 1] = ymB.split('-').map(Number);
-  return (yA - yB) * 12 + (mA - mB);
-}
+import { creditLedger } from './credit.js';
+import { toYm } from '../workbench/dates.js';
+import { loanPeriod, monthDiff } from './loanSchedule.js';
+export { monthDiff };
 
 /**
  * 按自然月（YYYY-MM）合成全部到期还款与大额提醒，计算当月总额与纯现金支出
@@ -13,28 +12,30 @@ export function monthDiff(ymA: string, ymB: string): number {
 export function getNaturalMonthEvents(
   ym: string,
   state: AppState,
-  baseStartYm = '2026-12',
+  baseStartYm?: string,
   referenceDate = new Date()
 ): NaturalMonthSummary {
-  const [year = 2026, month = 12] = ym.split('-').map(Number);
+  const [year = referenceDate.getFullYear(), month = referenceDate.getMonth() + 1] = ym.split('-').map(Number);
   const metrics = computeMetrics(state, referenceDate);
   const events: CalendarEvent[] = [];
   const paidMap = state.paidCalendarItems || {};
   const todayMidnight = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate());
   const daysInMonth = new Date(year, month, 0).getDate();
 
-  function pushEvent(ev: Omit<CalendarEvent, 'key' | 'paid' | 'daysLeft'>) {
+  function pushEvent(ev: Omit<CalendarEvent, 'key' | 'paid' | 'daysLeft'>, paid = !!paidMap[ym + '__' + ev.id]) {
     const key = `${ym}__${ev.id}`;
     const effDay = Math.min(Math.max(1, ev.day), daysInMonth);
     const dueDate = new Date(year, month - 1, effDay);
     const daysLeft = Math.round((dueDate.getTime() - todayMidnight.getTime()) / (1000 * 60 * 60 * 24));
-    events.push({ ...ev, day: effDay, key, paid: !!paidMap[key], daysLeft });
+    events.push({ ...ev, day: effDay, key, paid, daysLeft });
   }
 
-  const idxFromBase = monthDiff(ym, baseStartYm);
+  const currentYm = toYm(referenceDate);
 
   // 1. All Loans (Core Mortgage + Consumer Loans + Combo Loans)
-  for (const loan of state.loans) {
+  for (const loan of metrics.coreLoans) {
+    const idxFromBase = loanPeriod(loan, ym, baseStartYm ?? currentYm);
+    if (idxFromBase < 0) continue;
     if (loan.isCoreMortgage) {
       pushEvent({
         id: `ev-${loan.id}`,
@@ -50,7 +51,7 @@ export function getNaturalMonthEvents(
 
     // Combo Loan (e.g., first 12 periods interest-only, remaining periods equal principal)
     if (loan.comboConfig) {
-      const pNum = monthDiff(ym, loan.comboConfig.startYm) + 1;
+      const pNum = idxFromBase + 1;
       if (pNum >= 1 && pNum <= loan.comboConfig.totalPeriods) {
         const r = loan.annualRate / 100 / 12;
         const P0 = loan.comboConfig.originalPrincipal;
@@ -99,23 +100,17 @@ export function getNaturalMonthEvents(
     }
   }
 
-  // 2. Credit Cards & BNPL (Current cycle)
-  if (idxFromBase === 0) {
-    for (const c of state.creditAccounts) {
-      if ((Number(c.usedAmount) || 0) > 0) {
-        pushEvent({
-          id: `ev-cc-${c.id}`,
-          day: c.dueDay || 10,
-          title: c.name,
-          category: '信用卡',
-          amount: Number(c.usedAmount),
-          gjjOffset: false,
-          note: c.fixedLimit
-            ? `本期账单（占固额 ${((c.usedAmount / c.fixedLimit) * 100).toFixed(1)}%）`
-            : '本期账单全额还款',
-        });
-      }
-    }
+  // 2. 按到期月展示，保留历史账单及其还款状态。
+  for (const card of state.creditAccounts) {
+    const bill = creditLedger(state, card, currentYm).bills.find(b => b.ym === ym);
+    if (!bill?.amount) continue;
+    const paid = card.openingYm ? bill.outstanding === 0 : !!paidMap[ym + '__ev-cc-' + card.id];
+    pushEvent({
+      id: 'ev-cc-' + card.id, day: Number(bill.due.slice(-2)), title: card.name, category: '信用卡',
+      amount: bill.amount, paidAmount: paid ? bill.amount : Number((bill.amount - bill.outstanding).toFixed(2)),
+      outstanding: paid ? 0 : bill.outstanding, gjjOffset: false,
+      note: paid ? '本期已结清' : '本期待还 ¥' + bill.outstanding.toFixed(2),
+    }, paid);
   }
 
   // 3. Annual Insurance Policies due in this month
@@ -175,12 +170,13 @@ export function buildIcsContent(summaries: NaturalMonthSummary[]): string {
   for (const summary of summaries) {
     const daysInMonth = new Date(summary.year, summary.month, 0).getDate();
     for (const ev of summary.events) {
+      if (ev.category === '信用卡' && ev.paid) continue;
       const mo = String(summary.month).padStart(2, '0');
       const d = String(Math.min(ev.day, daysInMonth)).padStart(2, '0');
       lines.push('BEGIN:VEVENT');
       lines.push(`UID:${ev.key}@hqq-workbench.local`);
       lines.push(`DTSTART;VALUE=DATE:${summary.year}${mo}${d}`);
-      lines.push(`SUMMARY:【还款提醒】${ev.title} ¥${ev.amount.toFixed(2)}`);
+      lines.push(`SUMMARY:【还款提醒】${ev.title} ¥${(ev.outstanding ?? ev.amount).toFixed(2)}`);
       lines.push(`DESCRIPTION:${ev.note}`);
       lines.push('BEGIN:VALARM');
       lines.push('TRIGGER:-P1D');

@@ -13,7 +13,7 @@ export function PwaToast() {
   if (!offlineReady && !needRefresh) return null;
   const close = () => { setOfflineReady(false); setNeedRefresh(false); };
   const refresh = async () => {
-    await flushPendingSaves();
+    if (!await flushPendingSaves()) return;
     await updateServiceWorker(true);
   };
 

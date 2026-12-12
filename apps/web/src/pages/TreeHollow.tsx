@@ -293,7 +293,7 @@ function Bubble({ role, text, error, waiting, streaming, onRetry }: {
   );
 }
 
-/* ---------- 聊天模型设置（存在本机 localStorage 的 hqq-ai-chat） ---------- */
+/* ---------- 聊天模型设置（仅当前标签页会话） ---------- */
 function ChatSettings({ onSaved, onCancel }: { onSaved: () => void; onCancel: () => void }) {
   const own = loadOwnChatConfig();
   const first = CHAT_PRESETS[0]!;
@@ -311,7 +311,7 @@ function ChatSettings({ onSaved, onCancel }: { onSaved: () => void; onCancel: ()
     }}>
       <p className={css.settingsTip}>
         {own ? '树洞正在用单独设置的聊天模型。' : '没单独设置时，树洞沿用「识图模型设置」。'}
-        API Key 只存在这台设备的浏览器里，不进备份。
+        API Key 仅用于当前标签页会话，不进备份。
       </p>
       <label>
         <span>服务商</span>

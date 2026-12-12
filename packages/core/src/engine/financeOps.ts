@@ -1,3 +1,6 @@
+import { cents, creditDueDate, reconcileCredit } from './credit.js';
+import { expenseIndex, positionOf, updateIndex } from './expenseIndex.js';
+export { monthSpending } from './expenseIndex.js';
 import type { AppState, ExpenseRecord } from '../types/finance.js';
 
 /**
@@ -23,7 +26,8 @@ export function upsertItem<K extends FinListKey>(state: AppState, key: K, item: 
   const list = state[key] as ItemOf<K>[];
   const exists = list.some((x) => x.id === item.id);
   const next = exists ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
-  return { ...state, [key]: next };
+  const result = { ...state, [key]: next };
+  return key === 'creditAccounts' ? reconcileCredit(result) : result;
 }
 
 export function removeItem<K extends FinListKey>(state: AppState, key: K, id: string): AppState {
@@ -32,7 +36,7 @@ export function removeItem<K extends FinListKey>(state: AppState, key: K, id: st
   if (key === 'creditAccounts') {
     next = {
       ...next,
-      expenses: next.expenses.map((e) => (e.paymentId === id ? { ...e, paymentId: 'cash', paymentName: '现金/借记卡' } : e)),
+      expenses: next.expenses.map((e) => (e.paymentId === id ? { ...e, creditDueDate: undefined, paymentId: 'cash', paymentName: '现金/借记卡' } : e)),
     };
   }
   return next;
@@ -40,36 +44,75 @@ export function removeItem<K extends FinListKey>(state: AppState, key: K, id: st
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-function adjustCredit(state: AppState, accountId: string, delta: number): AppState {
-  if (accountId === 'cash' || delta === 0) return state;
-  return {
-    ...state,
-    creditAccounts: state.creditAccounts.map((c) =>
-      c.id === accountId ? { ...c, usedAmount: Math.max(0, round2((Number(c.usedAmount) || 0) + delta)) } : c
-    ),
-  };
+/** 一次建索引批量合并，避免每条记录复制整个流水数组。 */
+export function saveExpenses(state: AppState, records: ExpenseRecord[]): AppState {
+  if (!records.length) return state;
+  const fin = reconcileCredit(state);
+  const cards = new Map(fin.creditAccounts.map(c => [c.id, c]));
+  function prepare(rec: ExpenseRecord, old?: ExpenseRecord) {
+    const card = cards.get(rec.paymentId);
+    const sameCard = old?.paymentId === rec.paymentId;
+    if (old && !old.creditDueDate) {
+      const legacy = cards.get(old.paymentId);
+      if (legacy) {
+        const delta = (sameCard ? cents(rec.amount) : 0) - cents(old.amount);
+        cards.set(legacy.id, { ...legacy, openingAmount: Math.max(0, cents(legacy.openingAmount!) + delta) / 100 });
+        if (sameCard) return { ...rec, creditDueDate: undefined };
+      }
+    }
+    if (!card) return rec.creditDueDate ? { ...rec, creditDueDate: undefined } : rec;
+    const due = sameCard && old?.date === rec.date && old.creditDueDate
+      ? old.creditDueDate : creditDueDate(rec.date, card);
+    return { ...rec, creditDueDate: due };
+  }
+  if (records.length === 1) {
+    const record = records[0]!;
+    const pos = positionOf(fin.expenses, record.id);
+    const old = fin.expenses[pos];
+    const rec = prepare(record, old);
+    const expenses = old ? fin.expenses.slice() : [rec].concat(fin.expenses);
+    if (old) expenses[pos] = rec;
+    updateIndex(fin.expenses, expenses, old, rec);
+    return reconcileCredit({ ...fin, creditAccounts: [...cards.values()], expenses });
+  }
+  const updates = new Map<string, ExpenseRecord>();
+  for (const r of records) updates.set(r.id, r);
+  const existing = fin.expenses.map(old => {
+    const rec = updates.get(old.id);
+    if (!rec) return old;
+    updates.delete(old.id);
+    return prepare(rec, old);
+  });
+  const added = Array.from(updates.values(), rec => prepare(rec)).reverse();
+  return reconcileCredit({ ...fin, creditAccounts: [...cards.values()], expenses: added.concat(existing) });
 }
 
-/** 新增或修改一笔花销，并同步信用账户待还金额 */
 export function saveExpense(state: AppState, rec: ExpenseRecord): AppState {
-  const old = state.expenses.find((e) => e.id === rec.id);
-  let next = state;
-  if (old) next = adjustCredit(next, old.paymentId, -old.amount);
-  next = adjustCredit(next, rec.paymentId, rec.amount);
-  const expenses = old ? next.expenses.map((e) => (e.id === rec.id ? rec : e)) : [rec, ...next.expenses];
-  return { ...next, expenses };
+  return saveExpenses(state, [rec]);
 }
 
-/** 删除一笔花销，并回退信用账户待还金额 */
 export function deleteExpense(state: AppState, id: string): AppState {
-  const old = state.expenses.find((e) => e.id === id);
+  const pos = positionOf(state.expenses, id);
+  const old = state.expenses[pos];
   if (!old) return state;
-  const next = adjustCredit(state, old.paymentId, -old.amount);
-  return { ...next, expenses: next.expenses.filter((e) => e.id !== id) };
+  const fin = reconcileCredit(state);
+  const creditAccounts = old.creditDueDate ? fin.creditAccounts : fin.creditAccounts.map(c => c.id !== old.paymentId ? c :
+    { ...c, openingAmount: Math.max(0, cents(c.openingAmount!) - cents(old.amount)) / 100 });
+  const expenses = fin.expenses.slice();
+  expenses.splice(pos, 1);
+  updateIndex(fin.expenses, expenses, old);
+  return reconcileCredit({ ...fin, creditAccounts, expenses });
+}
+
+export function expenseCount(state: AppState, ym: string) {
+  return expenseIndex(state.expenses).spending.get(ym)?.count ?? 0;
 }
 
 export function expensesInMonth(state: AppState, ym: string) {
-  return state.expenses.filter((e) => e.date.startsWith(ym)).sort((a, b) => b.date.localeCompare(a.date));
+  const month = expenseIndex(state.expenses).spending.get(ym);
+  if (!month) return [];
+  month.sorted ??= state.expenses.filter(e => e.date.startsWith(ym)).sort((a, b) => b.date.localeCompare(a.date));
+  return month.sorted.slice();
 }
 
 export function expenseSummary(state: AppState, ym: string) {

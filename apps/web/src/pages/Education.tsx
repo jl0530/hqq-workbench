@@ -134,7 +134,7 @@ function TaskCard({ t }: { t: string }) {
     return { taskLogs: has ? e.taskLogs.filter((l) => l !== has) : [...e.taskLogs, { id: uid('kl'), date: t, taskId: task.id, stars: task.stars }] };
   });
   const save = (task: KidTask) => updateEdu((e) => ({
-    tasks: e.tasks.some((x) => x.id === task.id) ? e.tasks.map((x) => (x.id === task.id ? task : x)) : [...e.tasks, task],
+    tasks: e.tasks.some((x) => x.id === task.id) ? e.tasks.map((x) => (x.id === task.id ? task : x)) : [...e.tasks, { ...task, startDate: t }],
   }));
 
   return (
@@ -167,7 +167,10 @@ function TaskCard({ t }: { t: string }) {
                 {manage ? (
                   <>
                     <button type="button" className={css.small} onClick={() => setEditing(task.id)} aria-label={`编辑 ${task.name}`}>编辑</button>
-                    <ConfirmButton ariaLabel={`删除 ${task.name}`} onConfirm={() => updateEdu((e) => ({ tasks: e.tasks.filter((x) => x.id !== task.id) }))} />
+                    <ConfirmButton ariaLabel={`删除 ${task.name}`} onConfirm={() => updateEdu((e) => ({
+                      tasks: e.tasks.filter(x => x.id !== task.id),
+                      archivedTasks: [...(e.archivedTasks ?? []), { ...task, endDate: t }],
+                    }))} />
                   </>
                 ) : (
                   <button type="button" className={doneLog(task.id) ? css.checked : css.go} aria-pressed={Boolean(doneLog(task.id))}

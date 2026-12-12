@@ -65,6 +65,7 @@ export interface LoanItem {
   type: LoanType;
   remainingPrincipal: number;
   annualRate: number;           // 年化利率 (%)
+  startYm?: string; // 剩余期数对应的首个还款月 YYYY-MM
   remainingPeriods: number;     // 剩余期数 (月)
   monthlyPayment: number;       // 当前阶段月供
   dueDay?: number;              // 每月还款日 (1-28)
@@ -148,7 +149,10 @@ export interface CreditAccount {
   platform: string;
   fixedLimit?: number;          // 银行固定授信额度
   creditLimit: number;          // 当前总额度（含临时额度）
-  usedAmount: number;           // 本期已用/待还账单
+  usedAmount: number;           // 各期未还合计，供旧数据及资产负债表使用
+  openingAmount?: number;
+  openingYm?: string;
+  payments?: Record<string, number>; // 到期月 → 已还金额（元）
   billDay: number;
   dueDay: number;
   installmentAmount?: number;
@@ -164,6 +168,7 @@ export interface ExpenseRecord {
   nature: ExpenseNature;
   paymentId: string;            // 'cash' 或 creditAccount.id
   paymentName: string;
+  creditDueDate?: string; // 入账时锁定还款日，旧版流水已包含在期初余额中
   note?: string;
 }
 
@@ -226,6 +231,8 @@ export interface CalendarEvent {
   gjjOffset: boolean;
   note: string;
   paid: boolean;
+  paidAmount?: number;
+  outstanding?: number;
   daysLeft: number;
 }
 

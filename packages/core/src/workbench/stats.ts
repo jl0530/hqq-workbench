@@ -1,3 +1,4 @@
+import { onDate } from './dateIndex.js';
 import { addDays, diffDays, monthGrid, weekOf, ymOf, type Ym, type Ymd } from './dates.js';
 import { MOOD_ORDER, type Goal, type GoalCategory, type Mood, type WorkbenchState } from './types.js';
 
@@ -21,27 +22,32 @@ export function topMood(s: WorkbenchState, ym: Ym): Mood | null {
 }
 
 export function hasDiary(s: WorkbenchState, date: Ymd) {
-  return s.diary.some((e) => e.date === date);
+  return onDate(s.diary, date).length > 0;
 }
 
 /* ---------- 学习打卡 ---------- */
 
 export function studyMinutesOn(s: WorkbenchState, date: Ymd) {
-  return s.checkins.filter((c) => c.date === date).reduce((sum, c) => sum + c.minutes, 0);
+  return onDate(s.checkins, date).reduce((sum, c) => sum + c.minutes, 0);
 }
 
 export function studiedOn(s: WorkbenchState, date: Ymd) {
-  return s.checkins.some((c) => c.date === date);
+  return onDate(s.checkins, date).length > 0;
 }
+
+const streaks = new WeakMap<WorkbenchState['checkins'], { date: Ymd; length: number; value: number }>();
 
 /** 连续打卡天数：今天还没打卡时，从昨天往前数，不算断签 */
 export function studyStreak(s: WorkbenchState, today: Ymd) {
+  const cached = streaks.get(s.checkins);
+  if (cached && cached.date === today && cached.length === s.checkins.length) return cached.value;
   let day = studiedOn(s, today) ? today : addDays(today, -1);
   let n = 0;
   while (studiedOn(s, day)) {
     n++;
     day = addDays(day, -1);
   }
+  streaks.set(s.checkins, { date: today, length: s.checkins.length, value: n });
   return n;
 }
 
@@ -78,7 +84,7 @@ export function weekStudy(s: WorkbenchState, today: Ymd) {
 }
 
 export function todayItems(s: WorkbenchState, today: Ymd) {
-  return s.studyItems.map((it) => ({ ...it, done: s.checkins.some((c) => c.date === today && c.itemId === it.id) }));
+  return s.studyItems.map((it) => ({ ...it, done: onDate(s.checkins, today).some(c => c.itemId === it.id) }));
 }
 
 /* ---------- 计划 ---------- */
@@ -110,7 +116,7 @@ export function goalsByCategory(s: WorkbenchState, ym: Ym) {
 }
 
 export function todosOn(s: WorkbenchState, date: Ymd) {
-  return s.todos.filter((t) => t.date === date);
+  return onDate(s.todos, date).slice();
 }
 
 export function habitWeek(s: WorkbenchState, today: Ymd) {
@@ -142,15 +148,15 @@ export interface WealthDue {
 /** 某天的日程条目；传入 kids（子女教育的当天条目函数）时一起列出 */
 export function dayItems(s: WorkbenchState, date: Ymd, wealth: WealthDue[] = [], kids?: (date: Ymd) => DayItem[]): DayItem[] {
   const out: DayItem[] = [];
-  for (const e of s.events) if (e.date === date) out.push({ kind: 'plan', title: e.title, note: e.note });
-  for (const t of s.todos) if (t.date === date && t.tag === '计划') out.push({ kind: 'plan', title: t.text, note: t.done ? '已完成' : '待办' });
+  for (const e of onDate(s.events, date)) out.push({ kind: 'plan', title: e.title, note: e.note });
+  for (const t of onDate(s.todos, date)) if (t.tag === '计划') out.push({ kind: 'plan', title: t.text, note: t.done ? '已完成' : '待办' });
   const mins = studyMinutesOn(s, date);
   if (mins > 0) {
-    const names = s.checkins.filter((c) => c.date === date).map((c) => s.studyItems.find((i) => i.id === c.itemId)?.title ?? '学习');
+    const names = onDate(s.checkins, date).map((c) => s.studyItems.find((i) => i.id === c.itemId)?.title ?? '学习');
     out.push({ kind: 'study', title: names.join('、'), note: `学习 ${mins} 分钟` });
   }
   if (kids) out.push(...kids(date));
-  const d = s.diary.find((e) => e.date === date);
+  const d = onDate(s.diary, date)[0];
   if (d) out.push({ kind: 'diary', title: d.title, note: '日记' });
   for (const w of wealth) if (w.date === date) out.push({ kind: 'wealth', title: w.title, note: w.note, amount: w.amount });
   return out;

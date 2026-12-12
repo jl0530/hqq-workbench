@@ -1,8 +1,8 @@
 /**
  * 账单截图识别：调用用户自己配置的多模态大模型 API。
- * 注意：这是本应用里唯一会把内容发出本机的功能——只发送用户选中的那张图片，发到用户自己填写的接口地址。
- * 接口配置（含 API Key）只存在本机浏览器的 localStorage，不进备份文件。
+ * 只发送选中的图片。接口配置仅用于当前标签页会话。
  */
+import { readCloud, saveCloud } from './cloudSession';
 import { EXPENSE_CATEGORIES } from '@hqq/core';
 import type { RawRecord } from './billImport';
 import { parseAmount, parseDate } from './billImport';
@@ -40,7 +40,7 @@ const KEY = 'hqq-ai-vision';
 
 export function loadAiConfig(): AiConfig | null {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = readCloud(KEY);
     if (!raw) return null;
     const c = JSON.parse(raw) as Partial<AiConfig>;
     if (!c.baseUrl || !c.model || !c.apiKey) return null;
@@ -51,8 +51,7 @@ export function loadAiConfig(): AiConfig | null {
 }
 
 export function saveAiConfig(c: AiConfig | null) {
-  if (c) localStorage.setItem(KEY, JSON.stringify(c));
-  else localStorage.removeItem(KEY);
+  saveCloud(KEY, c);
 }
 
 export function hostOf(url: string) {

@@ -85,3 +85,19 @@ describe('子女教育', () => {
     expect(eduMonthSummary(createEmptyEducation(), '2026-12', T).empty).toBe(true);
   });
 });
+
+it('新增和删除打卡项不改变此前完成率，月报按有效日数统计', () => {
+  const s = createEmptyEducation();
+  const a = s.tasks[0]!;
+  const b = { ...s.tasks[1]!, startDate: '2027-01-02' };
+  s.tasks = [b];
+  s.archivedTasks = [{ ...a, endDate: '2027-01-02' }];
+  s.taskLogs = [a, b].map((t, i) => ({ id: t.id, taskId: t.id, date: '2027-01-0' + (i + 1), stars: t.stars }));
+  expect(dayProgress(s, '2027-01-01')).toEqual({ done: 1, total: 1, pct: 100 });
+  expect(eduStreak(s, '2027-01-02')).toBe(2);
+  const { checkin } = eduMonthSummary(s, '2027-01', '2027-01-02');
+  expect(checkin.avgPct).toBe(100);
+  expect(checkin.perTask.map(x => x.pct)).toEqual([100, 100]);
+  s.tasks = [];
+  expect(eduMonthSummary(s, '2027-01', '2027-01-03').checkin).toMatchObject({ goodDays: 1, eligibleDays: 1 });
+});

@@ -12,6 +12,8 @@ class WealthDb extends Dexie {
   constructor() {
     super('hqq-workbench');
     this.version(1).stores({ kv: 'key' });
+    // 旧客户端不能将新版大账本的分块头当成完整财务状态写回。
+    this.version(2).stores({ kv: 'key' });
   }
 }
 
@@ -24,8 +26,4 @@ export async function loadKey<T>(key: string): Promise<T | undefined> {
 
 export async function saveKey(key: string, value: unknown) {
   await db.kv.put({ key, value, updatedAt: Date.now() });
-}
-
-export async function clearAll() {
-  await db.kv.clear();
 }

@@ -15,10 +15,14 @@
     "dev": "npm run dev -w @hqq/web",
     "build": "npm run build -w @hqq/web",
     "preview": "npm run preview -w @hqq/web",
-    "test": "npm test -w @hqq/core",
+    "test:decade": "npm run build && vitest run scripts/decade.test.ts --disableConsoleIntercept",
+    "test:browser": "npm run build && node apps/web/tools/regression.mjs",
+    "test": "vitest run packages/core/test apps/web/test",
     "typecheck": "npm run typecheck -w @hqq/core && npm run typecheck -w @hqq/web"
   },
   "devDependencies": {
+    "fake-indexeddb": "^6.2.9",
+    "playwright-core": "^1.66.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

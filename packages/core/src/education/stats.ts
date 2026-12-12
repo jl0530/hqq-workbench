@@ -1,14 +1,20 @@
+import { onDate } from '../workbench/dateIndex.js';
 import { addDays, weekOf, type Ymd } from '../workbench/dates.js';
 import type { DayItem } from '../workbench/stats.js';
 import type { EduState, Subject } from './types.js';
 
-export const tasksDoneOn = (s: EduState, date: Ymd) => new Set(s.taskLogs.filter((l) => l.date === date).map((l) => l.taskId));
+export const tasksDoneOn = (s: EduState, date: Ymd) => new Set(onDate(s.taskLogs, date).map((l) => l.taskId));
 
-/** 某天完成情况（只算现有的打卡项） */
+type TimedTask = EduState['tasks'][number] & { endDate?: Ymd };
+const activeOn = (t: TimedTask, date: Ymd) =>
+  (!t.startDate || t.startDate <= date) && (!t.endDate || date < t.endDate);
+const taskHistory = (s: EduState): TimedTask[] => [...s.tasks, ...(s.archivedTasks ?? [])];
+
 export function dayProgress(s: EduState, date: Ymd) {
   const done = tasksDoneOn(s, date);
-  const n = s.tasks.filter((t) => done.has(t.id)).length;
-  return { done: n, total: s.tasks.length, pct: s.tasks.length ? Math.round((n / s.tasks.length) * 100) : 0 };
+  const tasks = taskHistory(s).filter(t => activeOn(t, date));
+  const n = tasks.filter(t => done.has(t.id)).length;
+  return { done: n, total: tasks.length, pct: tasks.length ? Math.round(n / tasks.length * 100) : 0 };
 }
 
 export function starsEarned(s: EduState) {
@@ -20,19 +26,29 @@ export function starBalance(s: EduState) {
 }
 
 export function starsOn(s: EduState, date: Ymd) {
-  return s.taskLogs.filter((l) => l.date === date).reduce((a, l) => a + l.stars, 0);
+  return onDate(s.taskLogs, date).reduce((a, l) => a + l.stars, 0);
 }
+
+const streakCache = new WeakMap<EduState, {
+  today: string; threshold: number; tasks: EduState['tasks']; logs: EduState['taskLogs'];
+  archived: EduState['archivedTasks']; logCount: number; taskCount: number; result: number;
+}>();
 
 /**
  * 连续「达标」天数：完成至少 80% 的打卡项算达标。
  * 今天还没达标时从昨天往前数（今天还没过完）。
  */
 export function eduStreak(s: EduState, today: Ymd, threshold = 80) {
-  if (!s.tasks.length) return 0;
+  const cached = streakCache.get(s);
+  if (cached && cached.today === today && cached.threshold === threshold && cached.tasks === s.tasks &&
+      cached.logs === s.taskLogs && cached.logCount === s.taskLogs.length && cached.taskCount === s.tasks.length &&
+      cached.archived === s.archivedTasks) return cached.result;
   const ok = (d: Ymd) => dayProgress(s, d).pct >= threshold;
   let d = ok(today) ? today : addDays(today, -1);
   let n = 0;
   while (ok(d) && n < 3660) { n++; d = addDays(d, -1); }
+  streakCache.set(s, { today, threshold, tasks: s.tasks, logs: s.taskLogs, archived: s.archivedTasks,
+    logCount: s.taskLogs.length, taskCount: s.tasks.length, result: n });
   return n;
 }
 
@@ -48,7 +64,7 @@ export function eduWeek(s: EduState, today: Ymd) {
 }
 
 export function readingOn(s: EduState, date: Ymd) {
-  return s.readingLogs.filter((l) => l.date === date).reduce((a, l) => a + l.minutes, 0);
+  return onDate(s.readingLogs, date).reduce((a, l) => a + l.minutes, 0);
 }
 
 /** 最近 n 天（含今天）每天的阅读分钟 */
@@ -77,7 +93,7 @@ export function scoreSummary(s: EduState, subject: Subject, last = 5) {
 }
 
 export function homeworkOn(s: EduState, date: Ymd) {
-  return s.homework.filter((h) => h.date === date);
+  return onDate(s.homework, date).slice();
 }
 
 /** 日历用：某天的孩子作业和打卡情况 */
@@ -109,21 +125,23 @@ export function eduMonthSummary(s: EduState, ym: string, today: Ymd) {
   }
   const inMonth = (date: Ymd) => date.startsWith(ym) && date <= today;
 
-  const progress = days.map((d) => dayProgress(s, d));
+  const progress = days.map((d) => dayProgress(s, d)).filter(p => p.total > 0);
   const activeDays = progress.filter((p) => p.done > 0).length;
-  const goodDays = s.tasks.length ? progress.filter((p) => p.pct >= 80).length : 0;
-  const avgPct = days.length && s.tasks.length ? Math.round(progress.reduce((a, p) => a + p.pct, 0) / days.length) : 0;
+  const goodDays = progress.filter((p) => p.pct >= 80).length;
+  const avgPct = progress.length ? Math.round(progress.reduce((a, p) => a + p.pct, 0) / progress.length) : 0;
 
-  const logs = s.taskLogs.filter((l) => inMonth(l.date));
+  const logs = days.flatMap(d => onDate(s.taskLogs, d));
   const starsIn = logs.reduce((a, l) => a + l.stars, 0);
   const starsOut = s.redemptions.filter((r) => inMonth(r.date)).reduce((a, r) => a + r.cost, 0);
-  const perTask = s.tasks.map((t) => {
-    const n = new Set(logs.filter((l) => l.taskId === t.id).map((l) => l.date)).size;
-    return { id: t.id, name: t.name, days: n, pct: days.length ? Math.round((n / days.length) * 100) : 0 };
+  const perTask = taskHistory(s).flatMap(t => {
+    const eligible = days.filter(d => activeOn(t, d)).length;
+    if (!eligible) return [];
+    const n = new Set(logs.filter(l => l.taskId === t.id && activeOn(t, l.date)).map(l => l.date)).size;
+    return [{ id: t.id, name: t.name, days: n, pct: Math.round(n / eligible * 100) }];
   }).sort((a, b) => b.pct - a.pct);
 
-  const hw = s.homework.filter((h) => inMonth(h.date));
-  const reading = s.readingLogs.filter((l) => inMonth(l.date));
+  const hw = days.flatMap(d => onDate(s.homework, d));
+  const reading = days.flatMap(d => onDate(s.readingLogs, d));
   const readingDaysN = new Set(reading.map((l) => l.date)).size;
   const scores = s.scores.filter((x) => inMonth(x.date)).sort((a, b) => a.date.localeCompare(b.date));
   const mistakes = s.mistakes.filter((x) => inMonth(x.date));
@@ -133,7 +151,7 @@ export function eduMonthSummary(s: EduState, ym: string, today: Ymd) {
 
   return {
     days: days.length,
-    checkin: { activeDays, goodDays, avgPct, starsIn, starsOut, perTask },
+    checkin: { eligibleDays: progress.length, activeDays, goodDays, avgPct, starsIn, starsOut, perTask },
     homework: { total: hw.length, done: hw.filter((h) => h.done).length, checked: hw.filter((h) => h.checked).length },
     reading: { minutes: reading.reduce((a, l) => a + l.minutes, 0), days: readingDaysN },
     scores,

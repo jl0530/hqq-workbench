@@ -302,14 +302,14 @@ function StorageNotice() {
     <div className={`${css.notice} ${css.noticeDanger}`} data-slot="notice" role="alert">
       <span>
         {hydrateError
-          ? `读取本机数据遇到问题（${hydrateError}），为保护你的备份文件，本次已暂停自动备份，请尝试刷新页面或从备份文件恢复。`
+          ? `读取本机数据遇到问题（${hydrateError}），为保护你的备份文件，本次已暂停自动备份，请刷新页面，读取正常后再操作。`
           : `最新修改写入本机数据库失败（${saveError}），请检查磁盘空间后点击重试。`}
       </span>
       {saveError && (
         <button type="button" className="btn primary" onClick={() => void flushPendingSaves()}>立即重试保存</button>
       )}
       {hydrateError && (
-        <Link to="/settings" className="btn primary">去恢复备份</Link>
+        <button type="button" className="btn primary" onClick={() => window.location.reload()}>重新读取</button>
       )}
     </div>
   );

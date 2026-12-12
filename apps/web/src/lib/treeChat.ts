@@ -4,6 +4,7 @@
  * - 对话记录：只存本机浏览器的 localStorage（hqq-tree-chat），不进备份文件。
  * - 聊天内容会发给所选的服务商；日记内容只有用户打开「参考最近的日记」后才会附带。
  */
+import { readCloud, saveCloud } from './cloudSession';
 import { MOOD_LABEL, type DiaryEntry } from '@hqq/core';
 import { AI_PRESETS, hostOf, loadAiConfig, type AiConfig } from './aiVision';
 
@@ -26,7 +27,7 @@ export interface ResolvedChat { cfg: AiConfig; source: ChatSource }
 
 function readJson<T>(key: string): T | null {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = key === CHAT_KEY ? readCloud(CHAT_KEY) : localStorage.getItem(key);
     return raw ? (JSON.parse(raw) as T) : null;
   } catch {
     return null;
@@ -41,10 +42,7 @@ export function loadOwnChatConfig(): AiConfig | null {
 }
 
 export function saveOwnChatConfig(c: AiConfig | null) {
-  try {
-    if (c) localStorage.setItem(CHAT_KEY, JSON.stringify(c));
-    else localStorage.removeItem(CHAT_KEY);
-  } catch { /* 无痕模式下存不了 */ }
+  saveCloud(CHAT_KEY, c);
 }
 
 /** 实际使用的配置：树洞单独设置的优先，其次沿用识图模型 */

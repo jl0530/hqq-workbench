@@ -46,7 +46,7 @@ export function KidsReviewCard({ ym }: { ym: Ym }) {
       </div>
 
       <div className={css.kidStats}>
-        <div><span>打卡达标</span><b className="num">{checkin.goodDays}<small> / {sum.days} 天</small></b><em>平均完成 {checkin.avgPct}%</em></div>
+        <div><span>打卡达标</span><b className="num">{checkin.goodDays}<small> / {checkin.eligibleDays} 天</small></b><em>平均完成 {checkin.avgPct}%</em></div>
         <div><span>星星</span><b className="num">+{checkin.starsIn}</b><em>兑换用掉 {checkin.starsOut}</em></div>
         <div><span>作业</span><b className="num">{homework.done}<small> / {homework.total}</small></b><em>家长检查 {homework.checked} 项</em></div>
         <div><span>课外阅读</span><b className="num">{reading.days}<small> 天</small></b><em>共 {reading.minutes} 分钟</em></div>

@@ -539,7 +539,7 @@ function AiSettings({ value, waiting, onSave, onCancel }: { value: AiConfig | nu
     <div className={css.ai}>
       <div className={css.aiTitle}>识图模型设置{waiting > 0 && <span className="pill tone-yellow">{waiting} 张图片在等待</span>}</div>
       <p className={css.aiDesc}>
-        账单截图要靠多模态大模型识别文字，需要你自己的 API Key。设置只保存在这台电脑的浏览器里，不会写进备份文件。
+        账单截图要靠多模态大模型识别文字，需要你自己的 API Key。设置仅用于当前标签页会话，不会写进备份文件。
         调用费用由对应服务商按用量收取。
       </p>
       <div className={css.aiGrid}>

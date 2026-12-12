@@ -232,7 +232,7 @@ function VoiceSettings({ config, onSave, onCancel }: { config: VoiceConfig; onSa
             <input className="input" type="password" autoComplete="off" value={cloud.apiKey} onChange={(e) => setCloud({ ...cloud, apiKey: e.target.value })} />
           </label>
           {preset.hint && <small className={css.note}>{preset.hint}</small>}
-          <small className={css.warn}>选了云端识别后，每次说的话都会录音发给 {hostOf(cloud.baseUrl) || '你填的服务商'}。API Key 只存在这台设备的浏览器里，不进备份文件。</small>
+          <small className={css.warn}>选了云端识别后，每次说的话都会录音发给 {hostOf(cloud.baseUrl) || '你填的服务商'}。API Key 仅用于当前标签页会话，不进备份文件。</small>
         </div>
       )}
 

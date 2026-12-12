@@ -1,7 +1,9 @@
 /**
  * 语音输入设置：默认本机识别；云端识别只有用户自己填了接口并选中时才用。
- * 设置（含 API Key）只存在本机浏览器的 localStorage，不进备份文件。
+ * 设置（含 API Key）只存在当前标签页会话，不进备份文件。
  */
+
+import { readCloud, saveCloud } from '../cloudSession';
 
 export type VoiceEngine = 'local' | 'cloud';
 
@@ -33,7 +35,7 @@ const READY_KEY = 'hqq-voice-local-ready';
 
 export function loadVoiceConfig(): VoiceConfig {
   try {
-    const c = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<VoiceConfig> | null;
+    const c = JSON.parse(readCloud(KEY) ?? 'null') as Partial<VoiceConfig> | null;
     const cloud = c?.cloud && c.cloud.baseUrl && c.cloud.model && c.cloud.apiKey ? c.cloud : null;
     return { engine: c?.engine === 'cloud' && cloud ? 'cloud' : 'local', cloud };
   } catch {
@@ -42,7 +44,7 @@ export function loadVoiceConfig(): VoiceConfig {
 }
 
 export function saveVoiceConfig(c: VoiceConfig) {
-  localStorage.setItem(KEY, JSON.stringify(c));
+  saveCloud(KEY, c);
 }
 
 export function localModelReady() {

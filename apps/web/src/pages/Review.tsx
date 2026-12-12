@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useBlocker, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  addMonths, daysInMonth, diaryInMonth, formatYm, goalDone, goalsInMonth, MOOD_LABEL, MOOD_ORDER, moodCounts,
+  addMonths, daysInMonth, monthSpending, diaryInMonth, formatYm, goalDone, goalsInMonth, MOOD_LABEL, MOOD_ORDER, moodCounts,
   monthProgress, studyDaysInMonth, studyHoursInMonth, topMood, ymOf,
   type GoalCategory, type MonthReview, type Tone, type Ym,
 } from '@hqq/core';
@@ -66,7 +66,7 @@ export default function Review() {
   // 财智
   const demoKind = financeDemoKind(fin);
   const budget = Number(fin.profile.monthlyExpenseBudget) || 0;
-  const spent = fin.expenses.filter((e) => ymOf(e.date) === ym).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const spent = monthSpending(fin.expenses, ym);
   const fixed = wealthMonth(fin, ym, t);
   const money = spent > 0 && budget > 0
     ? { label: '日常花销 · 财智', big: `${Math.round((spent / budget) * 100)}%`, sub: ` 预算已用 · ${fmtYuan(spent)}` }

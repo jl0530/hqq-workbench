@@ -13,11 +13,8 @@ import {
   type Ymd,
 } from '@hqq/core';
 
-/** 计算引擎的"第一期"月份：演示数据从 2026-12 开始 */
-export const BASE_YM = '2026-12';
-
 export function wealthMonth(fin: AppState, ym: Ym, today: Ymd) {
-  return getNaturalMonthEvents(ym, fin, BASE_YM, parseYmd(today));
+  return getNaturalMonthEvents(ym, fin, undefined, parseYmd(today));
 }
 
 export interface UpcomingRepayment extends CalendarEvent {
@@ -38,6 +35,7 @@ export function wealthUpcoming(fin: AppState, today: Ymd, windowDays = 7): Upcom
       if (!e.paid && e.daysLeft >= 0 && e.daysLeft <= windowDays) {
         list.push({
           ...e,
+          amount: e.outstanding ?? e.amount,
           ym: mYm,
           month: s.month,
           date: `${mYm}-${String(e.day).padStart(2, '0')}` as Ymd,
@@ -53,7 +51,7 @@ export function wealthDues(fin: AppState, ym: Ym, today: Ymd): WealthDue[] {
   return wealthMonth(fin, ym, today).events.map((e) => ({
     date: `${ym}-${String(e.day).padStart(2, '0')}`,
     title: e.title,
-    amount: e.amount,
+    amount: e.paid ? e.amount : e.outstanding ?? e.amount,
     note: e.paid ? '已还' : e.category,
   }));
 }
@@ -84,6 +82,8 @@ function allFinanceItems(fin: AppState) {
     ...fin.insurancePolicies,
     ...fin.goldHoldings,
     ...fin.annualExpenses,
+    ...fin.fxAccounts,
+    ...fin.educationCourses,
   ];
 }
 
@@ -101,9 +101,18 @@ export function financeDemoKind(fin: AppState): 'none' | 'demo' | 'mixed' {
   return hasReal ? 'mixed' : 'demo';
 }
 
-/** 是否已经录入了足够算评分的数据（有收入，或有资产/贷款） */
+/** 首次录入引导只对空账本显示，单独记账或配置预算也算已有数据。 */
 export function hasFinanceData(fin: AppState) {
+  const { safeYieldRate: _rate, ...profile } = fin.profile;
+  return Object.values(profile).some(v => v !== 0) || allFinanceItems(fin).length > 0 ||
+    fin.expenses.length > 0 || fin.mortgageSchedule.length > 0;
+}
+
+/** 延续原有收入、资产或贷款的评分条件，纳入现金、黄金、外币和公积金。 */
+export function canScoreFinance(fin: AppState) {
   const p = fin.profile;
-  const income = (p.monthlySalary || 0) + (p.monthlySideIncome || 0) + (p.childSupportMonthly || 0) + (p.annualBonus || 0);
-  return income > 0 || fin.assets.length > 0 || fin.loans.length > 0;
+  return [p.monthlySalary, p.monthlyGjjIncome, p.monthlySideIncome, p.childSupportMonthly, p.annualBonus, p.liquidCash]
+    .some(v => v > 0) || fin.assets.length > 0 || fin.loans.length > 0 ||
+    fin.goldHoldings.some(g => g.grams > 0) ||
+    fin.fxAccounts.some(a => a.hkdBalance > 0 || a.usdBalance > 0 || a.cnyBalance > 0);
 }

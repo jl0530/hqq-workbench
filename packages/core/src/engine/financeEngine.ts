@@ -1,3 +1,6 @@
+import { cents, expenseIndex } from './expenseIndex.js';
+import { toYm } from '../workbench/dates.js';
+import { loanPeriod } from './loanSchedule.js';
 import type {
   AdviceItem,
   AppState,
@@ -233,12 +236,12 @@ export function computeMetrics(state: AppState, referenceDate = new Date()) {
   // 4. Assets, Liabilities & Net Worth
   const mortgageDebt = coreLoans.filter((l) => l.isCoreMortgage).reduce((s, l) => s + l.currentBalance, 0);
   const otherLoanDebt = coreLoans.filter((l) => !l.isCoreMortgage).reduce((s, l) => s + l.currentBalance, 0);
-  const totalCreditUsed = state.creditAccounts.reduce((s, c) => s + (Number(c.usedAmount) || 0), 0);
-  const totalCreditLimit = state.creditAccounts.reduce((s, c) => s + (Number(c.creditLimit) || 0), 0);
+  const totalCreditUsed = state.creditAccounts.reduce((s, c) => s + cents(c.usedAmount), 0) / 100;
+  const totalCreditLimit = state.creditAccounts.reduce((s, c) => s + cents(c.creditLimit), 0) / 100;
   const totalFixedCreditLimit = state.creditAccounts.reduce(
-    (s, c) => s + (Number(c.fixedLimit || c.creditLimit) || 0),
+    (s, c) => s + cents(c.fixedLimit || c.creditLimit),
     0
-  );
+  ) / 100;
   const creditUtilRate = totalCreditLimit > 0 ? (totalCreditUsed / totalCreditLimit) * 100 : 0;
   const creditFixedUtilRate = totalFixedCreditLimit > 0 ? (totalCreditUsed / totalFixedCreditLimit) * 100 : 0;
 
@@ -254,8 +257,10 @@ export function computeMetrics(state: AppState, referenceDate = new Date()) {
   const debtToAssetRatio = totalAssets > 0 ? (totalLiabilities / totalAssets) * 100 : 0;
 
   // 5. Cashflow & Annual Rigid Gap
-  const monthlyMortgagePayment = coreLoans.filter((l) => l.isCoreMortgage).reduce((s, l) => s + l.monthlyPayment, 0);
-  const monthlyOtherLoanPayment = coreLoans.filter((l) => !l.isCoreMortgage).reduce((s, l) => s + l.monthlyPayment, 0);
+  const ym = toYm(referenceDate);
+  const activeLoans = coreLoans.filter(l => loanPeriod(l, ym, ym) >= 0);
+  const monthlyMortgagePayment = activeLoans.filter((l) => l.isCoreMortgage).reduce((s, l) => s + l.monthlyPayment, 0);
+  const monthlyOtherLoanPayment = activeLoans.filter((l) => !l.isCoreMortgage).reduce((s, l) => s + l.monthlyPayment, 0);
   const homeAsset = state.assets.find((a) => a.linkedToMortgage);
   const monthlyHousingMiscAvg = (homeAsset?.annualHoldingCost || 0) / 12;
   const monthlyTotalLoans = monthlyMortgagePayment + monthlyOtherLoanPayment;
@@ -265,11 +270,12 @@ export function computeMetrics(state: AppState, referenceDate = new Date()) {
   const gjjMonthly = Number(state.profile.monthlyGjjIncome) || 0;
   const childSupportMonthly = Number(state.profile.childSupportMonthly) || 0;
   const sideMonthly = Number(state.profile.monthlySideIncome) || 0;
-  const monthlyIncome = Math.max(1, salary + bonusMonthly + gjjMonthly + childSupportMonthly + sideMonthly);
+  const monthlyIncome = salary + bonusMonthly + gjjMonthly + childSupportMonthly + sideMonthly;
 
-  const totalRecordedExpenses = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-  const activeMonthlyExpense =
-    totalRecordedExpenses > 0 ? totalRecordedExpenses : Number(state.profile.monthlyExpenseBudget) || 0;
+  const month = expenseIndex(state.expenses).spending.get(ym);
+  const usesExpenseBudget = !month;
+  const monthlyRecordedExpenses = (month?.cents ?? 0) / 100;
+  const activeMonthlyExpense = usesExpenseBudget ? state.profile.monthlyExpenseBudget : monthlyRecordedExpenses;
   const monthlyRigidOutflow =
     monthlyTotalLoans + monthlyHousingMiscAvg + monthlyAnnualizedFixed + (Number(state.profile.monthlyExpenseBudget) || 0);
   const monthlySurplus =
@@ -277,7 +283,7 @@ export function computeMetrics(state: AppState, referenceDate = new Date()) {
   const annualIncomeTotal = monthlyIncome * 12;
   const annualRigidTotal = monthlyRigidOutflow * 12;
   const annualGap = Math.max(0, annualRigidTotal - annualIncomeTotal);
-  const dtiRatio = (monthlyTotalLoans / monthlyIncome) * 100;
+  const dtiRatio = monthlyTotalLoans === 0 ? 0 : monthlyIncome > 0 ? (monthlyTotalLoans / monthlyIncome) * 100 : null;
   const emergencyMonths =
     monthlyRigidOutflow > 0 ? (Number(state.profile.liquidCash) || 0) / monthlyRigidOutflow : 0;
 
@@ -290,7 +296,7 @@ export function computeMetrics(state: AppState, referenceDate = new Date()) {
   const scoreLiquidity = Math.min(25, Math.round((emergencyMonths / 6) * 25));
 
   let scoreDti = 25;
-  if (dtiRatio > 60) scoreDti = 6;
+  if (dtiRatio === null || dtiRatio > 60) scoreDti = 6;
   else if (dtiRatio > 35) scoreDti = Math.max(8, Math.round(25 - (dtiRatio - 35) * 0.72));
 
   const hasHighAprInstallment = state.creditAccounts.some(
@@ -349,6 +355,9 @@ export function computeMetrics(state: AppState, referenceDate = new Date()) {
     monthlyHousingMiscAvg,
     monthlyIncome,
     monthlyRigidOutflow,
+    usesExpenseBudget,
+    monthlyRecordedExpenses,
+    budgetSurplus: monthlyIncome - monthlyRigidOutflow,
     monthlySurplus,
     annualIncomeTotal,
     annualRigidTotal,

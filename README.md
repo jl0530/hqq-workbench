@@ -4,7 +4,7 @@
 
 Naming: the product is 红旗旗工作台 / HQQ Workbench; packages are `@hqq/core` and `@hqq/web`; the local browser database is `hqq-workbench`. 「红旗财智」 is the name of the finance module only.
 
-This repo currently contains the **PC web version**. All data is stored in this computer's browser (IndexedDB) and is never uploaded.
+This repo currently contains the **PC web version**. Workbench records are local by default. Optional cloud features send selected content to the configured provider.
 
 ## Directory layout
 
@@ -71,7 +71,7 @@ If the models are missing, everything else still works. Screenshot reading then 
 ### What does not travel with the code
 
 - **Your data.** Diary, plans, finance and so on live in the browser on each computer. Move them with 设置 → 导出备份 on the old computer and 从备份恢复 on the new one.
-- **Display preferences and keys.** These are kept in the browser's localStorage and are not in backups, so set them again on the new computer: theme, pet names, the screenshot-recognition model, the 树洞 chat model and its history, and the voice-input settings.
+- **Display preferences and keys.** Theme, pet names and chat history stay in localStorage. Cloud model settings and API keys are scoped to the current tab session. Existing configurations migrate on first launch. These settings are excluded from backups.
 
 ## Local recognition and optional cloud models
 
@@ -91,7 +91,9 @@ Run these in PowerShell from the project root:
 npm install          # first run only
 npm run models       # first run only: local OCR + speech models (~150 MB download)
 npm run dev          # dev server at http://127.0.0.1:5777
-npm test             # core logic tests
+npm test             # core and web tests
+npm run test:browser # production build and headless Edge regression tests
+npm run test:decade  # 120 months, 10 cards, 100,000 charges and browser restore
 npm run typecheck    # type check
 npm run build        # production build to apps/web/dist
 ```
@@ -104,9 +106,9 @@ npm run build        # production build to apps/web/dist
 
 - **Build:** Vite, React 19, TypeScript, React Router
 - **State:** Zustand
-- **Local storage:** IndexedDB via Dexie
+- **Local storage** uses IndexedDB via Dexie. Database version 2 reads the original full finance record and stores ledgers of 1,024 or more transactions in tail-aligned pages when next saved. New writes update only changed pages and metadata in one transaction. JSON backups still contain the full ledger. Before downgrading, export a JSON backup. Older builds cannot reliably read the upgraded database.
 - **Styles:** CSS variables plus CSS Modules. The variables in `apps/web/src/styles/global.css` match the design canvas one to one.
-- **Tests:** Vitest. The finance formulas, calendar and workbench stats are all covered.
+- **Tests** use Vitest and an in-memory IndexedDB for storage checks. The browser suite uses Playwright with an installed Edge browser, an isolated temporary profile and a separate loopback port. It checks backup recovery, cross-year finances, cloud settings with a dummy key and task history. For Chrome, run `$env:TEST_BROWSER='chrome'; npm run test:browser` in PowerShell.
 
 ## Install to desktop (PWA)
 
@@ -150,7 +152,7 @@ How it behaves:
 How the data is handled:
 
 - Stars are recorded at the value an item had when it was checked in, so editing an item later doesn't change stars already earned.
-- The data lives in the `education` IndexedDB key and is included in backups. Backups made before this feature still restore; education then starts empty.
+- The data lives in the `education` IndexedDB key and is included in backups. Backups made before this feature preserve the current local education records when restored.
 - 设置 → 工作台数据 clears or restores it together with the rest of the workbench.
 
 ## Settings and automatic backup (设置)
@@ -182,7 +184,9 @@ Open 财智 → 「录入我的数据」, or go to `/wealth/edit` directly. Sect
 How it behaves:
 
 - **Clearing demo data:** the first time, use 「清空演示，开始录入」 to remove the demo finance data. Workbench data such as the diary and plans is not affected.
-- **Expenses on credit accounts:** an expense paid with a credit card or Huabei is added to that account's amount owed. Editing or deleting the expense reverses it. This logic lives in `packages/core/src/engine/financeOps.ts` and has tests.
+- **Credit accounts** group purchases by due month. Purchases through the statement day enter that cycle. A due day at or before the statement day falls in the following month. Short months use their last day. New entries retain their computed due date. Legacy balances become opening bills, with historical expenses already included. A legacy paid flag for the opening month counts as settlement.
+- **Repayments** reduce debt without creating another expense or automatically debiting cash. The credit account panel supports partial repayment and reversal of the entire month's payments. Excess after a correction offsets the oldest open bill on that card. No bank synchronization, fees or interest accrual is assumed.
+- **Decade test** uses synthetic data from 2017 through 2026, with two additional calendar months for final due dates. It checks every bill, repeats 100 single-record edits, validates the full backup and compares the three modules after a browser restore. Timings are in milliseconds. The test reports full navigation, in-page navigation and IndexedDB payment transaction timings separately. See [the performance report](PERFORMANCE.md) for methodology. Use the same TEST_BROWSER setting as the browser regression suite.
 - **Backups:** see 设置 above. Backup files (`hqq-backup-*.json`) contain all workbench and finance data, and `.gitignore` excludes them so personal data never gets committed.
 - **Confirmations:** delete and clear actions use an inline "tap again to confirm" button, never browser pop-ups.
 

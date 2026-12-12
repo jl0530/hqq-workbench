@@ -1,8 +1,9 @@
+import { toYm } from '@hqq/core';
 import type {
   AnnualExpense, AppState, AssetItem, CreditAccount, EducationCourse, FinListKey, FxAccount, GoldHolding,
   InsurancePolicy, LoanItem,
 } from '@hqq/core';
-import { fmtYuan } from './wealth';
+import { fmtYuan, fmtYuan2 } from './wealth';
 
 /** 一个表单字段。key 支持点号路径，例如 comboConfig.startYm */
 export interface Field {
@@ -116,16 +117,17 @@ const loans: Section<'loans'> = {
     { key: 'method', label: '还款方式', type: 'select', options: ['等额本息', '等额本金', '定额还款', '先息后本', '组合还款'] },
     { key: 'remainingPrincipal', label: '剩余本金', type: 'number', ...MONEY, required: true },
     { key: 'annualRate', label: '年利率', type: 'number', min: 0, max: 36, step: 0.01, suffix: '%', required: true },
+    { key: 'startYm', label: '剩余期数起算月', hint: '填剩余第一期的还款月。更新剩余期数时请一起核对。', type: 'ym', required: true, showIf: (d) => d.method !== '组合还款' },
     { key: 'remainingPeriods', label: '剩余期数', type: 'number', min: 1, step: 1, suffix: '个月', required: true },
     { key: 'monthlyPayment', label: '当前月供', type: 'number', ...MONEY, required: true },
     { key: 'dueDay', label: '每月还款日', type: 'number', ...DAY, suffix: '日', optional: true },
-    { key: 'comboConfig.startYm', label: '首次还款年月', type: 'ym', showIf: (d) => d.method === '组合还款' },
+    { key: 'comboConfig.startYm', required: true, label: '首次还款年月', type: 'ym', showIf: (d) => d.method === '组合还款' },
     { key: 'comboConfig.totalPeriods', label: '总期数', type: 'number', min: 1, step: 1, suffix: '期', showIf: (d) => d.method === '组合还款' },
     { key: 'comboConfig.interestOnlyPeriods', label: '只还利息的期数', type: 'number', min: 0, step: 1, suffix: '期', showIf: (d) => d.method === '组合还款' },
     { key: 'comboConfig.originalPrincipal', label: '借款本金', type: 'number', ...MONEY, showIf: (d) => d.method === '组合还款' },
     { key: 'note', label: '备注', type: 'text', wide: true },
   ],
-  create: (): LoanItem => ({ id: uid('ln'), name: '', type: '消费贷款', remainingPrincipal: 0, annualRate: 0, remainingPeriods: 12, monthlyPayment: 0, dueDay: 15, method: '等额本息', isCoreMortgage: false }),
+  create: (): LoanItem => ({ id: uid('ln'), startYm: toYm(new Date()), name: '', type: '消费贷款', remainingPrincipal: 0, annualRate: 0, remainingPeriods: 12, monthlyPayment: 0, dueDay: 15, method: '等额本息', isCoreMortgage: false }),
   normalize: (l) => {
     if (l.method !== '组合还款') {
       const { comboConfig: _drop, ...rest } = l;
@@ -138,21 +140,22 @@ const loans: Section<'loans'> = {
 };
 
 const credit: Section<'creditAccounts'> = {
-  key: 'creditAccounts', title: '信用卡 / 花呗', desc: '信用卡、花呗、白条等。用它记账时，待还金额会自动增加。', addLabel: '添加账户',
+  key: 'creditAccounts', title: '信用卡 / 花呗', desc: '账单日当天计入本期，还款日不晚于账单日时顺延至下月，短月按月末。旧余额作为期初，历史流水不重复计费。修改日期只影响新消费。', addLabel: '添加账户',
   fields: [
     { key: 'name', label: '名称', type: 'text', required: true },
     { key: 'platform', label: '平台', type: 'select', options: ['信用卡', '支付宝', '京东', '微信', '抖音', '其他'] },
     { key: 'fixedLimit', label: '固定额度', type: 'number', ...MONEY, optional: true },
     { key: 'creditLimit', label: '当前总额度', type: 'number', ...MONEY, required: true, hint: '含临时额度' },
-    { key: 'usedAmount', label: '本期待还', type: 'number', ...MONEY },
-    { key: 'billDay', label: '账单日', type: 'number', ...DAY, suffix: '日' },
-    { key: 'dueDay', label: '还款日', type: 'number', ...DAY, suffix: '日' },
+    { key: 'openingAmount', label: '期初待还', type: 'number', ...MONEY, hint: '未另行记账的余额，已有流水请勿重复录入' },
+    { key: 'openingYm', label: '期初还款月', type: 'ym', required: true },
+    { key: 'billDay', label: '账单日', type: 'number', ...DAY, required: true, suffix: '日' },
+    { key: 'dueDay', label: '还款日', type: 'number', ...DAY, required: true, suffix: '日' },
     { key: 'installmentAmount', label: '分期未还本金', type: 'number', ...MONEY, optional: true },
     { key: 'installmentApr', label: '分期真实年化', type: 'number', min: 0, max: 50, step: 0.01, suffix: '%', optional: true, hint: '可在「分期计算」里算出来' },
     { key: 'note', label: '备注', type: 'text', wide: true },
   ],
-  create: (): CreditAccount => ({ id: uid('cc'), name: '', platform: '信用卡', creditLimit: 0, usedAmount: 0, billDay: 1, dueDay: 20 }),
-  summary: (c) => ({ title: c.name, sub: `${c.platform} · 额度 ${fmtYuan(c.creditLimit)} · ${c.dueDay} 日还款`, value: `待还 ${fmtYuan(c.usedAmount)}` }),
+  create: (): CreditAccount => ({ id: uid('cc'), name: '', platform: '信用卡', creditLimit: 0, usedAmount: 0, openingAmount: 0, openingYm: toYm(new Date()), billDay: 1, dueDay: 20 }),
+  summary: (c) => ({ title: c.name, sub: `${c.platform} · 额度 ${fmtYuan(c.creditLimit)} · 可用 ${fmtYuan2(Math.max(0, c.creditLimit - c.usedAmount))}${c.usedAmount > c.creditLimit ? '（超额 ' + fmtYuan2(c.usedAmount - c.creditLimit) + '）' : ''} · ${c.billDay} 日出账 · ${c.dueDay} 日还款`, value: `待还 ${fmtYuan2(c.usedAmount)}` }),
 };
 
 const policies: Section<'insurancePolicies'> = {
@@ -166,8 +169,8 @@ const policies: Section<'insurancePolicies'> = {
     { key: 'annualPremium', label: '年缴保费', type: 'number', min: 0, step: 0.01, required: true },
     { key: 'totalYears', label: '总缴费年数', type: 'number', min: 0, step: 1, suffix: '年', hint: '0 表示持续缴纳' },
     { key: 'paidYears', label: '已缴年数', type: 'number', min: 0, step: 1, suffix: '年' },
-    { key: 'remindMonth', label: '续费月份', type: 'number', ...MONTH, suffix: '月' },
-    { key: 'remindDay', label: '续费日', type: 'number', ...DAY, suffix: '日' },
+    { key: 'remindMonth', label: '续费月份', type: 'number', ...MONTH, required: true, suffix: '月' },
+    { key: 'remindDay', label: '续费日', type: 'number', ...DAY, required: true, suffix: '日' },
     { key: 'cashValueCny', label: '现金价值', type: 'number', ...MONEY, optional: true, hint: '储蓄型保单可填，优先于已缴保费计入资产' },
     { key: 'note', label: '备注', type: 'text', wide: true },
   ],
@@ -181,8 +184,8 @@ const annual: Section<'annualExpenses'> = {
     { key: 'name', label: '名称', type: 'text', required: true },
     { key: 'category', label: '类别', type: 'select', options: ['养车车险', '赡养', '旅行', '体检', '人情礼金', '宠物', '其他'] },
     { key: 'annualAmount', label: '每年金额', type: 'number', ...MONEY, required: true },
-    { key: 'remindMonth', label: '发生月份', type: 'number', ...MONTH, suffix: '月' },
-    { key: 'remindDay', label: '发生日', type: 'number', ...DAY, suffix: '日' },
+    { key: 'remindMonth', label: '发生月份', type: 'number', ...MONTH, required: true, suffix: '月' },
+    { key: 'remindDay', label: '发生日', type: 'number', ...DAY, required: true, suffix: '日' },
     { key: 'showInCalendar', label: '在日历里提醒', type: 'bool' },
     { key: 'note', label: '备注', type: 'text', wide: true },
   ],

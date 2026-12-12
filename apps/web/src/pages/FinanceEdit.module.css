@@ -103,3 +103,8 @@
 }
 :global([data-theme='sketch']) .tabs { border: 2px solid var(--ink-line); border-radius: var(--wob-a); box-shadow: 3px 4px 0 var(--ink-soft); }
 :global([data-theme='sketch']) .amountBox { border: 2px solid var(--ink-line); border-radius: var(--wob-b); background: #FFFEFB; }
+
+.bills { display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+.bills select, .bills input { width: 150px; max-width: 100%; }
+.bills .row, .bills .rowActions, .bills :global(.card-head) { flex-wrap: wrap; align-items: center; }
+.bills .rowMain { min-width: 210px; }

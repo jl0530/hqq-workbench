@@ -8,7 +8,7 @@ import { Icon } from '../components/Icon';
 import { Bar } from '../components/Ring';
 import { today, useStore } from '../store/useStore';
 import { HEAT, KIND_COLOR, MOOD_STYLE, TAG_TONE, greeting, longDate } from '../lib/ui';
-import { hasFinanceData, scoreLight, wealthDues, wealthOverview, wealthUpcoming } from '../lib/wealth';
+import { canScoreFinance, hasFinanceData, scoreLight, wealthDues, wealthOverview, wealthUpcoming } from '../lib/wealth';
 import css from './Home.module.css';
 import { KidsScoresCard, KidsTodayCard } from './KidsTodayCard';
 
@@ -65,6 +65,7 @@ export function Home() {
 
   // 财智
   const hasFin = hasFinanceData(fin);
+  const canScore = canScoreFinance(fin);
   const { metrics } = wealthOverview(fin, t);
   const light = scoreLight(metrics.iqScore);
   const nextDue = wealthUpcoming(fin, t, 35)[0];
@@ -221,10 +222,10 @@ export function Home() {
         </Link>
         <Link to="/wealth" className={css.kpi} data-slot="kpi">
           <span>财商评分</span>
-          {hasFin
+          {canScore
             ? <b className="num" style={{ color: light.textColor }}>{metrics.iqScore}<em> · {light.label}</em></b>
-            : <b className={css.kEmpty}>未录入</b>}
-          <small>{hasFin ? `应急金可撑 ${metrics.emergencyMonths.toFixed(1)} 个月` : '去财智录入数据'}</small>
+            : <b className={css.kEmpty}>{hasFin ? '待完善' : '未录入'}</b>}
+          <small>{canScore ? `应急金可撑 ${metrics.emergencyMonths.toFixed(1)} 个月` : hasFin ? '补充收入、资产或贷款' : '去财智录入数据'}</small>
         </Link>
         <Link to={nextDue ? `/calendar?d=${nextDue.date}` : '/calendar'} className={`${css.kpi} ${nextDue && nextDue.daysLeft <= 7 ? css.kPink : ''}`} data-slot="kpi">
           <span>下一笔还款</span>

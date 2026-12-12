@@ -8,13 +8,13 @@ import {
   createWorkbenchSeed,
   deleteExpense as opDeleteExpense,
   removeItem,
-  saveExpense as opSaveExpense,
+  saveExpense as opSaveExpense, saveExpenses, reconcileCredit, setCreditPaid, creditLedger, cents,
   upsertItem,
   type ExpenseRecord,
   type FinListKey,
   type MarketRates,
   type UserProfile,
-  toYmd,
+  toYmd, toYm, withLoanDates,
   type AppState,
   type DiaryEntry,
   type EduState,
@@ -27,10 +27,10 @@ import {
   type Ym,
   type Ymd,
 } from '@hqq/core';
-import { clearAll, loadKey, saveKey } from './db';
+import { loadFinance, writeFinance } from './financeStorage';
+import { db, loadKey, saveKey } from './db';
 
 const KEY_WB = 'workbench';
-const KEY_FIN = 'finance';
 const KEY_EDU = 'education';
 
 export const uid = (p = 'id') => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -66,6 +66,7 @@ interface Actions {
   saveReview: (r: MonthReview) => void;
   setMonthKeyword: (ym: Ym, text: string) => void;
   // 财智
+  payCredit: (id: string, ym: string, amount: number) => void;
   togglePaid: (calendarKey: string) => void;
   updateProfile: (patch: Partial<UserProfile>) => void;
   updateMarket: (patch: Partial<MarketRates>) => void;
@@ -83,8 +84,7 @@ interface Actions {
   // 数据
   /** 'empty'：清空工作台（日记、学习、计划、总结、日程、子女教育）；'demo'：恢复演示数据 */
   resetWorkbench: (to: 'empty' | 'demo') => void;
-  resetDemo: () => Promise<void>;
-  importBackup: (data: { wb: WorkbenchState; fin: AppState; edu?: EduState }) => void;
+  importBackup: (data: { wb: WorkbenchState; fin: AppState; edu?: EduState; exportedAt?: string }) => Promise<void>;
 }
 
 export interface Store extends Actions {
@@ -170,8 +170,19 @@ export const useStore = create<Store>((set, get) => ({
   saveReview: (r) => wbUpdate(set, (wb) => ({ reviews: [r, ...wb.reviews.filter((x) => x.month !== r.month)] })),
   setMonthKeyword: (ym, text) => wbUpdate(set, (wb) => ({ monthKeywords: { ...wb.monthKeywords, [ym]: text } })),
 
+  payCredit: (id, ym, amount) => finUpdate(set, f => setCreditPaid(f, id, ym, amount)),
   togglePaid: (key) =>
     set((s) => {
+      const ym = key.slice(0, 7);
+      const card = s.fin.creditAccounts.find(c => key === ym + '__ev-cc-' + c.id);
+      if (card) {
+        const bill = creditLedger(s.fin, card).bills.find(b => b.ym === ym);
+        if (!bill) return {};
+        const amount = bill.outstanding ? (cents(bill.paid) + cents(bill.outstanding)) / 100 : 0;
+        const fin = setCreditPaid(s.fin, card.id, ym, amount);
+        // 保留用户在日历手动勾选的标记；自动结清状态由账单推导。
+        return { fin: amount ? { ...fin, paidCalendarItems: { ...fin.paidCalendarItems, [key]: true } } : fin };
+      }
       const paid = { ...(s.fin.paidCalendarItems || {}) };
       if (paid[key]) delete paid[key];
       else paid[key] = true;
@@ -185,59 +196,108 @@ export const useStore = create<Store>((set, get) => ({
   removeFin: (key, id) => finUpdate(set, (f) => removeItem(f, key, id)),
   saveExpense: (rec) => finUpdate(set, (f) => opSaveExpense(f, rec)),
   deleteExpense: (id) => finUpdate(set, (f) => opDeleteExpense(f, id)),
-  importExpenses: (recs) => finUpdate(set, (f) => recs.reduce((acc, r) => opSaveExpense(acc, r), f)),
-  resetFinance: (to) => set(() => ({ fin: to === 'empty' ? createEmptyFinanceState() : createDemoState() })),
-  importBackup: (data) => set(() => ({ wb: data.wb, fin: data.fin, edu: data.edu ?? createEmptyEducation() })),
+  importExpenses: (recs) => finUpdate(set, (f) => saveExpenses(f, recs)),
+  resetFinance: (to) => set(() => ({ fin: to === 'empty' ? createEmptyFinanceState() : reconcileCredit(createDemoState()) })),
+  importBackup: async (data) => {
+    if (restoring || get().hydrateError) throw new Error('请先刷新并确认本机数据库可正常读取。');
+    if (!await flushPendingSaves() || restoring) throw new Error('当前修改尚未保存，已取消恢复。');
+    restoring = true;
+    try {
+      const before = snapshot(get());
+      const next = { wb: data.wb, fin: reconcileCredit(data.fin, data.exportedAt ? toYm(new Date(data.exportedAt)) : undefined), edu: data.edu ?? before.edu };
+      await writeSnapshot(next, before);
+      committed = next;
+      set(next);
+    } finally {
+      restoring = false;
+      if (committed && !same(committed, get())) void flushPendingSaves();
+    }
+  },
   updateEdu: (fn) => set((s) => ({ edu: { ...s.edu, ...fn(s.edu) } })),
 
   resetWorkbench: (to) => set(() => (to === 'empty'
     ? { wb: createEmptyWorkbench(), edu: createEmptyEducation() }
     : { wb: createWorkbenchSeed(), edu: createEducationSeed() })),
-  resetDemo: async () => {
-    await clearAll();
-    set(() => ({ wb: createWorkbenchSeed(), fin: createDemoState(), edu: createEducationSeed() }));
-  },
 }));
 
-let saveTimer: number | undefined;
-let dirty = false;
+type Snapshot = Pick<Store, 'wb' | 'fin' | 'edu'>;
+const snapshot = ({ wb, fin, edu }: Store): Snapshot => ({ wb, fin, edu });
+const same = (a: Snapshot, b: Snapshot) => a.wb === b.wb && a.fin === b.fin && a.edu === b.edu;
+const PREVIOUS = 'before-restore';
+export const hasRestoreSnapshot = async () => (await db.kv.where('key').equals(PREVIOUS).count()) > 0;
+export const beforeRestore = () => loadKey<Snapshot>(PREVIOUS);
 
-async function persistNow() {
-  if (saveTimer !== undefined) {
-    window.clearTimeout(saveTimer);
-    saveTimer = undefined;
-  }
-  if (!dirty) return;
-  dirty = false;
-  const s = useStore.getState();
+// 初次落盘与整库恢复写全量，常规编辑仅写引用发生变化的模块。
+let needsInitialization = false;
+async function writeSnapshot(s: Snapshot, before?: Snapshot) {
+  const previous = before || needsInitialization ? undefined : committed;
+  const commitRevision = await db.transaction('rw', db.kv, async () => {
+    if (before) await saveKey(PREVIOUS, before);
+    if (previous?.wb !== s.wb) await saveKey(KEY_WB, s.wb);
+    const commit = previous?.fin !== s.fin ? await writeFinance(s.fin, previous?.fin) : undefined;
+    if (previous?.edu !== s.edu) await saveKey(KEY_EDU, s.edu);
+    if (before) {
+      const rows = await db.kv.bulkGet([KEY_WB, KEY_EDU]);
+      if ((await loadFinance())?.expenses.length !== s.fin.expenses.length) throw new Error('流水恢复校验失败');
+      if (rows.some(row => !row?.value)) throw new Error('恢复校验失败');
+      if (!same(before, useStore.getState())) throw new Error('恢复期间数据发生变化，请重试。');
+    }
+    return commit;
+  });
+  commitRevision?.();
+  needsInitialization = false;
+}
+
+let saveTimer: number | undefined;
+let committed: Snapshot | undefined;
+let restoring = false;
+let writing: Promise<boolean> | undefined;
+
+async function drainChanges() {
   try {
-    await Promise.all([saveKey(KEY_WB, s.wb), saveKey(KEY_FIN, s.fin), saveKey(KEY_EDU, s.edu)]);
+    while (committed && !same(committed, useStore.getState())) {
+      const next = snapshot(useStore.getState());
+      await writeSnapshot(next);
+      committed = next;
+    }
     if (useStore.getState().saveError) useStore.setState({ saveError: undefined });
+    return true;
   } catch (e) {
-    dirty = true;
     useStore.setState({ saveError: e instanceof Error ? e.message : '本机数据库写入失败' });
+    return false;
   }
 }
 
-/** 刷新或升级前把待写入的数据立即落盘 */
+/** 合并并发刷新请求，并等待保存过程中产生的修改。 */
 export async function flushPendingSaves() {
-  await persistNow();
+  window.clearTimeout(saveTimer);
+  if (!committed || restoring) return false;
+  writing ??= drainChanges().finally(() => { writing = undefined; });
+  return writing;
 }
 
 /** 启动时从本地数据库读取；之后每次变化自动保存。返回是否成功读取真实数据 */
 export async function hydrate(): Promise<boolean> {
   try {
-    const [wb, fin, edu] = await Promise.all([loadKey<WorkbenchState>(KEY_WB), loadKey<AppState>(KEY_FIN), loadKey<EduState>(KEY_EDU)]);
+    const [wb, fin, edu] = await db.transaction('r', db.kv, () => Promise.all([
+      loadKey<WorkbenchState>(KEY_WB), loadFinance(), loadKey<EduState>(KEY_EDU),
+    ]));
     // 已有工作台数据但还没有教育数据（老用户升级）时：工作台若是演示数据就给演示，否则给空白
     const eduInit = edu ?? (wb && !wb.diary.some((d) => d.id === 'dy-1') ? createEmptyEducation() : undefined);
-    useStore.setState((s) => ({ ready: true, hydrateError: undefined, wb: wb ?? s.wb, fin: fin ?? s.fin, edu: eduInit ?? s.edu }));
+    const migrated = fin && reconcileCredit(withLoanDates(fin, toYm(new Date())));
+    useStore.setState((s) => ({ ready: true, hydrateError: undefined, wb: wb ?? s.wb, fin: migrated ?? reconcileCredit(s.fin), edu: eduInit ?? s.edu }));
+    needsInitialization = !wb || !fin || !edu;
+    committed = snapshot(useStore.getState());
+    if (fin && migrated !== fin) committed.fin = fin;
     useStore.subscribe((s, prev) => {
-      if (s.wb === prev.wb && s.fin === prev.fin && s.edu === prev.edu) return;
-      dirty = true;
+      if (same(s, prev) || (committed && same(s, committed))) return;
       window.clearTimeout(saveTimer);
-      saveTimer = window.setTimeout(() => { void persistNow(); }, 300);
+      // 财智操作在表单提交时触发，无需等输入停顿；日记等连续编辑仍合并写入。
+      const delay = s.fin !== prev.fin ? 0 : 300;
+      saveTimer = window.setTimeout(() => { void flushPendingSaves(); }, delay);
     });
-    window.addEventListener('pagehide', () => { void persistNow(); });
+    window.addEventListener('pagehide', () => { void flushPendingSaves(); });
+    if (migrated !== fin) await flushPendingSaves();
     return true;
   } catch (e) {
     useStore.setState({
